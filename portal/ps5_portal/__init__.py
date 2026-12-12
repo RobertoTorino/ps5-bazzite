@@ -3,7 +3,7 @@
 
 APP_NAME = "PS5 Bazzite Suite"
 APP_ID = "ps5-bazzite-suite"
-__version__ = "12.0.1"
+__version__ = "12.1.0"
 # The suite's stage, shown beside the version in the header and in a portal release's notes; "" when it leaves
 # active development. The README's badge and the wiki's home page say the same (tools/tests/test_stage.py).
 STAGE = "Beta"

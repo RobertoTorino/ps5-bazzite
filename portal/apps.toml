@@ -502,8 +502,8 @@ launch = [["Open", "~/.local/bin/ps5-kytyps5"]]
 [apps.vram]
 name = "PS5 Memory Manager"
 summary = "The VRAM split in the loader's vram.txt, with the GTT, TTM limit and swap layout that go with it."
-tag = "ps5-vram-v2.0.0"
-sha256 = "1fbd250c28635a1fbd0ff6456453615fbb71eba74a2732bad0757fc0a022298d"
+tag = "ps5-vram-v2.1.0"
+sha256 = ""
 required = false
 changes_board = true
 board_change = """
