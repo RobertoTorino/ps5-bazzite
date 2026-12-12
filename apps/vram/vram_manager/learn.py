@@ -31,6 +31,15 @@ What points to what (propose(), in this order):
 The split stays at the start point's: nothing measured yet tells when another split is better (Board Test, test 37:
 6 GB prevents the framebuffer pin failures).
 
+The memory review counts too (owner, 12-12-2026): the kernel also ends other programs than the game, and a game that
+closed by itself afterward looked fine in its session. with_events() gives a game's session the kernel's kill that
+fell in it, as "Killed: swap full", "Killed: GPU memory" (the RAM was held outside the programs) or "Killed: RAM
+full", so the rules above read it. A kill inside a group's own limit does not count.
+
+The service prepares the change (owner, 12-12-2026): when a game ended, the watcher asks pending() for the change the
+records point to and says so in a notification, once for each change (State.told). The window's step 4 then asks
+once and writes it.
+
 The state is one JSON file beside the sessions (LEARN): the rounds, each with the time it began, the boot its setting
 was written in (the sessions of that boot ran the old one), the settings it ran with, its change and the verdict; and
 the boot a written change waits in for a restart. A round's sessions are the recorded games that began in it, after
@@ -42,13 +51,16 @@ import json
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-from . import guard, kargs, swap, system, watch
+from . import guard, kargs, review, swap, system, watch
 
 SESSIONS_A_ROUND = 3
 WAIT_MARGIN = 5.0                       # percentage points of the peak wait for memory that count as a difference
 ZRAM, GTT, GUARD = "zram", "gtt", "guard"
 ENDED_SHORT = (*watch.SHORT, watch.RESTARTED)       # ended by a lack of memory, or the board froze
 KILLED = (watch.KILLED_SWAP, watch.KILLED_GPU, watch.KILLED_RAM)
+EVENT_KILLS = {review.SWAP_FULL: watch.KILLED_SWAP, review.OUTSIDE: watch.KILLED_GPU,
+               review.PROGRAMS: watch.KILLED_RAM}
+AFTER_S = 60                            # a kill this long after a session's last look still fell in it
 KEPT, UNDONE = "kept", "undone"
 BETTER, WORSE, SAME = "Better", "Worse", "Same"
 
@@ -70,6 +82,7 @@ class Round:
 class State:
     rounds: list[Round] = field(default_factory=list)
     restart_boot: str = ""              # a written change waits for a restart while this boot runs
+    told: str = ""                      # the change the watcher's notification named last (change_key())
 
 
 @dataclass(frozen=True)
@@ -100,7 +113,7 @@ def read_state(path: Path | None = None) -> State | None:
     """The learning so far; None before step 1, or when the file cannot be read."""
     try:
         data = json.loads((path or learn_path()).read_text(encoding="utf-8"))
-        return State([Round(**r) for r in data["rounds"]], data.get("restart_boot", ""))
+        return State([Round(**r) for r in data["rounds"]], data.get("restart_boot", ""), data.get("told", ""))
     except (OSError, ValueError, TypeError, KeyError):
         return None
 
@@ -123,7 +136,7 @@ def round_sessions(state: State, sessions: list[watch.Session], index: int) -> l
     r = state.rounds[index]
     until = state.rounds[index + 1].since if index + 1 < len(state.rounds) else float("inf")
     return [s for s in sessions if r.since <= s.start < until and not (r.boot and s.boot_id == r.boot)
-            and watch.is_game(s.unit)]
+            and watch.game_session(s)]
 
 
 def trial(state: State) -> int | None:
@@ -149,6 +162,32 @@ def baseline_sessions(state: State, sessions: list[watch.Session]) -> list[watch
         if r.settings == wanted and (r.change is None or r.verdict == KEPT):
             out += round_sessions(state, sessions, index)
     return out
+
+
+def with_events(sessions: list[watch.Session], events: list[review.Event]) -> list[watch.Session]:
+    """The sessions, each game's that the kernel ended programs in as a kill of that kind. A session that ended for
+    a lack of memory already keeps its own ending."""
+    from dataclasses import replace
+    out = []
+    for s in sessions:
+        kind = next((EVENT_KILLS[e.cause] for e in events if e.cause in EVENT_KILLS
+                     and any(s.start <= k.t <= (s.end or s.start) + AFTER_S for k in e.kills)), "")
+        out.append(replace(s, ended=kind) if kind and watch.game_session(s) and s.ended not in watch.SHORT else s)
+    return out
+
+
+def change_key(change: Change) -> str:
+    return f"{change.kind} {json.dumps(change.value, sort_keys=True)}"
+
+
+def pending(state: State | None, sessions: list[watch.Session], events: list[review.Event], ram_mib: int,
+            zram_compressor: str = "zstd", swappiness: int | None = None, boot: str = "") -> Change | None:
+    """The change to try now; None before step 1, while a change waits for its restart or its verdict, and when the
+    records point to none."""
+    if state is None or not state.rounds or trial(state) is not None or restart_waits(state, boot):
+        return None
+    base = baseline_sessions(state, with_events(sessions, events))
+    return propose(base, state.rounds[baseline(state)].settings, ram_mib, tried(state), zram_compressor, swappiness)
 
 
 def tried(state: State) -> set[tuple[str, str]]:

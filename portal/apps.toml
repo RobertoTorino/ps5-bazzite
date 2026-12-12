@@ -520,7 +520,7 @@ change the GPU driver for every program. The other profiles remove exactly these
 restart. The swap layout is a few files of the app's own
 in /etc. They are a zram-generator drop-in, a sysctl file, a tmpfiles line for zswap and a swap unit. The zswap
 layout also makes the swap file /var/swap/swapfile. They stay across reboots and power offs. Nothing is started or
-stopped before the next boot. Bazzite's own layout removes the files, and Delete swap file removes the swap file.
+stopped before the next boot. Bazzite's own layout removes the files, and the Delete pill removes the swap file.
 The memory guard is four systemd-oomd drop-ins of the app's own in /etc. They take effect at once, because
 systemd-oomd restarts with them. They stay across reboots and power offs. Bazzite's own guard removes them.
 Recording is a user service that writes the sessions in the app's own folder. The app turns it on and off without a

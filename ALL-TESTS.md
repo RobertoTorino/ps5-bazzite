@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-3770 test functions (4140 cases counting the parametrized ones) in 43 test folders, and 44 installer tests.
+3797 test functions (4167 cases counting the parametrized ones) in 43 test folders, and 44 installer tests.
 
 ## Summary
 
@@ -35,7 +35,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/turing](#appsturing) | 9 | 77 |  |
 | [apps/upscaler](#appsupscaler) | 12 | 120 | 1.6 s |
 | [apps/vita3k](#appsvita3k) | 9 | 89 | 4.9 s |
-| [apps/vram](#appsvram) | 12 | 102 |  |
+| [apps/vram](#appsvram) | 14 | 129 |  |
 | [apps/webcam](#appswebcam) | 12 | 114 | 2.5 s |
 | [apps/xenia](#appsxenia) | 9 | 90 | 4.2 s |
 | [core](#core) | 33 | 263 | 3.5 s |
@@ -53,7 +53,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/website](#devwebsite) | 2 | 31 |  |
 | [portal](#portal) | 20 | 257 | 30.2 s |
 | [tools](#tools) | 47 | 269 | 10.2 s |
-| **All** | | **3770** | **153 s** |
+| **All** | | **3797** | **153 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a container, Python 3.12 and the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the shell checks (shellcheck), the native build (FFmpeg) and the wiki. A push runs the jobs of what it changed, not all of them.
 
@@ -2401,7 +2401,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/vram
 
-102 tests in 12 files.
+129 tests in 14 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -2421,6 +2421,9 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_learn.py` | `test_the_comparison_counts_the_games_of_both_rounds` |  |  | The comparison counts the games of both rounds. |
 | `test_learn.py` | `test_equal_endings_go_by_the_wait_and_otherwise_the_change_is_no_better` |  |  | Equal endings go by the wait and otherwise the change is no better. |
 | `test_learn.py` | `test_the_rounds_their_sessions_and_the_state_file` |  |  | The rounds their sessions and the state file. |
+| `test_learn.py` | `test_a_kernel_kill_during_a_game_counts_as_that_games_ending` |  |  | Owner, 12-12-2026: the kernel ended VS Code and Plasma while the game went on, and the learning saw nothing. |
+| `test_learn.py` | `test_the_change_the_service_prepares` |  |  | The change the service prepares. |
+| `test_learn.py` | `test_the_state_keeps_the_change_that_was_told` |  |  | The state keeps the change that was told. |
 | `test_loader.py` | `test_vram_txt` |  |  | Vram txt. |
 | `test_loader.py` | `test_set_vram_keeps_a_backup` |  |  | Set vram keeps a backup. |
 | `test_loader.py` | `test_set_vram_refuses_other_sizes` |  |  | Set vram refuses other sizes. |
@@ -2458,6 +2461,12 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_the_log_tab_says_when_nothing_is_recorded` |  |  | The log tab says when nothing is recorded. |
 | `test_main_window.py` | `test_a_profile_for_each_kind_of_game_and_the_notifications_question` |  |  | The window picks a profile for Steam's games and each manager's; --profile asks the profile's question, and after the write offers the restart (owner, 28-11-2026). |
 | `test_main_window.py` | `test_the_ps5_emulator_profile_and_back_to_games` |  |  | ACTION-LIST row 6: the 512 MB split, the 14 GiB limit and the GPU driver options, the limit and the options in one helper call, with the screen's advice in the question; the Games profile then takes the options out. |
+| `test_main_window.py` | `test_the_header_holds_the_title_and_the_sub_header_only` |  |  | Owner, 12-12-2026: no text in the header besides the header and the sub header; the symbols at the right. |
+| `test_main_window.py` | `test_the_overview_names_the_profile_and_what_the_review_found` |  |  | The overview names the profile and what the review found. |
+| `test_main_window.py` | `test_a_note_about_a_change_shows_in_its_boot_only` |  |  | Owner's board, 12-12-2026: "The 6 GB split from the last change is active" under a board with 512 MB. |
+| `test_main_window.py` | `test_the_learned_table_says_what_changed_outside_the_steps` |  |  | Owner's board, 12-12-2026: a profile changed the split and the limit after the start point; the table said "Unchanged" for both. |
+| `test_main_window.py` | `test_the_settings_tabs_have_pills_and_name_the_running_profile` |  |  | Owner, 12-12-2026: the settings on three tabs, in the Overview's cards. |
+| `test_main_window.py` | `test_the_state_card_says_what_the_current_step_asks` |  |  | The Learning tab's first card: the current step in a few words, its line and its pill. |
 | `test_memory_map.py` | `test_usage_of_the_owner_board` |  |  | Usage of the owner board. |
 | `test_memory_map.py` | `test_usage_with_zswap_and_disk_swap` |  |  | Usage with zswap and disk swap. |
 | `test_memory_map.py` | `test_usage_without_files` |  |  | Usage without files. |
@@ -2469,6 +2478,11 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_memory_map.py` | `test_swap_rows_for_zswap_and_disk` |  |  | Swap rows for zswap and disk. |
 | `test_memory_map.py` | `test_widget_draws_and_explains` |  |  | Widget draws and explains. |
 | `test_memory_map.py` | `test_window_previews_the_picked_split` |  |  | Window previews the picked split. |
+| `test_overview.py` | `test_the_profile_the_board_runs` |  |  | The profile the board runs. |
+| `test_overview.py` | `test_the_profile_card_names_it_and_what_waits` |  |  | The profile card names it and what waits. |
+| `test_overview.py` | `test_the_review_as_cards` |  |  | The review as cards. |
+| `test_overview.py` | `test_a_quiet_review_no_review_and_a_journal_without_the_kernel` |  |  | A quiet review no review and a journal without the kernel. |
+| `test_overview.py` | `test_the_swap_card_and_the_cards_in_order` |  |  | The swap card and the cards in order. |
 | `test_privileged.py` | `test_command_runs_the_helper_isolated` |  |  | Command runs the helper isolated. |
 | `test_privileged.py` | `test_parse` |  |  | Parse. |
 | `test_privileged.py` | `test_report` |  |  | Report. |
@@ -2479,6 +2493,14 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_profiles.py` | `test_the_ps5_emulator_profile_lacks_its_driver_options_and_the_others_lack_their_removal` |  |  | The ps5 emulator profile lacks its driver options and the others lack their removal. |
 | `test_programs_dialog.py` | `test_the_programs_and_their_marks` |  |  | The programs and their marks. |
 | `test_programs_dialog.py` | `test_a_game_picks_its_own_profile` |  |  | A game's row has a Profile choice, written at once; Steam's own row and the programs have none. |
+| `test_review.py` | `test_outside_the_programs_with_swap_left` |  |  | Outside the programs with swap left. |
+| `test_review.py` | `test_swap_full_comes_first` |  |  | shadPS4 on 26-11-2026: 6.9 GiB in the programs' pages, its shared memory in them, and no swap left. |
+| `test_review.py` | `test_programs_and_a_board_without_swap` |  |  | Programs and a board without swap. |
+| `test_review.py` | `test_a_container_at_its_own_limit_is_not_the_board` |  |  | A container at its own limit is not the board. |
+| `test_review.py` | `test_kills_close_together_are_one_event_and_a_new_boot_is_another` |  |  | Kills close together are one event and a new boot is another. |
+| `test_review.py` | `test_gpu_errors_and_crash_loops` |  |  | Gpu errors and crash loops. |
+| `test_review.py` | `test_findings_in_words_and_the_written_file` |  |  | Findings in words and the written file. |
+| `test_review.py` | `test_nothing_happened_and_a_journal_without_the_kernel` |  |  | Nothing happened and a journal without the kernel. |
 | `test_swap.py` | `test_bazzite_is_no_files_and_reads_back` |  |  | Bazzite is no files and reads back. |
 | `test_swap.py` | `test_zswap_makes_the_file_first_and_turns_zram_off` |  |  | Zswap makes the file first and turns zram off. |
 | `test_swap.py` | `test_a_file_that_cannot_be_made_changes_nothing` |  |  | A file that cannot be made changes nothing. |
@@ -2507,6 +2529,11 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_watch.py` | `test_a_crash_names_the_process_and_where_it_ran` |  |  | The owner's board, 27-11-2026: Steam, started from the suite, crashed in the suite's unit. |
 | `test_watch.py` | `test_a_crash_report_without_an_entry_is_empty` |  |  | A crash report without an entry is empty. |
 | `test_watch.py` | `test_a_game_that_wants_a_profile_the_board_lacks_is_told_once` |  |  | The owner's choice, 28-11-2026: a notification with a button to the window, once a boot for each profile; nothing for a game that wants none, or a profile the board has. |
+| `test_watch.py` | `test_a_game_a_manager_started_outside_steam_is_a_game` |  |  | Owner, 12-12-2026: KytyPS5 started from its manager ran in a unit that named no game. |
+| `test_watch.py` | `test_the_emulator_itself_and_a_game_that_shows_later` |  |  | The emulator itself and a game that shows later. |
+| `test_watch.py` | `test_games_are_kept_apart_from_the_other_programs` |  |  | Games are kept apart from the other programs. |
+| `test_watch.py` | `test_the_service_names_a_prepared_change_once` |  |  | Owner, 12-12-2026: the service prepares the change and asks once. |
+| `test_watch.py` | `test_a_program_started_by_its_path_shows_without_the_user_name` |  |  | Owner's board, 11-12-2026: the Log showed \x2fhome\x2f<user>\x2f…\x2frun.sh. |
 
 ## apps/webcam
 

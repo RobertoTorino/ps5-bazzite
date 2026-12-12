@@ -1,3 +1,7 @@
+Changelog: 12-12-2026 14:23:46
+
+Fixed. The Current release box keeps the caption Current release while the release counts. It read Current release so far. A pill's number has a dot after it, as in 1. Git pull. A time in the header's boxes has no space before its unit, so 12 m 10 s reads 12m 10s.
+
 Changelog: 11-12-2026 21:22:20
 
 Fixed. The tests import PyQt6's QtTest before a widget exists, as conftest.py does for QtNetwork. The test of the runs box clicks with QTest, and `tools/tests/test_qt_imports.py` failed on that late import.

@@ -327,6 +327,11 @@ owner = "board"
 need = "required"
 usage = "Privilege for system checks and tests that need administrator access."
 
+[[tool.source]]
+owner = "vram"
+need = "optional"
+usage = "The fallback to restart the board after a learning step, when systemctl may not."
+
 [[tool]]
 name = "journalctl"
 rpm = "systemd"
@@ -357,6 +362,78 @@ usage = "Persistent Journal moves the journal to the disk and back."
 owner = "board"
 need = "optional"
 usage = "Read system and kernel logs for diagnostics."
+
+[[tool.source]]
+owner = "vram"
+need = "optional"
+usage = "Read how a program ended, and review the journal for programs that ran out of memory."
+
+[[tool]]
+name = "btrfs"
+rpm = "btrfs-progs"
+description = "The tool of the btrfs file system (btrfs-progs)."
+executables = ["btrfs"]
+
+[[tool.source]]
+owner = "vram"
+need = "optional"
+usage = "The zswap layout makes the swap file's folder and the swap file with it on btrfs."
+
+[[tool]]
+name = "fallocate"
+rpm = "util-linux"
+description = "Reserves a file's space on the disk (util-linux)."
+executables = ["fallocate"]
+
+[[tool.source]]
+owner = "vram"
+need = "optional"
+usage = "The zswap layout makes the swap file with it on other file systems."
+
+[[tool]]
+name = "mkswap"
+rpm = "util-linux-core"
+description = "Turns a file or a partition into swap (util-linux)."
+executables = ["mkswap"]
+
+[[tool.source]]
+owner = "vram"
+need = "optional"
+usage = "Prepares the swap file made by fallocate."
+
+[[tool]]
+name = "selinuxenabled"
+rpm = "libselinux-utils"
+description = "Tells whether SELinux is on (libselinux-utils)."
+executables = ["selinuxenabled"]
+
+[[tool.source]]
+owner = "vram"
+need = "optional"
+usage = "Tells whether the swap file needs its SELinux label."
+
+[[tool]]
+name = "semanage"
+rpm = "policycoreutils-python-utils"
+description = "Changes the settings of the SELinux policy, such as the labels of files."
+executables = ["semanage"]
+root = true
+
+[[tool.source]]
+owner = "vram"
+need = "optional"
+usage = "Keeps the swap file's SELinux label through a relabel of the disk."
+
+[[tool]]
+name = "chcon"
+rpm = "coreutils"
+description = "Sets a file's SELinux label (coreutils)."
+executables = ["chcon"]
+
+[[tool.source]]
+owner = "vram"
+need = "optional"
+usage = "Gives the swap file its SELinux label at once."
 
 [[tool]]
 name = "cyan-skillfish-governor-smu"
@@ -679,6 +756,11 @@ owner = "kytyps5"
 need = "required"
 usage = "Password prompt for installing and removing the GPU helper."
 
+[[tool.source]]
+owner = "vram"
+need = "required"
+usage = "Password prompt for writing the loader's files, the swap layout and the memory guard."
+
 [[tool]]
 name = "udevadm"
 description = "Reloads and triggers device rules after Webcam installs a rule."
@@ -735,6 +817,11 @@ owner = "compute"
 need = "required"
 usage = "Install and remove the CU unlock's boot service, and restart between CU tests."
 
+[[tool.source]]
+owner = "vram"
+need = "required"
+usage = "Turn the recording service on and off, restart systemd-oomd for the memory guard, and turn on the swap file's unit."
+
 [[tool]]
 name = "firewall-cmd"
 description = "The command line of firewalld, the firewall."
@@ -764,6 +851,11 @@ need = "optional"
 owner = "fan"
 usage = "The thermal guard's warning on the desktop before it cools or shuts down."
 need = "optional"
+
+[[tool.source]]
+owner = "vram"
+need = "optional"
+usage = "The notification when a game wants a profile or a change is ready; without it only the window says so."
 
 [[tool]]
 name = "paplay"

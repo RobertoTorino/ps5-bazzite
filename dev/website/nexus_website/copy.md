@@ -89,7 +89,7 @@ asks before it installs or opens them. Every change is software-only, and you ca
 | compute | Unlock more compute units with confidence. It tells bad CUs apart from an unstable unlock. |
 | cores | Go for 8 cores and 16 threads. It finds bad cores before you make the unlock stick. |
 | gpu | Take control of the GPU governor. Tune it, find safe points, and keep profiles and backups. |
-| vram | Memory set for your games. It sets the VRAM split, GTT and swap, and learns from the games you play. |
+| vram | Memory set for your games. It shows what the board runs, sets the VRAM split, GTT and swap, and learns from your games. |
 | cec | One remote for the TV and the PS5. Turn the TV on and off and switch its input over HDMI-CEC. |
 | bluetooth | Your Bluetooth keyboard, mouse and controllers, paired at boot. No USB keyboard or mouse needed. |
 | quickfix | Always installed. Quickfixes for MangoHud, the memory map, the journal, Ethernet and the boot command line. |

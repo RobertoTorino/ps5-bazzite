@@ -62,6 +62,15 @@ then writes the crash dump, which took 36 s for shadPS4 on the owner's board (26
 frozen meanwhile. The watcher looks for that line while a game runs, finds the game by the process's cgroup, and
 notifies at once with the memory figures of that moment (owner, 26-11-2026: "notify on crash").
 
+The watcher also starts the memory review (review.py) at its start and every review.REVIEW_S seconds, as a program of
+its own: the journal of every boot, read for the kernel's kills, the guard's, the crashes and the GPU's errors. The
+review is written beside the sessions. It also starts it when a game ended, and then asks the learning steps for the
+change the records point to (offer_change()): a notification names it once, and the window writes it.
+
+A game an emulator manager starts outside Steam counts as a game too (owner, 12-12-2026): its unit's name says
+nothing, so a new unit is asked for a manager's run script or emulator among its processes (game_of()). SESSIONS
+keeps the last KEEP_GAMES games beside the last KEEP other programs, so desktop programs never push a game out.
+
 Standard library and the app's own modules only, so the service starts without Qt."""
 
 from __future__ import annotations
@@ -82,7 +91,9 @@ from . import APP_ID, swap, system
 
 SAMPLE_S = 2
 MIN_MIB = 1024                  # a program is a session when it took this much at its peak (memory and swap)
-KEEP = 50                       # the sessions kept in SESSIONS
+KEEP = 50                       # the sessions of other programs kept in SESSIONS
+KEEP_GAMES = 200                # the games' sessions kept beside them: the learning steps and the review read these
+LOOKS = 3                       # a new unit is asked this often whether an emulator manager's game runs in it
 SWAP_FULL = 0.95                # a kill with the swap this full at the peak: "swap full"
 GPU_SHARE = 0.5                 # a kill with the GPU borrowing this share of the RAM at the peak: "GPU memory"
 SPARE_MIB = 2048                # the RAM the Smooth profile's GTT limit leaves the system
@@ -160,6 +171,7 @@ class Session:
     vram_mib: int = 0               # the board's peak VRAM in use
     cpu: float = 0.0                # the board's peak CPU load, percent of all cores
     crash: str = ""                 # what crashed, from the crash report: "steam, SIGSEGV"
+    game: bool = False              # a game started outside Steam (game_of()); a Steam game's unit says so itself
 
 
 @dataclass
@@ -285,6 +297,14 @@ DESKTOP_DIRS = (Path.home() / ".local/share/applications", Path.home() / ".local
                 Path("/var/lib/flatpak/exports/share/applications"), Path("/usr/share/applications"))
 
 
+def shown_name(name: str) -> str:
+    """A program's name as it goes on screen: systemd's escapes read back (\\x2f is /), and the home folder as ~. A
+    program started by its path has that path as its name (owner's board, 11-12-2026: a run.sh in the home folder),
+    and no user name goes on screen."""
+    from ps5_core.platform import private
+    return private(re.sub(r"\\x([0-9a-fA-F]{2})", lambda m: chr(int(m.group(1), 16)), name))
+
+
 def desktop_id(unit: str) -> str:
     """The app a unit runs, as the desktop names it: app-org.kde.konsole-423093.scope is org.kde.konsole."""
     name = unit.replace("\\x2d", "-")
@@ -298,6 +318,49 @@ def desktop_id(unit: str) -> str:
 def is_game(unit: str) -> bool:
     """A Steam game's unit, a shortcut's too (the emulators' games): app-steam-app<number>-<n>.scope."""
     return re.fullmatch(r"steam-app\d+", desktop_id(unit)) is not None
+
+
+def game_session(session: Session) -> bool:
+    """A game's session: a Steam game's unit, or a game an emulator manager started outside Steam."""
+    return session.game or is_game(session.unit)
+
+
+EMULATOR = re.compile(r"/ps5-([a-z0-9]+?)(?:-manager)?/emulator/")   # where a manager keeps its emulator
+
+
+def _arguments(pid: str, proc_root: Path) -> list[str]:
+    try:
+        return [a for a in (proc_root / pid / "cmdline").read_bytes().decode(errors="replace").split("\0") if a]
+    except OSError:
+        return []
+
+
+def game_of(folder: Path, proc_root: Path = Path("/proc"), steam_dir: Path | None = None) -> tuple[str, str] | None:
+    """The emulator manager's game that runs in a unit, as (the manager's key, the game's name); None when none
+    does. A manager's Start game runs its run script in a scope of its own (core's processes.start), outside Steam,
+    so the unit's name says nothing (owner, 12-12-2026: such a program counts as a game). A process of the unit
+    tells: one of its arguments is a run script, ps5-<key>-run, or a path in a manager's emulator folder. The name
+    is the Steam shortcut's that starts the same game file, else the file's name, else the manager's key."""
+    from . import profiles
+    try:
+        pids = [pid for procs in folder.rglob("cgroup.procs") for pid in procs.read_text().split()]
+    except OSError:
+        return None
+    for pid in pids:
+        args = _arguments(pid, proc_root)
+        key = next((k for k in map(profiles.manager_of, args) if k), "")
+        if not key:
+            match = next((m for m in map(EMULATOR.search, args) if m), None)
+            key = match.group(1) if match else ""
+        if not key:
+            continue
+        files = [a for a in args if a.startswith("/") and not profiles.manager_of(a) and not EMULATOR.search(a)]
+        for item in profiles._shortcuts(steam_dir):
+            if profiles.manager_of(str(profiles._field(item, "Exe"))) == key and any(
+                    f in str(profiles._field(item, "LaunchOptions")) for f in files):
+                return key, str(profiles._field(item, "AppName"))
+        return key, (Path(files[-1]).name if files else f"{key} game")
+    return None
 
 
 def never_closed(unit: str) -> bool:
@@ -337,7 +400,7 @@ def program_name(unit: str, steam_dir: Path | None = None, dirs: tuple[Path, ...
                     return line[5:].strip()
         except OSError:
             continue
-    return app
+    return shown_name(app)
 
 
 # --- How a program ended ---------------------------------------------------------------------------------------
@@ -405,7 +468,10 @@ def read_sessions(path: Path | None = None) -> list[Session]:
 
 def write_session(session: Session, path: Path | None = None) -> None:
     path = path or sessions_path()
-    kept = read_sessions(path)[-(KEEP - 1):] + [session]
+    before = read_sessions(path) + [session]
+    games = {id(s) for s in [s for s in before if game_session(s)][-KEEP_GAMES:]}
+    others = {id(s) for s in [s for s in before if not game_session(s)][-KEEP:]}
+    kept = [s for s in before if id(s) in games or id(s) in others]     # in the order they ended
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
     tmp.write_text("".join(json.dumps(asdict(s)) + "\n" for s in kept), encoding="utf-8")
@@ -543,6 +609,9 @@ class Watcher:
         self.choices = self.choices or choices_path()
         self.board_reader = self.board_reader or _board
         self.offered: set[str] = set()          # the profiles a notification named this boot
+        self.games: dict[str, str] = {}         # the units of games started outside Steam -> their manager's key
+        self.looks: dict[str, int] = {}         # how often a unit was asked for such a game
+        self.review_due = False                 # a game ended: main() reviews the journal again
         self.stats = read_stats(self.programs)
         self.point: Point | None = None
         self.first = True                       # the first look: a game that runs already closes nothing
@@ -560,7 +629,9 @@ class Watcher:
         for unit, session in left.items():
             if session.boot_id == self.boot:
                 self.open[unit] = session
-            elif session.own_mib >= MIN_MIB or is_game(unit):
+                if session.game:
+                    self.games[unit] = ""
+            elif session.own_mib >= MIN_MIB or game_session(session):
                 session.ended, session.end = RESTARTED, session.end or session.start
                 write_session(session, self.record)
         self.save_open()
@@ -568,6 +639,19 @@ class Watcher:
     def save_open(self) -> None:
         self.open_file.parent.mkdir(parents=True, exist_ok=True)
         self.open_file.write_text(json.dumps({k: asdict(v) for k, v in self.open.items()}), encoding="utf-8")
+
+    def is_game(self, unit: str) -> bool:
+        return is_game(unit) or unit in self.games
+
+    def find_game(self, unit: str) -> tuple[str, str] | None:
+        """Asks a unit that is no Steam game for an emulator manager's game, its first LOOKS looks."""
+        if self.folder is None or is_game(unit) or unit in self.games or self.looks.get(unit, 0) >= LOOKS:
+            return None
+        self.looks[unit] = self.looks.get(unit, 0) + 1
+        found = game_of(self.folder / unit, self.proc_root, self.steam_dir)
+        if found:
+            self.games[unit] = found[0]
+        return found
 
     def tick(self) -> None:
         board = read_board(self.sys_root, self.proc_root)
@@ -578,13 +662,20 @@ class Watcher:
         started_game = started_unit = ""
         for unit, (mib, kills) in programs.items():
             session = self.open.get(unit)
+            found = self.find_game(unit)
             if session is None:
-                session = self.open[unit] = Session(unit, program_name(unit, self.steam_dir), now, self.boot)
-                stats = self.stats.setdefault(session.program, Stats(session.program, never_closed(unit)))
+                name = found[1] if found else program_name(unit, self.steam_dir)
+                session = self.open[unit] = Session(unit, name, now, self.boot, game=bool(found))
+                stats = self.stats.setdefault(session.program, Stats(session.program, self.never_closed(unit)))
                 stats.runs += 1
-                if is_game(unit) and not self.first:
+                if self.is_game(unit) and not self.first:
                     started_game, started_unit = session.program, unit
-            stats = self.stats.setdefault(session.program, Stats(session.program, never_closed(unit)))
+            elif found:                             # the game showed after the unit: the session takes its name
+                session.program, session.game = found[1], True
+                self.stats.setdefault(session.program, Stats(session.program, True)).runs += 1
+                if not self.first:
+                    started_game, started_unit = session.program, unit
+            stats = self.stats.setdefault(session.program, Stats(session.program, self.never_closed(unit)))
             stats.mib_seconds += mib * max(now - session.end, 0) if session.end else 0
             stats.seconds += max(now - session.end, 0) if session.end else 0
             stats.peak_mib, stats.last = max(stats.peak_mib, mib), now
@@ -612,14 +703,18 @@ class Watcher:
             self.closed.discard(unit)
             self.ended.discard(unit)
             self.crashed.discard(unit)
+            self.looks.pop(unit, None)
             if session.ended in SHORT and session.program in self.stats:
                 self.stats[session.program].killed += 1
-            if session.own_mib >= MIN_MIB or session.ended != CLOSED or is_game(unit):
+            if session.own_mib >= MIN_MIB or session.ended != CLOSED or self.is_game(unit):
                 write_session(session, self.record)
+            if self.is_game(unit):
+                self.review_due = True
+            self.games.pop(unit, None)
         if started_game:
             self.close_for(started_game)
             self.offer_profile(started_unit, started_game)
-        games = [u for u in self.open if is_game(u)]
+        games = [u for u in self.open if self.is_game(u)]
         if games:
             self.watch_crashes(games, now)
         self.watch_stall(games, board, now)
@@ -627,11 +722,14 @@ class Watcher:
         self.add_point(board, now)
         self.save_open()
 
+    def never_closed(self, unit: str) -> bool:
+        return never_closed(unit) or unit in self.games
+
     def close_for(self, game: str) -> None:
         """Stops each running program marked to close for games, and says so in CLOSES_LOG."""
         marked = read_closes(self.closes)
         for unit, session in self.open.items():
-            if session.program in marked and not never_closed(unit) and unit not in self.closed:
+            if session.program in marked and not self.never_closed(unit) and unit not in self.closed:
                 code = self.stopper(unit)
                 said = "Closed" if code == 0 else f"Could not close (exit code {code})"
                 if code == 0:
@@ -646,8 +744,10 @@ class Watcher:
         that opens the window on its question (profiles.py). Nothing is written here."""
         from . import profiles
         number = re.fullmatch(r"steam-app(\d+)", desktop_id(unit))
-        key = profiles.wanted(game, int(number.group(1)) if number else None, self.steam_dir,
-                              profiles.read_choices(self.choices))
+        choices = profiles.read_choices(self.choices)
+        key = profiles.wanted(game, int(number.group(1)) if number else None, self.steam_dir, choices)
+        if not key and self.games.get(unit):        # started outside Steam: its manager's choice
+            key = choices.managers.get(self.games[unit], "")
         if not key or key in self.offered:
             return
         missing = profiles.lacks(key, self.board_reader())
@@ -659,6 +759,26 @@ class Watcher:
         later = any(step != "the suite's memory guard" for step in missing)
         self.notifier(f"{game} wants the {name}", f"Memory Manager can write {listed}."
                       + (" A restart then puts it to use." if later else ""), profile=key)
+
+    def offer_change(self, learn_file: Path | None = None, review_file: Path | None = None) -> None:
+        """The change the records point to, in a notification with a button that opens the window, once for each
+        change (owner, 12-12-2026: the service prepares the change and asks once). Nothing is written here but the
+        change it named: the window's step 4 asks and writes."""
+        from . import learn, review
+        state = learn.read_state(learn_file)
+        memory = system.read_memory(self.sys_root, self.proc_root)
+        compressor = next((z.algorithm for z in system.read_usage(self.sys_root, self.proc_root).zram
+                           if z.algorithm), "zstd")
+        change = learn.pending(state, read_sessions(self.record),
+                               review.written_events(review.read_written(review_file)), memory.ram_mib or 0,
+                               compressor, memory.swappiness, memory.boot_id)
+        if change is None or learn.change_key(change) == state.told:
+            return
+        state.told = learn.change_key(change)
+        learn.write_state(state, learn_file)
+        self.notifier("Memory Manager has a change to try",
+                      f"{change.reason} The change is {change.label}. The window asks once before it writes it.",
+                      open_app=True)
 
     def watch_crashes(self, games: list[str], now: float) -> None:
         """A crash of a running game, told at once: systemd-coredump's first line names the process, the game's
@@ -686,7 +806,7 @@ class Watcher:
             session.swap_total_mib and session.swap_mib >= session.swap_total_mib * SWAP_FULL)
         figures = (f"The board waited for memory {session.pressure:.0f}% of the time at most, and the swap held "
                    f"{system.mib_text(session.swap_mib)} of {system.mib_text(session.swap_total_mib)}.")
-        game = is_game(session.unit)
+        game = game_session(session)
         process = crash_process(session.crash)
         other = bool(process) and not game and process.casefold() != session.program.casefold()
         said = f"{process} ended on {session.crash.split(', ')[1]}." if ", " in session.crash else ""
@@ -739,7 +859,7 @@ class Watcher:
     def stop(self) -> None:
         """The watcher stops (log out, shut down): the open sessions are written as still running then."""
         for unit, session in self.open.items():
-            if session.own_mib >= MIN_MIB or is_game(unit):
+            if session.own_mib >= MIN_MIB or self.is_game(unit):
                 session.ended = SESSION_ENDED
                 write_session(session, self.record)
         self.open.clear()
@@ -787,10 +907,25 @@ def _board():
     return profiles.read_board(_pending_mb())
 
 
+def start_review(before: subprocess.Popen | None = None) -> subprocess.Popen | None:
+    """Starts the memory review on its own (review.py --write), so a look never waits for the journal; None when
+    the one before still runs, or it cannot start."""
+    from . import ROOT
+    if before is not None and before.poll() is None:
+        return None
+    try:
+        return subprocess.Popen([sys.executable, "-m", "vram_manager.review", "--write"], cwd=ROOT,
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except OSError:
+        return None
+
+
 def main() -> int:
     from ps5_core import steam
+    from . import review
     watcher = Watcher(folder=app_slice(), steam_dir=steam.find_steam())
     running = True
+    reviewed, reviewing = 0.0, None             # the memory review: at the start, then every REVIEW_S
 
     def stop(_signum, _frame) -> None:
         nonlocal running
@@ -798,6 +933,11 @@ def main() -> int:
     signal.signal(signal.SIGTERM, stop)
     signal.signal(signal.SIGINT, stop)
     while running:
+        if reviewing is not None and reviewing.poll() is not None:
+            reviewing = None                    # the review is written: the change it points to, if any
+            watcher.offer_change()
+        if time.time() - reviewed >= review.REVIEW_S or (watcher.review_due and reviewing is None):
+            reviewed, reviewing, watcher.review_due = time.time(), start_review(reviewing) or reviewing, False
         try:
             watcher.tick()
         except OSError as error:                # a look that fails: the next one tries again

@@ -90,7 +90,7 @@ class Graph(QWidget):
         for n, session in enumerate(self.kills):
             at = x(session.end)
             p.drawLine(QPointF(at, area.top()), QPointF(at, area.bottom()))
-            label = f"{session.ended}: {session.program}"
+            label = f"{session.ended}: {watch.shown_name(session.program)}"
             width = p.fontMetrics().horizontalAdvance(label)
             left = at + 4 if at + 4 + width <= area.right() else at - 4 - width     # inside the graph
             p.drawText(QPointF(left, area.top() + 30 + 16 * (n % 3)), label)
@@ -177,7 +177,7 @@ class ProgramsDialog(QDialog):
         table.blockSignals(True)
         table.setRowCount(len(stats))
         for row, s in enumerate(stats):
-            cells = (s.program, str(s.runs), system.mib_text(s.peak_mib), system.mib_text(s.average_mib),
+            cells = (watch.shown_name(s.program), str(s.runs), system.mib_text(s.peak_mib), system.mib_text(s.average_mib),
                      str(s.killed))
             for column, text in enumerate(cells):
                 item = QTableWidgetItem(text)

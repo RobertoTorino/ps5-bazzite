@@ -103,3 +103,49 @@ def test_the_rounds_their_sessions_and_the_state_file(tmp_path):
                                             '"swappiness": 60, "zram_size": "ram"}')}
     learn.clear_state(path)
     assert not path.exists()
+
+
+def kernel_kill(t: float, cause_swap_free: int = 2567860, anon=(20935, 13420), constraint: str = "CONSTRAINT_NONE"):
+    """One event of the memory review, from the kernel's report on the owner's board (test_review.py)."""
+    from test_review import report
+    from vram_manager import review
+    kills, _pins, _hangs = review.read_kernel(report(t, "code", "app-code@8e90.service", anon=anon,
+                                                     swap_free=cause_swap_free, constraint=constraint))
+    return review.events(kills)
+
+
+def test_a_kernel_kill_during_a_game_counts_as_that_games_ending():
+    """Owner, 12-12-2026: the kernel ended VS Code and Plasma while the game went on, and the learning saw nothing."""
+    game = played("ASTRO BOT", start=100.0)                         # 100 to 160, closed by itself
+    desktop = Session("app-code-1.scope", "Visual Studio Code", 100.0, "boot-2", 3000, end=160.0, ended=watch.CLOSED)
+    outside, full = kernel_kill(130.0), kernel_kill(130.0, cause_swap_free=0, anon=(613068, 1193557))
+    assert [s.ended for s in learn.with_events([game, desktop], outside)] == [watch.KILLED_GPU, watch.CLOSED]
+    assert learn.with_events([game], full)[0].ended == watch.KILLED_SWAP
+    assert learn.with_events([game], kernel_kill(130.0, anon=(900000, 1300000)))[0].ended == watch.KILLED_RAM
+    assert learn.with_events([game], kernel_kill(160.0 + learn.AFTER_S + 1))[0].ended == watch.CLOSED    # too late
+    assert learn.with_events([game], kernel_kill(130.0, constraint="CONSTRAINT_MEMCG"))[0].ended == watch.CLOSED
+    stalled = played("ASTRO BOT", watch.STALLED)
+    assert learn.with_events([stalled], outside)[0].ended == watch.STALLED       # its own ending stays
+    assert game.ended == watch.CLOSED                                # the record itself is not changed
+
+
+def test_the_change_the_service_prepares():
+    state = learn.State([learn.Round(50.0, GAMES)])
+    game = played("ASTRO BOT", start=100.0)
+    assert learn.pending(state, [game], [], RAM) is None
+    change = learn.pending(state, [game], kernel_kill(130.0), RAM)
+    assert (change.kind, change.label) == (learn.GTT, "a GTT limit of 7.4 GiB")
+    assert learn.change_key(change) == f"gtt {watch.gtt_pages(RAM)}"
+    assert learn.pending(None, [game], kernel_kill(130.0), RAM) is None                  # before step 1
+    waiting = learn.State([learn.Round(50.0, GAMES)], restart_boot="boot-9")
+    assert learn.pending(waiting, [game], kernel_kill(130.0), RAM, boot="boot-9") is None
+    trying = learn.State([learn.Round(50.0, GAMES), learn.Round(200.0, GAMES, change=asdict(change))])
+    assert learn.pending(trying, [game], kernel_kill(130.0), RAM) is None                # its verdict comes first
+
+
+def test_the_state_keeps_the_change_that_was_told(tmp_path):
+    path = tmp_path / "learn.json"
+    learn.write_state(learn.State([learn.Round(1.0, GAMES)], told="gtt 1"), path)
+    assert learn.read_state(path).told == "gtt 1"
+    path.write_text('{"rounds": [], "restart_boot": ""}')            # a file from before the field
+    assert learn.read_state(path).told == ""

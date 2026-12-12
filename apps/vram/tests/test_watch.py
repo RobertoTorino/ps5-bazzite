@@ -408,3 +408,111 @@ def test_a_game_that_wants_a_profile_the_board_lacks_is_told_once(tmp_path, sys_
     program(folder, "app-steam-app5-1.scope", 3000)
     w.tick()
     assert len(told) == 1                                   # nothing picked for Steam's games
+
+
+RUN = "run-p15846-i15847.scope"         # what `systemd-run --user --scope` named it on the owner's board
+
+
+def started(folder: Path, proc_root: Path, unit: str, pid: str, *args: str) -> None:
+    """A process of a unit, with its command line."""
+    (folder / unit).mkdir(parents=True, exist_ok=True)
+    (folder / unit / "cgroup.procs").write_text(f"{pid}\n")
+    (proc_root / pid).mkdir(exist_ok=True)
+    (proc_root / pid / "cmdline").write_bytes(b"\0".join(a.encode() for a in args) + b"\0")
+
+
+def test_a_game_a_manager_started_outside_steam_is_a_game(tmp_path, sys_root, proc_root):
+    """Owner, 12-12-2026: KytyPS5 started from its manager ran in a unit that named no game."""
+    board(proc_root, swap_free_kb=2000000)
+    folder, w = make(tmp_path, sys_root, proc_root)
+    w.tick()                                                # the first look is over: a game that starts now counts
+    program(folder, RUN, 300)
+    started(folder, proc_root, RUN, "15846", "bash", "/home/u/.local/bin/ps5-kytyps5-run", "--game",
+            "/home/u/Games/PS5/PPSA01325")
+    program(folder, "run-p2-i3.scope", 300)
+    started(folder, proc_root, "run-p2-i3.scope", "2", "sleep", "/home/u/file")
+    told = []
+    w.notifier = lambda *a, **k: told.append(a)
+    w.tick()
+    session = w.open[RUN]
+    assert (session.program, session.game) == ("PPSA01325", True) and w.games == {RUN: "kytyps5"}
+    assert watch.game_session(session) and not watch.game_session(w.open["run-p2-i3.scope"])
+    assert w.is_game(RUN) and w.never_closed(RUN) and w.stats["PPSA01325"].game
+    end(folder, RUN)
+    w.tick()
+    [s] = watch.read_sessions(tmp_path / "sessions.jsonl")      # 300 MiB: kept because it is a game
+    assert s.game and s.program == "PPSA01325" and w.review_due and RUN not in w.games
+
+
+def test_the_emulator_itself_and_a_game_that_shows_later(tmp_path, sys_root, proc_root):
+    board(proc_root, swap_free_kb=2000000)
+    folder, w = make(tmp_path, sys_root, proc_root)
+    program(folder, RUN, 300)
+    started(folder, proc_root, RUN, "7", "systemd-run")
+    assert watch.game_of(folder / RUN, proc_root) is None
+    w.tick()
+    assert not w.open[RUN].game
+    started(folder, proc_root, RUN, "7", "/home/u/.local/share/ps5-pcsx2-manager/emulator/current/pcsx2.AppImage",
+            "-nogui", "--", "/home/u/Games/PS2/SSX 3.iso")
+    assert watch.game_of(folder / RUN, proc_root) == ("pcsx2", "SSX 3.iso")
+    w.tick()
+    assert (w.open[RUN].program, w.open[RUN].game) == ("SSX 3.iso", True)
+    quiet = "run-p9-i9.scope"
+    program(folder, quiet, 10)
+    started(folder, proc_root, quiet, "9", "sleep")
+    for _ in range(watch.LOOKS + 2):
+        w.tick()
+    assert w.looks[quiet] == watch.LOOKS                    # asked a few times, then left alone
+
+
+def test_games_are_kept_apart_from_the_other_programs(tmp_path):
+    path = tmp_path / "sessions.jsonl"
+    watch.write_session(Session(UNIT, "LUMINES", 1.0, "b", end=2.0, ended=watch.CLOSED), path)
+    watch.write_session(Session(RUN, "ASTRO BOT", 3.0, "b", end=4.0, ended=watch.CLOSED, game=True), path)
+    for i in range(watch.KEEP + 5):
+        watch.write_session(Session(f"app-code-{i}.scope", "Visual Studio Code", 10.0 + i, "b", end=11.0 + i,
+                                    ended=watch.CLOSED), path)
+    kept = watch.read_sessions(path)
+    assert [s.program for s in kept[:2]] == ["LUMINES", "ASTRO BOT"] and len(kept) == watch.KEEP + 2
+    assert kept[2].unit == "app-code-5.scope"               # the oldest five other programs went
+
+
+def test_the_service_names_a_prepared_change_once(tmp_path, sys_root, proc_root):
+    """Owner, 12-12-2026: the service prepares the change and asks once."""
+    from dataclasses import asdict
+
+    from test_review import report
+
+    from vram_manager import guard, learn, review
+    board(proc_root, swap_free_kb=2000000)
+    _folder, w = make(tmp_path, sys_root, proc_root)
+    told = []
+    w.notifier = lambda summary, body, open_app=False: told.append((summary, body, open_app))
+    learn_file, review_file = tmp_path / "learn.json", tmp_path / "review.json"
+    w.offer_change(learn_file, review_file)                 # before step 1: nothing
+    games = learn.settings(6144, 3014656, swap.Setup(), guard.BAZZITE)
+    learn.write_state(learn.State([learn.Round(50.0, games)]), learn_file)
+    watch.write_session(Session(UNIT, "ASTRO BOT", 100.0, "boot-1", 3000, end=160.0, ended=watch.CLOSED),
+                        tmp_path / "sessions.jsonl")
+    kills, _p, _h = review.read_kernel(report(130.0, "code", "app-code@8e90.service"))
+    review.write(review.Review(0.0, 200.0, review.events(kills)), review_file)
+    w.offer_change(learn_file, review_file)
+    w.offer_change(learn_file, review_file)
+    assert len(told) == 1 and told[0][0] == "Memory Manager has a change to try" and told[0][2] is True
+    assert "ASTRO BOT ran out of memory while the GPU filled the RAM. The change is a GTT limit of" in told[0][1]
+    state = learn.read_state(learn_file)
+    assert state.told.startswith("gtt ") and len(state.rounds) == 1       # named, not written
+    state.rounds.append(learn.Round(300.0, games, change=asdict(learn.Change("gtt", 1, 2, "r", "l"))))
+    learn.write_state(state, learn_file)
+    w.offer_change(learn_file, review_file)                 # a change waits for its verdict: nothing new
+    assert len(told) == 1
+
+
+def test_a_program_started_by_its_path_shows_without_the_user_name(monkeypatch, tmp_path):
+    """Owner's board, 11-12-2026: the Log showed \\x2fhome\\x2f<user>\\x2f…\\x2frun.sh."""
+    monkeypatch.setenv("HOME", "/home/someone")
+    unit = "app-\\x2fhome\\x2fsomeone\\x2fProjects\\x2fps5\\x2dbazzite\\x2fdev\\x2fdash\\x2frun.sh@df7a.service"
+    assert watch.program_name(unit, None, ()) == "~/Projects/ps5-bazzite/dev/dash/run.sh"
+    assert watch.shown_name("\\x2fhome\\x2fsomeone\\x2frun.sh") == "~/run.sh"         # a record from before
+    assert watch.shown_name("Visual Studio Code") == "Visual Studio Code"
+    assert watch.program_name("app-org.kde.konsole-423093.scope", None, ()) == "org.kde.konsole"

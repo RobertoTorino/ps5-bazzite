@@ -1,3 +1,11 @@
+Changelog: 12-12-2026 13:10:46
+
+Fixed. The catalog lists Memory Manager under every program it runs. New are pkexec, systemctl, notify-send and sudo. The swap layout's tools are new in the catalog: btrfs, fallocate, mkswap, selinuxenabled, semanage and chcon.
+
+Changelog: 12-12-2026 13:07:06
+
+Fixed. The catalog lists Memory Manager under journalctl, as optional. The app reads how a program ended there, and its memory review reads the journal of the last 30 days.
+
 Changelog: 11-12-2026 15:52:32
 
 Fixed. The suite's name is PS5 Bazzite Suite and its repository's is ps5-bazzite (owner, 11-12-2026). The app imports

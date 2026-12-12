@@ -34,6 +34,8 @@ TOOLS = {"pkexec", "udevadm", "systemctl", "firewall-cmd", "notify-send", "papla
          "sysctl", "systemd-tmpfiles", "nmcli", "tuned-adm", "usermod", "xdg-open", "xdg-email", "xdg-settings",
          "kdeconnect-cli", "flatpak", "pactl", "gdbus", "Terminal", "System Settings", "Screenshot tool", "dig",
          "coredumpctl", "getenforce", "zramctl", "wpctl", "kde-inhibit", "lsblk",
+         # Memory Manager's swap layout, as the twin lists them (owner, 12-12-2026)
+         "btrfs", "fallocate", "mkswap", "selinuxenabled", "semanage", "chcon",
          # Board Test, the GPU Manager's loads, Remote Play and the emulator managers, as the twin lists them
          "stress", "glmark2-wayland", "vkcube", "glxgears", "sensors", "vulkaninfo", "glxinfo", "vainfo", "mangohud",
          "nvme", "smartctl", "fio", "speedtest", "podman", "SDL3", "libva", "Steam", "FUSE 2", "fusermount", "Rust"}

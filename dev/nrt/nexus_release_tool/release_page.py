@@ -85,8 +85,8 @@ class StepBox(MetricBox):
 
 
 def short_time(text: str) -> str:
-    """A time for a box of the header's row (owner, 11-12-2026): 7 m 03 s where a line says 7 min 03 s."""
-    return text.replace(" min", " m")
+    """A time for a box of the header's row (owner, 11-12-2026): 7m 03s where a line says 7 min 03 s."""
+    return text.replace(" min", "m").replace(" s", "s").replace(" h", "h")
 CLOCK_KEY = "release/clock"           # "<start> <end> <worked> <since>" of the release being made (flow.Clock)
                                       # while it is made
 # "<release commit>:<seconds>" of each release timed here, the newest 20 (release/recorded held the times of before,
@@ -146,7 +146,7 @@ class ReleasePage(QWidget):
         header.setSectionResizeMode(len(COLUMNS) - 1, QHeaderView.ResizeMode.Stretch)
         for place, (attribute, _steps, name, caption, tip) in enumerate(PILLS, 1):
             kind = StepBox if attribute in WAITS else ActionPill
-            setattr(self, attribute, kind(f"{pill_number(place)}  {name}", caption, tip))
+            setattr(self, attribute, kind(f"{pill_number(place)}. {name}", caption, tip))
         self.pull_button.clicked.connect(self.pull)
         self.commit_button.clicked.connect(self.commit)
         self.push_button.clicked.connect(self.release_window.push)
@@ -406,8 +406,6 @@ class ReleasePage(QWidget):
         else:
             self.time_now.set_value("—", "No release is being made. The time starts with the first step you press "
                                          "(Get up to date, Commit, Push or Start new release).")
-        # "so far" while it counts, in the caption: in the value it made the box wider than the header's pills
-        self.time_now.caption.setText("Current release so far" if counting else "Current release")
         more = flow.deviation(current, previous)
         over = more is not None and round(more) > limit
         known = more is not None and (over or not counting)

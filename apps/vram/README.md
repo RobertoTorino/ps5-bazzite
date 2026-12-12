@@ -10,8 +10,9 @@
 PS5 Memory Manager sets the VRAM split of the **PlayStation 5** on **Bazzite** in the loader's `vram.txt`. It also
 sets the GTT limit (`ttm.pages_limit`) in the loader's `cmdline.txt`, and the swap layout. The swap layout is zram,
 or zswap with a swap file. It also sets the memory guard, which ends a program before the board freezes. The app shows
-the GTT, the TTM limit, the system RAM and the swap that go with them. With the suite's guard, it records how much
-memory each program needed. Each setting changes only when you apply it. The guard takes effect at once, the others
+the GTT, the TTM limit, the system RAM and the swap that go with them. It records how much memory each program
+needed, and learns the settings from the games you play. It also reads the board's journal for programs that ran
+out of memory. Each setting changes only when you apply it. The guard takes effect at once, the others
 after a restart.
 
 How to install and use it: [PS5 Memory Manager in the wiki](https://robertotorino.github.io/ps5-bazzite/apps/vram/).

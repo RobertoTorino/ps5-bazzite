@@ -891,33 +891,33 @@ def test_the_page_shows_the_previous_release_the_current_one_and_the_deviation(r
     out, older = flow.ReleaseTime("a" * 40, 100, 400, at=5000), flow.ReleaseTime("b" * 40, 100, 200, at=1000)
     page.times_checked([out, older])
     assert not page.time_before.isHidden() and page.slow_banner.isHidden()        # two old releases: no banner
-    assert page.time_before.value.text() == "8 m 20 s" and "GitHub's own time" in page.time_before.toolTip()
+    assert page.time_before.value.text() == "8m 20s" and "GitHub's own time" in page.time_before.toolTip()
     assert page.time_now.value.text() == page.time_deviation.value.text() == "—"
     monkeypatch.setattr(release_page.time, "time", lambda: 10_000.0)
     page.run_clock("commit", True, flow.Facts())                                # Commit pressed: the clock starts
     assert page.clock == (10_000.0, 0.0, 0.0, 10_000.0) and page.ticking.isActive()
     monkeypatch.setattr(release_page.time, "time", lambda: 10_090.0)
     page.show_times()
-    assert page.time_now.value.text() == "1 m 30 s" and page.time_deviation.value.text() == "—"
-    assert page.time_now.caption.text() == "Current release so far"
-    assert page.time_before.value.text() == "8 m 20 s"
+    assert page.time_now.value.text() == "1m 30s" and page.time_deviation.value.text() == "—"
+    assert page.time_now.caption.text() == "Current release"
+    assert page.time_before.value.text() == "8m 20s"
     new = flow.ReleaseTime("c" * 40, 60, 30, running=True, at=10_200)           # Start made its commit: not previous
     monkeypatch.setattr(release_page.time, "time", lambda: 10_700.0)
     page.times_checked([new, out])
-    assert page.time_before.value.text() == "8 m 20 s" and page.time_now.value.text() == "11 m 40 s"
+    assert page.time_before.value.text() == "8m 20s" and page.time_now.value.text() == "11m 40s"
     assert "is taking 3 min 20 s longer" in page.slow_note.text() and not page.slow_banner.isHidden()
     passed = flow.Facts(run=_timed("c" * 40, "release.yml", 10_210, 10_400), drafts=["x"])
     page.run_clock("test", False, passed)                                       # the release on GitHub passed
     assert page.clock == (10_000.0, 10_400.0, 400.0, 0.0) and not page.ticking.isActive()
     page.times_checked([flow.ReleaseTime("c" * 40, 60, 200, at=10_200), out])
-    assert page.time_now.value.text() == "6 m 40 s" and page.time_before.value.text() == "8 m 20 s"
-    assert page.time_deviation.value.text() == "−1 m 40 s" and page.slow_banner.isHidden()
+    assert page.time_now.value.text() == "6m 40s" and page.time_before.value.text() == "8m 20s"
+    assert page.time_deviation.value.text() == "−1m 40s" and page.slow_banner.isHidden()
     assert page.recorded() == {"c" * 40: 400.0}
     page.times_checked(OSError("offline"))                                      # GitHub not reached: as it was
-    assert len(page.times) == 2 and page.time_now.value.text() == "6 m 40 s"
+    assert len(page.times) == 2 and page.time_now.value.text() == "6m 40s"
     page.clock, page.clock_sha = flow.NO_CLOCK, ""                              # the tool opened for the next release
     page.show_times()
-    assert page.time_before.value.text() == "6 m 40 s" and "Measured here" in page.time_before.toolTip()
+    assert page.time_before.value.text() == "6m 40s" and "Measured here" in page.time_before.toolTip()
     assert page.time_now.value.text() == "—"
     assert page.deviation_limit() == flow.DEVIATION_LIMIT and release_window.times_source is None
 
@@ -961,7 +961,7 @@ def test_the_times_are_read_through_the_windows_source(release_window):
     page.check_times()
     answered()
     assert asked == [release_window.root] and [t.total for t in page.times] == [180]
-    assert not page.time_before.isHidden() and page.time_before.value.text() == "3 m 00 s"
+    assert not page.time_before.isHidden() and page.time_before.value.text() == "3m 00s"
 
     def offline(root):
         raise OSError("no network")
@@ -973,7 +973,7 @@ def test_the_times_are_read_through_the_windows_source(release_window):
 
 def test_the_time_boxes_are_in_the_header_as_wide_as_its_pills(release_window):
     """Owner, 11-12-2026: Previous release, Current release and Deviation on the header's row, after its pills.
-    "so far" is in the caption while the release counts, so the box stays as wide as the others."""
+    The caption stays Current release while the release counts (owner, 12-12-2026)."""
     w = release_window
     page = w.release_page
     row = [w.header.second_row.itemAt(i).widget() for i in range(w.header.second_row.count())]
@@ -982,7 +982,7 @@ def test_the_time_boxes_are_in_the_header_as_wide_as_its_pills(release_window):
     assert len({box.minimumWidth() for box in row[:8]}) == 1
     page.clock = (time.time() - 75, 0.0, 75.0, 0.0)
     page.show_times()
-    assert page.time_now.caption.text() == "Current release so far" and "so far" not in page.time_now.value.text()
+    assert page.time_now.caption.text() == "Current release" and page.time_now.value.text() == "1m 15s"
     page.clock = flow.NO_CLOCK
     page.show_times()
     assert page.time_now.caption.text() == "Current release"
@@ -999,9 +999,9 @@ def test_the_steps_are_numbered_pills(release_window, monkeypatch):
     w = release_window
     page = w.release_page
     assert [pill.text() for pill in page.pills] == [
-        "1  Git pull", "2  Commit", "3  Push", "4  CI passes", "5  Run CI again", "6  Start release", "7  Stop run",
-        "8  Resume run", "9  Device test", "10  Publish", "11  Not OK", "12  Finished", "14  Pull",
-        "15  Open run"]
+        "1. Git pull", "2. Commit", "3. Push", "4. CI passes", "5. Run CI again", "6. Start release", "7. Stop run",
+        "8. Resume run", "9. Device test", "10. Publish", "11. Not OK", "12. Finished", "14. Pull",
+        "15. Open run"]
     assert [release_page.pill_number(place) for place in (1, 12, 13, 14)] == [1, 12, 14, 15]
     boxes = (page.ci_box, page.ready_box)
     assert all(type(pill).__name__ == "ActionPill" for pill in page.pills if pill not in boxes)
@@ -1022,7 +1022,7 @@ def test_the_steps_are_numbered_pills(release_window, monkeypatch):
     monkeypatch.setattr(QDesktopServices, "openUrl", lambda url: opened.append(url.toString()))
     page.open_button.click()
     assert opened == [w.build.runs[0].url]
-    assert page.start_button.text() == "6  Start release" and page.resume_button.text() == "8  Resume run"
+    assert page.start_button.text() == "6. Start release" and page.resume_button.text() == "8. Resume run"
     # CI passes: lit with an orange edge while GitHub's CI is what the release waits for. Run CI again keeps its
     # own edge until CI failed.
     monkeypatch.setattr(w.build, "runs", [_run(head, "ci.yml", "CI", status="in_progress", conclusion="")])

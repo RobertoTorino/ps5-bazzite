@@ -51,20 +51,20 @@ app releases need, and can be typed too.
 The release tab holds the release's steps as numbered pills, in rows of five. They are in the order you do them.
 No pill is number 13, so the last two are 14 and 15:
 
-- **1** Git pull
-- **2** Commit
-- **3** Push
-- **4** CI passes
-- **5** Run CI again
-- **6** Start release
-- **7** Stop run
-- **8** Resume run
-- **9** Device test
-- **10** Publish
-- **11** Not OK
-- **12** Finished
-- **14** Pull
-- **15** Open run
+- **1.** Git pull
+- **2.** Commit
+- **3.** Push
+- **4.** CI passes
+- **5.** Run CI again
+- **6.** Start release
+- **7.** Stop run
+- **8.** Resume run
+- **9.** Device test
+- **10.** Publish
+- **11.** Not OK
+- **12.** Finished
+- **14.** Pull
+- **15.** Open run
 
 **CI passes** and **Finished** are boxes with nothing to press. CI passes is lit while the release waits for
 GitHub's CI. Finished is lit while the release waits for GitHub's last runs.
@@ -161,7 +161,7 @@ finished** is the box **Finished**.
     nothing more. After the pull its line reads *The release is out and pulled in: ready.* and every pill has a green edge.
 
 In the header, after its pills, three boxes say how long a release takes up to its device test: **Previous release**,
-**Current release** and the **Deviation** between the two. A box writes minutes as *m*, such as *7 m 03 s*.
+**Current release** and the **Deviation** between the two. A box writes a time short, such as *7m 03s*.
 
 - **Previous release** is the last release that went out before the one you are making. Its time is the one the
   tool measured for it. For a release the tool did not time, it is GitHub's own time: its CI before Start and its
@@ -169,8 +169,7 @@ In the header, after its pills, three boxes say how long a release takes up to i
 - **Current release** is the release you are making. Its time starts with the first step you press (Get up to
   date, Commit, Push or Start new release) and ends when the release on GitHub passed. It adds up the time the steps
   work: a command that runs on this computer, GitHub's CI on the commit and the release run. The time the tool
-  waits for you between two steps is not counted. Until you press a step it shows a dash. While the release counts,
-  the box's caption reads **Current release so far**. A tool that is closed and
+  waits for you between two steps is not counted. Until you press a step it shows a dash. A tool that is closed and
   opened again during a release keeps the time worked until then.
 - **Deviation** is the current release against the previous one. Over 2 minutes longer, it also shows in an
   orange banner; under that, or at 0 or less, it shows in its box only. The limit is `DEVIATION_LIMIT` in

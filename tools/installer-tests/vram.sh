@@ -70,7 +70,7 @@ check "resume entry removed" "[ ! -e $XDG_CONFIG_HOME/autostart/$APP-resume.desk
 echo "== 5. reinstall, then uninstall --purge as the last venv user"
 rm "$D/ps5-bazzite-suite/venv-users/ps5-board-test"
 mkdir -p "$XDG_CONFIG_HOME/$APP" && touch "$XDG_CONFIG_HOME/$APP/$APP.ini"
-mkdir -p "$D/$APP" && touch "$D/$APP/sessions.jsonl" "$D/$APP/history.jsonl" "$D/$APP/programs.json" "$D/$APP/close-for-games.log" "$D/$APP/learn.json"
+mkdir -p "$D/$APP" && touch "$D/$APP/sessions.jsonl" "$D/$APP/history.jsonl" "$D/$APP/programs.json" "$D/$APP/close-for-games.log" "$D/$APP/learn.json" "$D/$APP/review.json"
 bash "$T/stage/install.sh" > "$T/log5" 2>&1 && bash "$T/stage/install.sh" --uninstall --purge >> "$T/log5" 2>&1; rc=$?
 check "exit 0" "[ $rc -eq 0 ]"
 check "venv removed" "[ ! -e $D/ps5-bazzite-suite/venv ] && [ ! -e $D/ps5-bazzite-suite/venv-users ]"

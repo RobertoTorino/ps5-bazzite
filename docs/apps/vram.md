@@ -18,7 +18,7 @@
     restart. The swap layout is a few files of the app's own
     in /etc. They are a zram-generator drop-in, a sysctl file, a tmpfiles line for zswap and a swap unit. The zswap
     layout also makes the swap file /var/swap/swapfile. They stay across reboots and power offs. Nothing is started or
-    stopped before the next boot. Bazzite's own layout removes the files, and Delete swap file removes the swap file.
+    stopped before the next boot. Bazzite's own layout removes the files, and the Delete pill removes the swap file.
     The memory guard is four systemd-oomd drop-ins of the app's own in /etc. They take effect at once, because
     systemd-oomd restarts with them. They stay across reboots and power offs. Bazzite's own guard removes them.
     Recording is a user service that writes the sessions in the app's own folder. The app turns it on and off without a
@@ -58,11 +58,40 @@ must fit in the split itself. When a game fills a 512 MB split, the GPU cannot s
 ends. Board Test reports this as a framebuffer pin failure (test 37). A 6 GB split fixes it. That is why the app
 marks 6 GB as recommended for games.
 
+## The overview
+
+The window's header has the app's name and one line under it. The refresh and info symbols are at its right end.
+The info symbol shows the version and explains the learning steps.
+
+The window opens on the **Overview** tab. Its top row shows the split, the GTT limit and the swap of this boot,
+whether recording is on, and the round. A word at the right end says **Reboot to apply** while a change waits for
+a restart.
+
+Under that row, each card says one thing:
+
+- **This board runs the … profile:** the profile whose values this boot has, with those values in words. It says
+  **your own settings** when no profile fits. The line under it says whether a restart waits and whether
+  recording is on.
+- **The app has a change to try:** the learning steps have a change ready. **Show** opens the Learning tab.
+- **Recording is off:** the app learns and reviews only while it records.
+- **What the memory review found:** a card for each finding of [the memory review](#the-memory-review) in the
+  last 30 days. Their titles are The GPU's memory left the system no room, The swap ran full, The programs filled
+  the RAM and The screen got no VRAM.
+- **Not a lack of memory:** programs that crashed 20 times or more on one day, and a GPU that hung.
+- **The swap has room:** the most the swap held in the last 24 hours. It also says how much the disk has free for
+  a swap file.
+
+A card's button opens the place where you change that setting. A card never writes anything itself.
+
 ## Learning the settings
 
-The window has three tabs under its header. **Learning** has five steps. **Advanced** has each setting on its own,
-as described below. **Log** lists what the recording kept, as described under [Log](#log). The window is as high as the Learning tab. The current step has a frame and its pill on its row. The line under the title
-says what to do. Done steps have a green check mark.
+The window has six tabs under its header. **Overview** is described above. **Learning** has five steps.
+**Profiles**, **GPU memory** and **System memory** hold the settings, as described below. **Log** lists what the
+recording kept, as described under [Log](#log). The window is as high as the Learning tab.
+
+The first card of the Learning tab says where the learning stands. Its title names what the current step asks, and
+the line under it says what to do. The current step's pill is on this card. The second card lists the five steps, a
+line each. Done steps have a green check mark, and the current step is bold.
 
 1. **Start point:** **Write** writes the Games profile, with the 6 GB split and the 11.5 GiB GTT limit. It also brings
    back Bazzite's own swap layout and memory guard, and turns on recording. It writes only what differs from the
@@ -71,19 +100,19 @@ says what to do. Done steps have a green check mark.
    **Cancel** stops the countdown. The window opens again after you log in. The step is done at once when nothing
    waits for a restart.
 3. **Play and record:** Play your games as usual. The window can stay closed. After 3 game sessions, the step is
-   done. When a game runs out of memory or freezes the board, the step is done at once. The table under the steps
+   done. When a game runs out of memory or freezes the board, the step is done at once. The card under the steps
    shows the sessions so far. Only games count, not other programs.
-4. **Try one change:** The app proposes one change, from what it measured. The table under the steps shows the
+4. **Try one change:** The app proposes one change, from what it measured. The card under the steps shows the
    measurements. **Write** writes the change, and the board restarts after the countdown.
 5. **Play and compare:** Play the same games again. The app compares the two rounds after 3 sessions. It does so
    sooner when each game that ran out of memory has been played again. **Keep**
    keeps the change. **Undo** writes back the setting from before, and the board restarts after the countdown. The
-   pill on the step is the one the app advises. The other one is in the bottom row.
+   pill on the first card is the one the app advises. The other one is in the bottom row.
 
-Then step 4 comes again with the next change. When nothing measured asks for a change, a green bar says **Done. Your
-board already runs these settings. They stay after a restart.** These settings are the Learned profile. You have
-nothing to save, because each step wrote its settings to the board. A table compares the start point with the
-Learned profile, with the reason for each change. When no change stayed, the line under it says so. Keep playing.
+Then step 4 comes again with the next change. When nothing measured asks for a change, the first card turns green and
+says **The learning is done**. The settings the board then runs are the Learned profile. You have
+nothing to save, because each step wrote its settings to the board. A card compares the start point with the
+Learned profile, a line for each setting, with the reason for each change. When no change stayed, the card says so. Keep playing.
 Recording stays on. When a game runs out of memory again, step 4 proposes a new change.
 
 What points to a change, in this order:
@@ -102,24 +131,37 @@ How the app compares two rounds:
 - When those are equal, a round is better when the peak wait for memory is 5 points lower.
 - Otherwise, the change is no better, and the app advises you to undo it.
 
-The CPU load is in the tables for context only. It never decides anything.
+The CPU load is in the cards for context only. It never decides anything.
 
-The header shows the split, the GTT limit and the swap of this boot, whether recording is on, and the round.
+The memory review counts too. The kernel sometimes ends other programs while the game goes on. When that happens
+during a game, the app counts it as that game's ending. The RAM held outside the programs counts as GPU memory.
+
+While recording is on, the service prepares the change. When a game ended and the records point to a change, a
+notification says so once, with a button that opens the window. Step 4 then asks once and writes it.
+
 **Start over** deletes the rounds and their verdicts, and goes back to step 1. The recorded sessions stay, and so
 do the board's settings. **Programs** opens the memory over time.
 
 ## Using it
 
-The **Advanced** tab shows each setting on its own. The top row of the window shows the **VRAM split**,
-the GTT limit, **ttm.pages_limit**, and the **swap** layout that the kernel got at this boot. Above the memory map
-are the **GTT** and the **system RAM**.
+Three tabs hold the settings, each on its own card:
+
+- **Profiles:** a card for each profile, and **A profile for each game**
+- **GPU memory:** **The memory now**, **VRAM split** and **GTT limit**
+- **System memory:** **Swap**, **Memory guard** and **Recording**
+
+A setting's card says what the setting is, and where it is written. Under that is the choice, with its pills and a
+round **i** that explains it.
+
+The top row of the Overview tab shows the **VRAM split**, the GTT limit, **ttm.pages_limit**, and the **swap**
+layout that the kernel got at this boot. On **The memory now** card are the **GTT** and the **system RAM**.
 
 The GTT limit box is marked default when the limit is not on the command line. When the limit is above the RAM,
 the GTT box says so. The GTT is then all the RAM, and a higher limit has no effect. While a new limit waits for a
 restart, the GTT limit box's caption names it ("next boot 16.0 GiB"). Hover over a box for the details.
 
 Beside them is `vm.swappiness`. It says how readily Linux moves pages out of the RAM into swap, from 0 to 200. 60
-is the kernel's default. A higher value prefers swap to the file cache, which is usual with zram. **Swap layout**
+is the kernel's default. A higher value prefers swap to the file cache, which is usual with zram. The **Swap** card
 sets it for the next boot.
 
 The **memory map** under it draws the 16 GB as one bar. It follows the memory live, every two seconds. The bar
@@ -135,15 +177,16 @@ it. The line under the bracket names the parts that are too narrow for a label. 
 it shows the pages zram holds and the RAM they cost, in light and dark. It also shows whether zswap or disk swap is
 in use. Hover over any part to see what it is.
 
-When you pick a split under **New split**, or a limit under **Next boot**, the map draws the next boot under the
-bar. It shows the new split, the RAM that leaves, and about how much the GPU may then borrow.
+When you pick a split on the **VRAM split** card, or a limit on the **GTT limit** card, the map draws the next
+boot under the bar. It shows the new split, the RAM that leaves, and about how much the GPU may then borrow.
 
-- **New split** and **Apply…:** Pick a split and apply it. The app asks first and shows how much RAM the system
-  keeps. Then it asks for your password. The status next to the title turns to **Reboot to apply**. Apply is off
+- **The split** and **Apply:** Pick a split and apply it. The app asks first and shows how much RAM the system
+  keeps. Then it asks for your password. The Overview tab then says **Reboot to apply**. Apply is off
   while the split you picked is the one the board has, or the one that waits for the restart.
 - **Reboot.** After the restart the app says whether the kernel got the new split.
-- **Undo:** Writes back the split from before the last change. This also takes effect after a restart.
-- **Read files…:** Shows `vram.txt` and `cmdline.txt`, with the split `vram.txt` asks for. It asks for your
+- **Undo:** Writes back the split from before the last change. The line under Undo names that split. This also
+  takes effect after a restart.
+- **Read:** Shows `vram.txt` and `cmdline.txt`, with the split `vram.txt` asks for. It asks for your
   password, so it also works when your user may not read the partition. It saves the same text as a copy. This only
   reads.
 
@@ -159,13 +202,13 @@ stops the GPU at half of the 15 GB of RAM.
 
 The limit does not fix the framebuffer pin failures (Board Test, test 37). Those need a larger split.
 
-Under **GTT limit on the kernel command line**:
+On the **GTT limit** card:
 
-- **Next boot** and **Apply…:** Pick a limit and apply it. Apply is off while the limit you picked is already the
+- **The limit** and **Apply:** Pick a limit and apply it. Apply is off while the limit you picked is already the
   next boot's. The app asks first and says what the GTT will be after the restart with this split. With a limit
   above the RAM, the GTT stays where it is, since the kernel caps it at the RAM. Then the app asks for your
   password and writes the argument into `cmdline.txt`. It keeps a dated copy of the old file beside it. When it is
-  done, the app says so, and the status turns to **Reboot to apply**. The restart is yours to do. The app never restarts the board. Use `systemctl reboot`, or the menu.
+  done, the app says so, and the Overview tab says **Reboot to apply**. The restart is yours to do. The app never restarts the board. Use `systemctl reboot`, or the menu.
   The choices:
     - **Kernel default: half the RAM.** The app removes the argument.
     - **11.5 GiB, the suite's value (Board Test, test 37).** What Board Test advises. With a 6 GB split, it is all
@@ -181,15 +224,18 @@ round **i** at the end of each row explains the split or the limit, with a link 
 
 ## Profiles
 
-Under **Profiles: the split, the GTT limit, the swap and the guard at once**, four buttons set several settings:
+A profile sets several settings at once. The **Profiles** tab has a card for each profile. The card names what the
+profile sets, and says in one line what it is for. **Write** on the card writes the profile. The card of the
+profile this boot runs has a green edge, and its pill says **Runs now**. The pill is off while the profile has
+nothing to write.
 
-- **Default profile…:** The loader's 512 MB split and the kernel's GTT limit, half the RAM. A PS5 runs this with
+- **Default profile:** The loader's 512 MB split and the kernel's GTT limit, half the RAM. A PS5 runs this with
   `vram.txt` at `0x20000000` and a `cmdline.txt` without `ttm.pages_limit`.
-- **Games profile…:** The 6 GB split that prevents the framebuffer pin failures (Board Test, test 37), and the
+- **Games profile:** The 6 GB split that prevents the framebuffer pin failures (Board Test, test 37), and the
   11.5 GiB limit. The limit is all the RAM with that split.
-- **Smooth profile…:** The 6 GB split, and a GTT limit of the RAM less 2 GiB. With 9.4 GiB of RAM, that is 7.4 GiB.
+- **Smooth profile:** The 6 GB split, and a GTT limit of the RAM less 2 GiB. With 9.4 GiB of RAM, that is 7.4 GiB.
   It also sets zram the size of the RAM with zstd and `vm.swappiness` 180, and the suite's memory guard.
-- **PS5 emulator profile…:** The 512 MB split, the 14 GiB limit (`ttm.pages_limit=3670016`) and three GPU driver
+- **PS5 emulator profile:** The 512 MB split, the 14 GiB limit (`ttm.pages_limit=3670016`) and three GPU driver
   options for KytyPS5-Native: `amdgpu.sched_policy=2`, `amdgpu.vm_update_mode=0` and `amdgpu.cwsr_enable=0`.
 
 The Default and Games profiles leave the swap layout and the guard as they are.
@@ -212,7 +258,7 @@ swap take effect after you restart the board, which stays yours to do. The guard
 
 ### A profile for each game
 
-Under the profile buttons, pick the profile that each kind of game wants:
+On the **A profile for each game** card, pick the profile that each kind of game wants:
 
 - **Steam games:** the games of Steam itself
 - each emulator manager on the board, such as **PS5 PCSX2 Manager**, for the games its shortcuts start
@@ -234,7 +280,7 @@ The app knows an emulator manager's game by the program its Steam shortcut start
 ## The swap layout
 
 Swap is where Linux puts pages that do not fit in the RAM.
-Under **Swap layout** you pick how the board swaps from the next boot on.
+On the **Swap** card you pick how the board swaps from the next boot on.
 Each of the three layouts is a complete setup:
 
 - **Bazzite's own: zram as the image sets it.** The app removes its own files.
@@ -253,9 +299,9 @@ The second row belongs to the layout you picked:
 - **Compressor:** For zram, the ones the board's zram device offers. For zswap, zstd, lz4 or lzo.
 - **vm.swappiness:** How readily Linux swaps, from 0 to 200. The app proposes 180 for zram and 60 for zswap.
 
-**Apply…** asks first, names what it will write, and then asks for your password.
+**Apply** asks first, names what it will write, and then asks for your password.
 Apply is off while the layout you picked is the one already written.
-The status next to the title turns to **Reboot to apply**.
+The Overview tab then says **Reboot to apply**.
 Nothing changes before you restart the board, and the restart is yours to do.
 After the restart the app says whether the board's swap is the layout you applied.
 
@@ -265,8 +311,8 @@ The size of a swap file that is in use cannot change.
 Apply another layout and restart first, then apply the new size.
 
 After you leave the zswap layout, the swap file stays on the disk.
-**Delete swap file…** then appears beside Apply and removes it.
-The button is off until the board has restarted, because the file is in use until then.
+**Delete** then appears beside Apply and removes it.
+The pill is off until the board has restarted, because the file is in use until then.
 
 The round **i** at the end of the row explains the terms, with a link to this chapter.
 
@@ -276,7 +322,7 @@ When the RAM and the swap run out, the board stalls. Games freeze, and the deskt
 program only at the end, which can take minutes. systemd-oomd ends the program that uses the most memory before
 that.
 
-Under **Memory guard** you pick when systemd-oomd acts:
+On the **Memory guard** card you pick when systemd-oomd acts:
 
 - **The suite's guard:** when memory pressure stays above 60% for 10 seconds, or when the swap is 90% full.
 - **Bazzite's own:** when memory pressure stays above 80% for 20 seconds. Bazzite does not watch the swap.
@@ -284,15 +330,16 @@ Under **Memory guard** you pick when systemd-oomd acts:
 Memory pressure is the share of time the programs wait for memory. The suite's values are starting values. We test
 them on the suite's boards.
 
-**Apply…** asks first, names what will change, and then asks for your password. The guard takes effect at once,
+**Apply** asks first, names what will change, and then asks for your password. The guard takes effect at once,
 without a restart. Apply is off while the guard you picked is the one already written.
 
 The guard does not turn recording on or off.
 
 ## Recording
 
-Under **Recording**, **Turn on** starts a user service that records the sessions. **Turn off** stops it. It needs no
-password. Step 1 of the learning steps turns it on. The **Recording** box in the header says whether it is on.
+On the **Recording** card, **Turn on** starts a user service that records the sessions. **Turn off** stops it. It
+needs no password. Step 1 of the learning steps turns it on. The card says whether recording is on, and so does the
+**Recording** box on the Overview tab.
 
 The service looks every two seconds. It records these figures of the board:
 
@@ -318,6 +365,10 @@ from the suite runs under BC250 Bazzite Suite, for example. The notification the
 
 The 40% and the 10 seconds are starting values. We test them on the suite's boards.
 
+A game counts as a game when Steam started it. A game that an emulator manager's **Start game** started counts
+too. The service finds it by the manager's run script or emulator among the program's processes. Its name is the
+name of the Steam shortcut for the same game file, or else the file's name.
+
 ## Sessions
 
 While recording is on, a service watches the programs of your desktop session. It looks every two seconds. A
@@ -325,11 +376,9 @@ program that takes 1 GiB or more, its memory and swap together, becomes a sessio
 whatever its size. A program that is killed always becomes one too. A game is a Steam game, or a game of the suite's
 emulators started from Steam.
 
-During step 3, a table under the steps shows the sessions of round 1, the newest first. Each row has these
-columns:
+During step 3, a card under the steps shows the sessions of round 1, the newest first. Each line has the game's
+name in Steam, or the app's name, and how it ended. After that come these figures:
 
-- **Game:** the game's name in Steam, or the app's name
-- **How it ended:** how the program ended
 - **RAM:** the board's peak RAM in use while it ran
 - **VRAM:** the board's peak VRAM in use
 - **GPU borrows:** the board's peak GTT in use
@@ -337,7 +386,7 @@ columns:
 - **Waited:** the highest memory pressure, as the share of time every task waited for memory
 - **CPU:** the board's peak CPU load, for context only
 
-The **How it ended** column says one of these:
+How it ended is one of these:
 
 - **Closed:** the program ended by itself, or you closed it.
 - **Guard: swap full:** systemd-oomd ended it, because the swap was over the guard's limit.
@@ -350,19 +399,53 @@ The **How it ended** column says one of these:
 - **Running when the session ended:** you logged out or shut down while it ran.
 - **Board restarted while it ran:** the board froze or lost power while it ran.
 
+## The memory review
+
+The sessions keep the last 200 games and the last 50 other programs. The board's journal keeps more, over every restart. While recording is on,
+the app reads the journal of the last 30 days on its own. It does so when recording starts and every six hours.
+You can read the review in a terminal:
+
+```
+cd ~/.local/share/ps5-memory-manager/app
+~/.local/share/ps5-bazzite-suite/venv/bin/python -m vram_manager.review
+```
+
+The review counts four things:
+
+- each time the kernel ended programs for a lack of memory
+- each time the memory guard ended a program
+- the crashes of each program
+- the GPU's errors, which are a screen that got no VRAM and a GPU that hung
+
+The kernel prints where the memory was before it ends a program. The review reads those figures and names what was
+short:
+
+- **The swap was full:** less than 5% of the swap was free. A larger swap helps.
+- **The RAM was held outside the programs:** half the RAM or more belonged to no program, and swap was left. The
+  memory the GPU borrows is there. Ending a program frees none of it, and more swap does not help. A lower GTT
+  limit leaves the system room.
+- **The programs filled the RAM:** the other cases.
+- **Its own limit:** the program ran in a group with a memory limit of its own, such as a container.
+
+Kills within two minutes count as one time. A program that crashed 20 times or more on one day is named apart. A
+crash is not a lack of memory.
+
 ## Log
 
-The **Log** tab lists each session the recording kept, the newest first. It keeps the last 50. Each row has these
-columns:
+The **Log** tab lists each session the recording kept, the newest first, under the day it ended. It keeps the last
+200 games and the last 50 other programs. Each row has these parts:
 
-- **When:** the day and time the program ended
-- **Program:** the game's name in Steam, or the app's name
-- **How it ended:** as in the list above, in orange when something went wrong
-- **Memory then:** the board's peak RAM in use, swap in use and wait for memory while it ran
-- **What the crash report says:** for a crash, the process that crashed and its signal
+- the time the program ended
+- the game's name in Steam, or the app's name
+- how it ended, as in the list above
+- for a crash, a line with the process that crashed and its signal
+- the board's peak RAM in use, swap in use and wait for memory while it ran
 
-**Only what went wrong** hides the programs that closed as usual. A crash of a program started by another program
-shows both names. The crash report comes from systemd-coredump.
+A row of something that went wrong has an orange edge.
+
+**Only what went wrong** hides the programs that closed as usual. It is checked when the window opens. Uncheck it
+to see every program. The line at the right says how many programs are kept, and how many went wrong. A crash of a
+program started by another program shows both names. The crash report comes from systemd-coredump.
 
 ## Programs
 
@@ -411,7 +494,7 @@ before it changes anything. Either way, it gives the reason.
 - **`cmdline.txt` is one line with `root=`.** Without `root=`, the board would not start Linux. The app never writes
   such a line.
 - **Your user may read `cmdline.txt`.** The app reads the next boot's limit from it without a password. When it
-  cannot, the **Apply…** of the limit is off, with the reason.
+  cannot, the **Apply** of the limit is off, with the reason.
 
 After every change the app reads the file back. When it does not hold what you asked for, the app says so, and
 nothing counts as written.
@@ -435,7 +518,7 @@ The GTT limit:
 The swap layout:
 
 - **In the app:** pick **Bazzite's own: zram as the image sets it**, apply it and restart. Then use
-  **Delete swap file…** when a swap file is left.
+  **Delete** when a swap file is left.
 - **Without the app:** remove the files below with `sudo rm`. When the swap unit is there, run
   `sudo systemctl disable var-swap-swapfile.swap` first. Then restart.
 
@@ -449,7 +532,7 @@ The learning steps:
 
 - **A change:** **Undo** in step 5 writes back the setting from before.
 - **All of it:** each setting above undoes on its own. **Start over** only deletes the rounds.
-- **Recording:** **Turn off** under Recording, on the Advanced tab.
+- **Recording:** **Turn off** on the Recording card, on the System memory tab.
 
 ## Files
 
@@ -472,10 +555,11 @@ The learning steps:
 - `/etc/systemd/system/user@.service.d/90-ps5-memory-manager.conf`: memory pressure, watched for your session.
 - `/etc/systemd/user/slice.d/90-ps5-memory-manager.conf`: the limit for the apps and games in your session.
 - `~/.config/systemd/user/ps5-memory-watch.service`: the service that records the sessions.
-- `~/.local/share/ps5-memory-manager/sessions.jsonl`: the last 50 sessions, with the oldest first.
+- `~/.local/share/ps5-memory-manager/sessions.jsonl`: the last 200 games' sessions and the last 50 others, with the oldest first.
 - `~/.local/share/ps5-memory-manager/sessions-open.json`: the sessions of the programs that run now.
 - `~/.local/share/ps5-memory-manager/history.jsonl`: one point a minute for the last 24 hours.
 - `~/.local/share/ps5-memory-manager/programs.json`: each program's runs, peak, average and kills.
+- `~/.local/share/ps5-memory-manager/review.json`: the memory review of the last 30 days.
 - `~/.local/share/ps5-memory-manager/close-for-games.json`: the programs checked to close for games.
 - `~/.local/share/ps5-memory-manager/close-for-games.log`: each program closed for a game.
 - `~/.local/share/ps5-memory-manager/profiles.json`: the profile picked for each emulator manager, for Steam games

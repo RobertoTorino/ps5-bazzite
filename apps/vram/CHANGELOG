@@ -1,3 +1,46 @@
+Changelog: 12-12-2026 13:31:31
+
+Fixed. The questions before a change and before Undo said "The board restarts 15 s after the write." They now say after the app writes the change, and for Undo after the app writes the setting.
+
+Changelog: 12-12-2026 13:12:39
+
+Fixed. The Log tab's last line is three plain sentences. It had a sentence after a colon: "Each program the recording kept, newest first: the last 200 games and the last 50 other programs."
+
+Changelog: 12-12-2026 13:07:06
+
+Fixed. The README said the app records with the suite's guard. Recording is on its own since 26-11-2026. The README now also names the learning and the memory review.
+
+Changelog: 12-12-2026 13:06:18
+
+Fixed. The learned settings say "Changed outside the learning steps" for a setting a profile changed. Step 3 says
+when round 1's sessions left the records. A note about a change shows only in the boot it is about. A program
+started by its path shows that path readable, with the home folder as ~.
+
+Changelog: 12-12-2026 13:01:33
+
+Fixed. The wiki's Changes the board box and the line on undoing the swap layout name the Delete pill. They said Delete swap file, the button's old label.
+
+Changelog: 12-12-2026 12:58:50
+
+Added. The memory review, from bc250-bazzite. While recording is on, the app reads the journal of the last 30 days
+when recording starts and every six hours. It counts the kernel's kills for a lack of memory, the guard's kills, the
+crashes and the GPU's errors, names what each kernel kill was short of, and writes review.json.
+
+Added. The window opens on a new Overview tab. Its first card names the profile this boot runs, or says the board
+runs your own settings. More cards say what the memory review found, whether the learning steps have a change
+ready, whether recording is off, and how full the swap got. The header holds only the title and one line under it,
+with the refresh and info symbols at the right end.
+
+Added. The learning steps count the review's kernel kills during a game. The service names a prepared change once
+in a notification. A game that an emulator manager started outside Steam counts as a game. The sessions keep the
+last 200 games beside the last 50 other programs.
+
+Added. Every tab is in the Overview's cards, and the Advanced tab is now three tabs: Profiles, GPU memory and System
+memory. The Profiles tab has a card for each profile with a "Write" pill, and the running profile's pill says "Runs
+now". Every small button is a pill. "Apply…" is "Apply", "Read files…" is "Read" with "The loader's files" under
+it, and "Delete swap file…" is "Delete" with "The swap file" under it. The Log tab shows a row for each program
+under its day and opens with "Only what went wrong" checked.
+
 Changelog: 11-12-2026 17:11:02
 
 Release 2.0.0.

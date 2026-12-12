@@ -128,7 +128,9 @@ def test_every_tool_names_at_most_one_formula_and_package():
                      "stress-ng", "sudo", "taskset", "umr", "vkmark",
                      "stress", "glmark2-wayland", "vkcube", "glxgears", "sensors", "vulkaninfo", "glxinfo", "vainfo",
                      "mangohud", "nvme", "smartctl", "fio", "speedtest", "podman", "SDL3", "libva", "FUSE 2",
-                     "fusermount", "Rust"}
+                     "fusermount", "Rust",
+                     # Memory Manager's swap layout, with the packages the twin names (owner, 12-12-2026)
+                     "btrfs", "fallocate", "mkswap", "selinuxenabled", "semanage", "chcon"}
 
 
 def test_the_reminder_says_what_needs_the_user():

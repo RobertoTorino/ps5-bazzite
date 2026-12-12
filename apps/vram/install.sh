@@ -106,7 +106,7 @@ if $UNINSTALL; then
     if $PURGE; then
         info "Removing the settings, the records of the split and the memory records"
         rm -rf "${CONFIG_DIR:?}/$APP_ID" "${DATA_DIR:?}/$APP_ID/backups"
-        rm -f "${DATA_DIR:?}/$APP_ID/"{sessions.jsonl,sessions-open.json,history.jsonl,programs.json,learn.json} \
+        rm -f "${DATA_DIR:?}/$APP_ID/"{sessions.jsonl,sessions-open.json,history.jsonl,programs.json,learn.json,review.json} \
             "${DATA_DIR:?}/$APP_ID/"{close-for-games.json,close-for-games.log}
     fi
     rmdir "${DATA_DIR:?}/$APP_ID" 2>/dev/null || true     # gone unless backups or records are kept

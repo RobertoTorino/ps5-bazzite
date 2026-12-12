@@ -958,7 +958,7 @@ Characters of the font that the apps use as icons in labels and buttons.
 | PS5 Core Unlock | ✔ ✖ ▶ ■ |
 | PS5 DatStation | ← ○ □ ◇ ◆ |
 | PS5 GPU Manager | ✔ ✖ ⚠ ▶ ● |
-| PS5 Memory Manager | ✔ ✖ ▶ ■ |
+| PS5 Memory Manager | ✔ ✖ ▶ ■ ● |
 | PS5 PlayStation Quiz | ← △ ○ □ ★ |
 | PS5 Quickfix | ● ○ |
 | PS5 SFTP Manager | ✓ ✗ ⚠ ↓ ↑ ← |

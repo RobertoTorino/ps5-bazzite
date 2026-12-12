@@ -1,3 +1,11 @@
+Changelog: 12-12-2026 19:21:56
+
+Release 12.0.1.
+
+Changelog: 12-12-2026 13:01:33
+
+Fixed. PS5 Memory Manager's Changes the board text names the Delete pill. It said Delete swap file, the button's old label.
+
 Changelog: 11-12-2026 17:11:02
 
 Release 12.0.0. Pins ps5-board-v2.0.0, ps5-quickfix-v2.0.0, ps5-upscaler-v2.0.0, ps5-rpcs3-v4.0.0, ps5-remoteplay-v3.0.0, ps5-clb-v3.0.0, ps5-shadps4-v5.0.0, ps5-datstation-v4.0.0, ps5-quiz-v2.0.0, ps5-ppsspp-v5.0.0, ps5-pcsx2-v5.0.0, ps5-vita3k-v5.0.0, ps5-xenia-v5.0.0, ps5-sftp-v3.0.0, ps5-webcam-v3.0.0, ps5-controller-v3.0.0, ps5-ssd-v3.0.0, ps5-overlay-v3.0.0, ps5-fan-v5.0.0, ps5-compute-v3.0.0, ps5-cores-v3.0.0, ps5-gpu-v2.0.0, ps5-cec-v5.0.0, ps5-bluetooth-v2.0.0, ps5-password-v2.0.0, ps5-turing-v2.0.0, ps5-kytyps5-v2.0.0, ps5-vram-v2.0.0.
