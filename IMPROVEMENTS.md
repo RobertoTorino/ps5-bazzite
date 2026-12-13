@@ -39,8 +39,8 @@
 | 34 | PS5 KytyPS5 Manager | PS5 games with the KytyPS5-Native emulator. It sets up a tested KytyPS5-Native release, checks what the emulator needs from the board, finds your games and adds them to Steam. | | |
 | 35 | PS5 Memory Manager | The VRAM split in the loader's vram.txt, with the GTT, TTM limit and swap layout that go with it. | | |
 | 36 | Nexus Dashboard for PS5 | One door to the tools for working on the suite. Its tiles start the development apps of the checkout. | | |
-| 37 | Nexus Dashboard for PS5: Portal video tour | Records the portal's video tour from the checkout. It runs about three minutes, with a voice and music, at 1080p or 4K. | Only save the video for the portal,  not a second one in the home folder. | |
-| 38 | Nexus Dashboard for PS5: Apps video tour | Records a short video tour of each app you check, from the checkout. Each runs about 40 seconds, with music, at 1080p or 4K. | | |
+| 37 | Nexus Dashboard for PS5: Portal video tour | Records the portal's video tour from the checkout. It runs about three minutes, with a voice and music, at 1080p or 4K. | Only save the video for the portal,  not a second one in the home folder.<br>A video tour of the Nexus Dashboard similar to the portals tour. | |
+| 38 | Nexus Dashboard for PS5: Apps video tour | Records a short video tour of each app you check, from the checkout. Each runs about 40 seconds, with music, at 1080p or 4K. | An app video tour for the Apps in Nexus Dashboard, similar to the apps video tour. | |
 | 39 | Nexus Dashboard for PS5: Convert icons | Makes a category's icons from new images, and their copies in the suite's apps. | | |
 | 40 | Nexus Dashboard for PS5: Close issues | Shows the open issues on GitHub and closes the ones you check. | | |
 | 41 | Nexus Dependencies for PS5 | Shows the Python packages and external tools of the suite's apps installed on this machine, which apps use them, and what is missing or must be updated. | | |
