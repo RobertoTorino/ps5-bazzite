@@ -1,3 +1,10 @@
+Changelog: 13-12-2026 14:07:12
+
+Fixed. The license check sees a new file before its first commit (owner, 13-12-2026). tools/tests/test_spdx.py
+listed only the files git tracks, so a new test without its license line passed here and failed in NRT, after the
+commit. It lists the files git tracks and the new ones git does not ignore. The checks of the disclaimers and of
+the READMEs' badges (test_disclaimer.py, test_readme_badges.py) list their files the same way now.
+
 Changelog: 13-12-2026 13:53:00
 
 Changed. The wiki's chapter of PS5 CU Unlock opens with what the app does on a PS5 now: the scan, which only reads

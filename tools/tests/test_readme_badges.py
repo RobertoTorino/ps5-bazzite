@@ -30,8 +30,10 @@ THIRD_PARTY = ("tools/text_check/styles/",)       # the text tool's pinned Vale 
 
 
 def readmes() -> list[str]:
-    """The suite's own READMEs: the tracked ones, without the files of others kept as they came."""
-    names = subprocess.run(["git", "ls-files", "*README.md"], cwd=ROOT, capture_output=True, text=True).stdout.split()
+    """The suite's own READMEs: the tracked ones and the new ones git does not ignore (owner, 13-12-2026), without
+    the files of others kept as they came."""
+    names = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard", "--", "*README.md"],
+                           cwd=ROOT, capture_output=True, text=True).stdout.split()
     return [name for name in names if not name.startswith(THIRD_PARTY)]
 
 

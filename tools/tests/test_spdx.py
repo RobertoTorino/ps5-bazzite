@@ -53,8 +53,11 @@ def left_out(path: str) -> str:
 
 
 def tracked() -> list[str]:
-    """The repository's files, as git knows them; another checkout inside it is not among them."""
-    done = subprocess.run(["git", "-C", str(ROOT), "ls-files", "-z"], capture_output=True, check=True)
+    """The repository's files, as git knows them, and the new ones it does not ignore: a file written today is
+    checked before its first commit (owner, 13-12-2026: a new test without the line passed here and failed in NRT).
+    Another checkout inside the repository is not among them."""
+    done = subprocess.run(["git", "-C", str(ROOT), "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+                          capture_output=True, check=True)
     return [p for p in done.stdout.decode().split("\0") if p]
 
 

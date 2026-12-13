@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+# SPDX-License-Identifier: GPL-3.0-or-later
 """CU Unlock on a PS5, up to the scan: the scripts read the GPU and write nothing. The steps after the scan are
 bc250-bazzite's, made for the BC-250's masks, and stay closed until they are adapted and tried on a PS5."""
 import re
