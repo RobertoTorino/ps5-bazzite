@@ -57,9 +57,10 @@ check "unknown option refused" "[ $rc -ne 0 ] && grep -q 'Unknown option: --bogu
 echo "== 3c. a dev venv that cannot be filled: nothing of it stays and nothing is installed"
 bash "$A/install.sh" --uninstall > /dev/null 2>&1
 rm -rf "$T/dev-venv"
-mkdir -p "$T/broken"                  # a python3 whose venv has a pip that fails
+mkdir -p "$T/broken"                  # a python3 whose venv has a pip that fails; the rest as in shims.sh
 cat > "$T/broken/python3" <<'X'
 #!/bin/sh
+case "$*" in *"import venv, ensurepip"*) exit 0 ;; esac
 case "$*" in "-m venv "*) mkdir -p "$3/bin"; printf '#!/bin/sh\nexit 1\n' > "$3/bin/python"; chmod +x "$3/bin/python"; exit 0 ;; esac
 exec /usr/bin/python3 "$@"
 X
