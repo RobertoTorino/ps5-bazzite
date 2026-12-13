@@ -47,8 +47,8 @@ launch = [["Open", "~/.local/bin/ps5-rpcs3-manager"]]
 [apps.remoteplay]
 name = "Remote Play"
 summary = "Find, wake, and register PS4 and PS5 consoles on the network, and stream Remote Play."
-tag = "ps5-remoteplay-v3.0.0"
-sha256 = "b08fae09e3eb693d41cf72fc513473841e83edfcd9ad5e22cc4f25622086c640"
+tag = "ps5-remoteplay-v3.0.1"
+sha256 = ""
 required = false
 changes_board = false
 category = "gaming"
@@ -73,8 +73,8 @@ launch = [["Open", "~/.local/bin/ps5-xbox-remoteplay"]]
 [apps.shadps4]
 name = "PS5 shadPS4 Manager"
 summary = "Install shadPS4 for PS4 games, manage game libraries, and add games to Game Mode."
-tag = "ps5-shadps4-v5.0.0"
-sha256 = "81aa5451619481a30f4f5ce33f390fb378f4972a777f3cc1d31413f95cda878d"
+tag = "ps5-shadps4-v5.1.0"
+sha256 = ""
 required = false
 changes_board = false
 category = "gaming"
@@ -112,8 +112,8 @@ launch = [["Open", "~/.local/bin/ps5-playstation-quiz"]]
 [apps.ppsspp]
 name = "PS5 PPSSPP Manager"
 summary = "Install PPSSPP for PSP games, manage game libraries, and add games to Game Mode."
-tag = "ps5-ppsspp-v5.0.0"
-sha256 = "4073ae8444c998f408483a89b4fe646a76a39e88dd39217cb8b52298acaaa07b"
+tag = "ps5-ppsspp-v5.1.0"
+sha256 = ""
 required = false
 changes_board = false
 category = "gaming"
@@ -125,8 +125,8 @@ launch = [["Open", "~/.local/bin/ps5-ppsspp-manager"]]
 [apps.pcsx2]
 name = "PS5 PCSX2 Manager"
 summary = "Install PCSX2 for PS2 games, manage BIOS and game libraries, and add games to Game Mode."
-tag = "ps5-pcsx2-v5.0.0"
-sha256 = "96544233ee9c9b36f2009a47b07a37b485b2df0469593d1178764d4b2773b53b"
+tag = "ps5-pcsx2-v5.1.0"
+sha256 = ""
 required = false
 changes_board = false
 category = "gaming"
@@ -138,8 +138,8 @@ launch = [["Open", "~/.local/bin/ps5-pcsx2-manager"]]
 [apps.vita3k]
 name = "PS5 Vita3K Manager"
 summary = "Install Vita3K for PS Vita games and add installed titles to Game Mode."
-tag = "ps5-vita3k-v5.0.0"
-sha256 = "58bc1d7c1726f3317788b4dc6bafec9d44feec33f0b508810b5e760c1df8791f"
+tag = "ps5-vita3k-v5.1.0"
+sha256 = ""
 required = false
 changes_board = false
 category = "gaming"
@@ -151,8 +151,8 @@ launch = [["Open", "~/.local/bin/ps5-vita3k-manager"]]
 [apps.xenia]
 name = "PS5 Xenia Manager"
 summary = "Install Xenia Canary for XBOX 360 games and add games to Game Mode."
-tag = "ps5-xenia-v5.0.0"
-sha256 = "d283784e7d0a35e7efc31fc1739a48d2875fc7f10d254b27b5fa904715969238"
+tag = "ps5-xenia-v5.1.0"
+sha256 = ""
 required = false
 changes_board = false
 category = "gaming"
@@ -489,8 +489,8 @@ launch = [["Open", "~/.local/bin/ps5-turing-screen"]]
 [apps.kytyps5]
 name = "PS5 KytyPS5 Manager"
 summary = "PS5 games with the KytyPS5-Native emulator. It sets up a tested KytyPS5-Native release, checks what the emulator needs from the board, finds your games and adds them to Steam."
-tag = "ps5-kytyps5-v2.0.0"
-sha256 = "69be6d632485875655be4b6394cfa788c74d3b83564b0aba4081cec9c8b17865"
+tag = "ps5-kytyps5-v2.1.0"
+sha256 = ""
 required = false
 changes_board = false
 category = "gaming"
