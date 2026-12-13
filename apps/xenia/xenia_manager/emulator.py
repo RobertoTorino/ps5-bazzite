@@ -32,13 +32,13 @@ from ps5_core.updates import Fetch, ReleaseInfo, github_fetch
 
 from . import APP_ID, __version__
 
-BUILD = "47c5fe5"                       # the build's tag: the commit it was built from
-COMMIT = "47c5fe5dc793e91ad6dc0f319a50705bae994b6b"
-PUBLISHED = "2026-12-06T23:01:44Z"      # when GitHub published it: a later release is a newer build
+BUILD = "ff7fc3b"                       # the build's tag: the commit it was built from
+COMMIT = "ff7fc3b382b48da56b06a448fcbfdfa4f0dfc7af"
+PUBLISHED = "2026-12-13T18:56:08Z"      # when GitHub published it: a later release is a newer build
 VERSION = BUILD                         # how the app names it; also the folder it is installed in
 ASSET = "xenia_canary_linux.AppImage"   # the same name in every build's release
-SHA256 = "c7ceacd6e4d97e9ea96363a2ce6c3833c011fa9f0426302f26b7b1c200dd2e9c"
-SIZE = 17103352                         # bytes of the AppImage
+SHA256 = "4a9bb862cdc614e0ac7385dd06638703d79e4ec63a0db08a3f3f08defede1905"
+SIZE = 17107448                         # bytes of the AppImage
 SIZE_MB = round(SIZE / (1 << 20))       # for the question before downloading
 MEMBER = "xenia.AppImage"               # the name it is installed under, the same for every build
 CONFIG = "xenia-canary.config.toml"     # Xenia's settings file, in xenia_home()

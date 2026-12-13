@@ -1,3 +1,9 @@
+Changelog: 14-12-2026 00:16:43
+
+Fixed. The catalog no longer lists cyan-skillfish-governor-smu, the BC-250's GPU governor. It comes from a COPR the PS5
+image does not have, and the PS5's amdgpu has no SMU for it: no pp_dpm_sclk, the GPU clock goes through the
+ps5-gpufreq devfreq device (measured on the PS5, 14-12-2026).
+
 Changelog: 13-12-2026 23:54:57
 
 Added. The catalog knows Nexus TTS as a development app, and lists uv as required for it: Set up the speech engine

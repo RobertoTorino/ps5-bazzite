@@ -49,8 +49,8 @@
             "version": "VERSION"
           },
           "repo": "PCSX2/pcsx2",
-          "pin": "2.9.226",
-          "version": "2.9.226",
+          "pin": "2.9.227",
+          "version": "2.9.227",
           "name": "PS5 PCSX2 Manager",
           "launcher": "~/.local/bin/ps5-pcsx2-manager"
         }
@@ -153,8 +153,8 @@
             "version": "VERSION"
           },
           "repo": "Vita3K/Vita3K-builds",
-          "pin": "4594",
-          "version": "4594",
+          "pin": "4601",
+          "version": "4601",
           "name": "PS5 Vita3K Manager",
           "launcher": "~/.local/bin/ps5-vita3k-manager"
         }
@@ -177,8 +177,8 @@
             "version": "VERSION"
           },
           "repo": "xenia-canary/xenia-canary",
-          "pin": "2026-12-06T23:01:44Z",
-          "version": "47c5fe5",
+          "pin": "2026-12-13T18:56:08Z",
+          "version": "ff7fc3b",
           "name": "PS5 Xenia Manager",
           "launcher": "~/.local/bin/ps5-xenia-manager"
         }

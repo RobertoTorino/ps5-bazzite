@@ -27,8 +27,9 @@ TOOLS = {"pkexec", "udevadm", "systemctl", "firewall-cmd", "notify-send", "papla
          # CU Unlock and Cores and Threads, as they came from the twin (owner, 20-11-2026)
          "umr", "memtest_vulkan", "stress-ng", "vkpeak", "vkmark", "glmark2", "lspci", "taskset", "mprime",
          "ras-mc-ctl", "sudo", "journalctl",
-         # GPU Manager, as it came from the twin (owner, 24-11-2026)
-         "cyan-skillfish-governor-smu", "busctl", "radeontop",
+         # GPU Manager, as it came from the twin (owner, 24-11-2026), without the BC-250 governor (owner, 14-12-2026:
+         # it cannot be installed on the PS5, whose amdgpu has no SMU)
+         "busctl", "radeontop",
          # The programs the apps, core and the portal run, from their code (owner, 28-11-2026: add them)
          "restorecon", "rpm", "rpm-ostree", "lscpu", "findmnt", "free", "systemd-inhibit", "runuser", "kreadconfig6",
          "sysctl", "systemd-tmpfiles", "nmcli", "tuned-adm", "usermod", "xdg-open", "xdg-email", "xdg-settings",

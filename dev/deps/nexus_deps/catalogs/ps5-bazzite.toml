@@ -409,18 +409,6 @@ need = "optional"
 usage = "Gives the swap file its SELinux label at once."
 
 [[tool]]
-name = "cyan-skillfish-governor-smu"
-description = "The GPU governor service made for the BC-250's GPU (Cyan Skillfish): it sets the GPU clock and voltage from the load, through the SMU. Checked by its configuration and service files."
-executables = []
-locations = ["/etc/cyan-skillfish-governor-smu/config.toml", "/usr/lib/systemd/system/cyan-skillfish-governor-smu.service", "/etc/systemd/system/cyan-skillfish-governor-smu.service"]
-probe = "path"
-
-[[tool.source]]
-owner = "gpu"
-need = "required"
-usage = "System service and configuration managed by the GPU Manager."
-
-[[tool]]
 name = "busctl"
 rpm = "systemd"
 description = "Talks to services over D-Bus from the command line (systemd)."
