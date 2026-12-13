@@ -4,6 +4,13 @@ Fixed. The catalog drops three tools the PS5 does not need. radeontop runs only 
 backend. stress is Board Test's fallback when stress-ng is missing, and stress-ng is there. Rust builds Remote Play's
 native core from a checkout only: a release brings it built, and CI builds the checkout.
 
+Changelog: 14-12-2026 00:55:31
+
+Fixed. A newer FFmpeg branch no longer turns the FFmpeg and libva card orange (owner, 14-12-2026). It was a row
+with no Move pin, so the card looked as if it needed an update. The card's i still names it under What moved. The
+card is orange only for a newer release on the pinned branch, with Move pin, or a newer libva. The wiki's Dashboard
+chapter says so.
+
 Changelog: 14-12-2026 00:16:43
 
 Fixed. The catalog no longer lists cyan-skillfish-governor-smu, the BC-250's GPU governor. It comes from a COPR the PS5
