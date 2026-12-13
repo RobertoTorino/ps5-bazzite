@@ -1,3 +1,7 @@
+Changelog: 14-12-2026 00:04:15
+
+Release 2.0.2.
+
 Changelog: 13-12-2026 22:40:00
 
 Fixed. install-requirements.sh names PS5 Compute Units as the app that reads with umr, before PS5 CU Unlock.

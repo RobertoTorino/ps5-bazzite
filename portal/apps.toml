@@ -8,8 +8,8 @@
 [apps.board]
 name = "PS5 Board Test"
 summary = "Read-only system details for PlayStation 5 hardware running Bazzite."
-tag = "ps5-board-v2.0.1"
-sha256 = "e07c0d5910ea373848625d31881b89baec3e8cc4eee013e212de78d2d1b50580"
+tag = "ps5-board-v2.0.2"
+sha256 = ""
 required = true
 changes_board = false
 category = "sustainable"
@@ -254,8 +254,8 @@ launch = [["Open", "~/.local/bin/ps5-fan-controller"]]
 [apps.compute]
 name = "PS5 Compute Units"
 summary = "See which compute units of the GPU run and which are locked."
-tag = "ps5-compute-v3.0.1"
-sha256 = "1decb098bcb5ee002cd6ad547f866a7e5a983a0a3927afe00f7a03aa4ba3f7d8"
+tag = "ps5-compute-v4.0.0"
+sha256 = ""
 required = false
 changes_board = false
 category = "sustainable"
@@ -267,8 +267,8 @@ launch = [["Open", "~/.local/bin/ps5-compute-units"]]
 [apps.cores]
 name = "PS5 Cores and Threads"
 summary = "See the CPU's cores and threads, and test each core under load."
-tag = "ps5-cores-v3.0.0"
-sha256 = "0a570b925853b681df7b8327b71d9ebd0d1bf03c42e3558d0085ab2df0e33bcc"
+tag = "ps5-cores-v4.0.0"
+sha256 = ""
 required = false
 changes_board = false
 category = "sustainable"
@@ -307,8 +307,8 @@ launch = [["Open", "~/.local/bin/ps5-governor-manager"]]
 [apps.cec]
 name = "PS5 CEC Manager"
 summary = "Turn the TV on and off with the PS5, switch its input and use its remote, over HDMI-CEC."
-tag = "ps5-cec-v5.0.0"
-sha256 = "c518b1346887dc92e279e3b32a5439175fc8334a4a25afb184d4e1c964eb7296"
+tag = "ps5-cec-v5.0.1"
+sha256 = ""
 required = false
 changes_board = true
 board_change = """
@@ -343,8 +343,8 @@ launch = [["Open", "~/.local/bin/ps5-bluetooth"]]
 [apps.quickfix]
 name = "PS5 Quickfix"
 summary = "Small quickfixes for one job each: Board Test's optional tools, MangoHud's config, the memory map, the journal, Ethernet First and the boot command line. Always installed."
-tag = "ps5-quickfix-v2.0.0"
-sha256 = "7c1884c161dd542bcb9db2aaa48ec4e3094cd2b7f7ad124413eecb2eba18052a"
+tag = "ps5-quickfix-v2.1.0"
+sha256 = ""
 required = true
 changes_board = false
 category = "system"

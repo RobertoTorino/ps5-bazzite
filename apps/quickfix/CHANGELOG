@@ -1,3 +1,7 @@
+Changelog: 14-12-2026 00:04:15
+
+Release 2.1.0.
+
 Changelog: 13-12-2026 23:01:36
 
 Fixed. A test reads the cores script under its new name, ps5-cores.sh.

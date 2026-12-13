@@ -5,7 +5,7 @@ compute units run and which are locked. It reads only; ps5-compute-units.sh read
 
 APP_NAME = "PS5 Compute Units"
 APP_ID = "ps5-compute-units"
-__version__ = "3.0.1"
+__version__ = "4.0.0"
 
 from pathlib import Path
 

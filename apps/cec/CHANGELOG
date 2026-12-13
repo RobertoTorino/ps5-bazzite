@@ -1,3 +1,7 @@
+Changelog: 14-12-2026 00:04:15
+
+Release 5.0.1.
+
 Changelog: 13-12-2026 23:47:19
 
 Fixed. Power button told the desktop to read its new button action with qdbus6, which Bazzite does not have, so the

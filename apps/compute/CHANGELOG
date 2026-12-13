@@ -1,3 +1,7 @@
+Changelog: 14-12-2026 00:04:15
+
+Release 4.0.0.
+
 Changelog: 13-12-2026 23:01:36
 
 Breaking. The app's files carry its new name, not bisect (owner, 13-12-2026). The package is compute_units, the

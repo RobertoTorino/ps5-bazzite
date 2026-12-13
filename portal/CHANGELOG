@@ -1,3 +1,7 @@
+Changelog: 14-12-2026 00:04:15
+
+Release 13.0.0. Pins ps5-board-v2.0.2, ps5-quickfix-v2.1.0, ps5-compute-v4.0.0, ps5-cores-v4.0.0, ps5-cec-v5.0.1.
+
 Changelog: 13-12-2026 23:01:36
 
 Fixed. apps.toml follows the new file names of PS5 Cores and Threads and PS5 Compute Units: their launchers, and
