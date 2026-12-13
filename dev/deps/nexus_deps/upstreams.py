@@ -30,11 +30,13 @@ import re
 import shutil
 import subprocess
 import sys
+import threading
 import time
 import tomllib
 import urllib.error
 import urllib.request
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from html import escape
 from pathlib import Path
 
@@ -48,7 +50,7 @@ USER_AGENT = "nexus-deps"
 Get = Callable[[str], bytes]             # a URL -> its body
 Fetch = Callable[[str], object]          # a GitHub API URL -> its decoded JSON
 SYNCED = ("repo", "pin", "version", "name", "launcher")
-MOVE_PIN = Path("tools") / "move_pin.py"     # in the checkout: puts an emulator manager's pin on the newest build
+MOVE_PIN = Path("tools") / "move_pin.py"     # in the checkout: moves an emulator manager's pin, and FFmpeg's
 MOVABLE = ("kytyps5", "rpcs3", "vita3k", "xenia", "pcsx2", "ppsspp", "shadps4")     # the ids it knows (its PINS)
 
 
@@ -163,6 +165,7 @@ def _get(url: str) -> bytes:
 
 GH_FALLBACK = "/home/linuxbrew/.linuxbrew/bin/gh"       # Homebrew's gh, which a launcher's PATH lacks
 _token: str | None = None                               # found once per run; "" when there is none
+_token_lock = threading.Lock()                          # the cards are asked at the same time
 
 
 def github_token(run=subprocess.run) -> str:
@@ -170,17 +173,18 @@ def github_token(run=subprocess.run) -> str:
     allows 5,000 requests an hour instead of 60 for the whole address. It is only sent to GitHub's API and never
     stored here."""
     global _token
-    if _token is None:
-        token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or ""
-        gh = shutil.which("gh") or (GH_FALLBACK if os.access(GH_FALLBACK, os.X_OK) else "")
-        if not token and gh:
-            try:
-                out = run([gh, "auth", "token"], capture_output=True, text=True, timeout=10)
-                token = out.stdout.strip() if out.returncode == 0 else ""
-            except (OSError, subprocess.SubprocessError):
-                token = ""
-        _token = token
-    return _token
+    with _token_lock:
+        if _token is None:
+            token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or ""
+            gh = shutil.which("gh") or (GH_FALLBACK if os.access(GH_FALLBACK, os.X_OK) else "")
+            if not token and gh:
+                try:
+                    out = run([gh, "auth", "token"], capture_output=True, text=True, timeout=10)
+                    token = out.stdout.strip() if out.returncode == 0 else ""
+                except (OSError, subprocess.SubprocessError):
+                    token = ""
+            _token = token
+        return _token
 
 
 def _fetch(url: str, opener=urllib.request.urlopen) -> object:
@@ -426,13 +430,17 @@ def read(section: str = "seen", catalog: dict | None = None, get: Get = _get,
     catalog = catalog or load()
     remembered = read_state(state)
     known = remembered.setdefault(section, {})
-    emulators = [check_github(entry, fetch) for entry in catalog.get("github", [])]
+    github, sony = catalog.get("github", []), catalog.get("sony", [])
+    with ThreadPoolExecutor(max_workers=max(1, len(github) + len(sony))) as pool:     # asked at the same time
+        asked = [pool.submit(check_github, entry, fetch) for entry in github]
+        firmware = [pool.submit(check_sony, entry, known.get(entry["id"]), get) for entry in sony]
+        emulators = [job.result() for job in asked]
+        pages = [job.result() for job in firmware]
     if section == "notified":
         named = remembered.setdefault("named", {})
         emulators = [_named_once(source, named) for source in emulators]
     sources = []
-    for entry in catalog.get("sony", []):
-        source = check_sony(entry, known.get(entry["id"]), get)
+    for entry, source in zip(sony, pages):
         sources.append(source)
         if source.known:
             known[entry["id"]] = dict(source.known)

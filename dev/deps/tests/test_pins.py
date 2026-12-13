@@ -129,6 +129,24 @@ def test_ffmpeg_and_libva():
                             ("libva", "2.22.0", "2.24.1")]
     still = pins.check_ffmpeg("7.1.2", "2.22.0", ffmpeg(["n7.0.3", "n7.1.2"], "2.22.0"))
     assert still.drift == [] and still.fine == ["no FFmpeg release newer than 7.1.2", "no libva release newer than 2.22.0"]
+    assert report.move == "FFmpeg 7.1.5" and still.move == ""                  # Move pin: on the branch alone
+    branch = pins.check_ffmpeg("7.1.5", "2.24.1", ffmpeg(["n7.1.5", "n9.0.2"], "2.24.1"))
+    assert branch.rows and branch.move == ""
+
+
+def test_the_ffmpeg_card_has_move_pin_for_a_release_on_its_branch():
+    """Move pin runs tools/move_pin.py ffmpeg; Fix never does, and a newer branch alone has no Move pin."""
+    report = pins.check_ffmpeg("7.1.5", "2.24.1", ffmpeg(["n7.1.5", "n7.1.6", "n9.1"], "2.24.1"))
+    source = pins.card(pin("ffmpeg"), check=lambda path, checkout: report)
+    assert source.step is None and source.move is not None
+    assert source.move.command == ("python3", str(CHECKOUT / "tools" / "move_pin.py"), "ffmpeg")
+    assert source.move.title == "Remote Play's pin to FFmpeg 7.1.6, in this checkout"
+    assert "<b>Move pin</b> writes FFmpeg 7.1.6 into this checkout" in source.about
+    assert "<code>python3 tools/move_pin.py ffmpeg</code>" in source.about
+    assert "Nothing is installed from here." in source.about
+    branch = pins.check_ffmpeg("7.1.6", "2.24.1", ffmpeg(["n7.1.6", "n9.1"], "2.24.1"))
+    source = pins.card(pin("ffmpeg"), check=lambda path, checkout: branch)
+    assert source.move is None and "Nothing is installed or changed from here." in source.about
 
 
 def test_webcam_firmware():

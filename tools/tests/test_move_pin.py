@@ -5,6 +5,7 @@ the CHANGELOG entry, the lines that still name the old build, a dry run that wri
 
 from __future__ import annotations
 
+import hashlib
 import json
 import shutil
 import sys
@@ -183,3 +184,81 @@ def test_move_writes_the_pin_and_the_changelog_and_names_what_is_left(tmp_path, 
 def test_main_needs_known_names(capsys):
     assert move_pin.main([]) == 2 and move_pin.main(["nintendo"]) == 2
     assert "Unknown: nintendo." in capsys.readouterr().err
+
+
+# --- PS Remote Play's FFmpeg ----------------------------------------------------------------------------------------
+
+FFMPEG_TAGS = [{"ref": f"refs/tags/n{v}"} for v in ("7.1.5", "7.1.6", "7.1.10", "9.1", "8.0.1")] + [
+    {"ref": "refs/tags/n7.2-dev"}]
+TARBALL = b"ffmpeg 7.1.10 sources"
+
+
+def ffmpeg_get(url: str) -> bytes:
+    if url == move_pin.FFMPEG_TAGS:
+        return json.dumps(FFMPEG_TAGS).encode()
+    return {move_pin.FFMPEG_TARBALL.format(version="7.1.10"): TARBALL, move_pin.FFMPEG_KEY: b"key",
+            move_pin.FFMPEG_TARBALL.format(version="7.1.10") + ".asc": b"signature"}[url]
+
+
+def ffmpeg_copy(tmp_path: Path) -> tuple[Path, Path]:
+    """PS Remote Play's build.sh and build.rs, copied into a suite of their own, with its CHANGELOG."""
+    native = tmp_path / "apps" / "remoteplay" / "native"
+    (native / "ffmpeg").mkdir(parents=True)
+    shutil.copy(move_pin.FFMPEG_BUILD, native / "ffmpeg" / "build.sh")
+    shutil.copy(move_pin.FFMPEG_RS, native / "build.rs")
+    (native.parent / "CHANGELOG").write_text("Changelog: 01-12-2026 10:00:00\n\nRelease 0.1.0.\n", encoding="utf-8")
+    return native / "ffmpeg" / "build.sh", native / "build.rs"
+
+
+def test_ffmpeg_stays_on_its_branch():
+    get = lambda url: json.dumps(FFMPEG_TAGS).encode()                          # noqa: E731
+    assert move_pin.newest_ffmpeg("7.1.5", get) == "7.1.10"                     # by number, not as text
+    assert move_pin.newest_ffmpeg("8.0", get) == "8.0.1"
+    with pytest.raises(move_pin.CheckError, match="no release tag on the 6.1 branch"):
+        move_pin.newest_ffmpeg("6.1.2", get)
+
+
+def test_signed_by_reads_the_good_signatures_only():
+    status = ("[GNUPG:] NEWSIG\n[GNUPG:] GOODSIG B4322F04D67658D8 FFmpeg release signing key\n"
+              f"[GNUPG:] VALIDSIG {'A' * 40} 2026-12-01 1796161123 0 4 0 1 10 00 {move_pin.FFMPEG_FINGERPRINT}\n")
+    assert move_pin.signed_by(status) == {"A" * 40, move_pin.FFMPEG_FINGERPRINT}
+    assert move_pin.signed_by("[GNUPG:] BADSIG B4322F04D67658D8 FFmpeg release signing key\n") == set()
+
+
+def test_a_tarball_whose_signature_fails_is_not_pinned(tmp_path):
+    build, rs = ffmpeg_copy(tmp_path)
+    before = build.read_text(encoding="utf-8"), rs.read_text(encoding="utf-8")
+
+    def refuse(data: bytes, signature: bytes, key: bytes) -> None:
+        raise move_pin.CheckError("the tarball has no good signature by FFmpeg's release key")
+    with pytest.raises(move_pin.CheckError, match="no good signature"):
+        move_pin.move_ffmpeg(ffmpeg_get, build=build, rs=rs, verify=refuse)
+    assert (build.read_text(encoding="utf-8"), rs.read_text(encoding="utf-8")) == before
+    assert "Release 0.1.0." in (build.parents[2] / "CHANGELOG").read_text(encoding="utf-8").split("\n\n")[1]
+
+
+def test_move_ffmpeg_writes_both_files_and_the_changelog(tmp_path, capsys):
+    build, rs = ffmpeg_copy(tmp_path)
+    old = move_pin.shell_constants(build.read_text(encoding="utf-8"))["FFMPEG_VERSION"]
+    checked: list[tuple[bytes, bytes, bytes]] = []
+    verify = lambda *args: checked.append(args)                                 # noqa: E731
+    assert move_pin.move_ffmpeg(ffmpeg_get, dry_run=True, build=build, rs=rs, verify=verify) is True
+    assert not checked and old in build.read_text(encoding="utf-8")             # a dry run neither downloads nor writes
+    assert "would move to 7.1.10" in capsys.readouterr().out
+
+    assert move_pin.move_ffmpeg(ffmpeg_get, build=build, rs=rs, stamp="13-12-2026 12:00:00", verify=verify) is True
+    assert checked == [(TARBALL, b"signature", b"key")]
+    text = build.read_text(encoding="utf-8")
+    sha = hashlib.sha256(TARBALL).hexdigest()
+    assert move_pin.shell_constants(text)["FFMPEG_VERSION"] == "7.1.10"
+    line = next(line for line in text.splitlines() if line.startswith("FFMPEG_SHA256="))
+    original = next(line for line in move_pin.FFMPEG_BUILD.read_text(encoding="utf-8").splitlines()
+                    if line.startswith("FFMPEG_SHA256="))
+    assert line == f"FFMPEG_SHA256={sha}     # signature checked 13-12-2026" and line.index("#") == original.index("#")
+    assert 'const FFMPEG_VERSION: &str = "7.1.10";' in rs.read_text(encoding="utf-8")
+    assert (build.parents[2] / "CHANGELOG").read_text(encoding="utf-8").startswith(
+        "Changelog: 13-12-2026 12:00:00\n\nFixed. The video decoder is built from FFmpeg 7.1.10, where it was built "
+        f"from {old}. The tarball's signature was checked against FFmpeg's release key. Not tried on a board yet.\n\n")
+
+    assert move_pin.move_ffmpeg(ffmpeg_get, build=build, rs=rs, verify=verify) is False   # on it now
+    assert "the pin is on it" in capsys.readouterr().out

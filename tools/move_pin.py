@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Move pin: put an emulator manager's pin on its upstream's newest build, in one command.
 
-    python3 tools/move_pin.py kytyps5 [rpcs3] [vita3k] [xenia] [pcsx2] [ppsspp] [shadps4]
+    python3 tools/move_pin.py kytyps5 [rpcs3] [vita3k] [xenia] [pcsx2] [ppsspp] [shadps4] [ffmpeg]
     python3 tools/move_pin.py --dry-run xenia      # say what would change, write nothing
 
 For each app named it asks GitHub for the newest build, as Nexus Dependencies' card does, and writes what GitHub
@@ -22,6 +22,12 @@ What "newest" is, per app:
  * shadps4: the newest nightly, the one that version of the app is made with (VERSION, TAG, ASSET, SHA256, SIZE_MB,
    NAME, PUBLISHED). Install takes the newest nightly whatever these say.
 
+ffmpeg moves PS Remote Play's FFmpeg to the newest release on its pinned branch (7.1.x), never to a newer branch.
+ffmpeg.org publishes no SHA-256, so the tool downloads the release's tarball and its signature. It checks the
+signature against FFmpeg's release key with gpg, in a keyring of its own, then takes the tarball's SHA-256. It writes
+FFMPEG_VERSION and FFMPEG_SHA256 into native/ffmpeg/build.sh, with the day of the check, and the version into
+native/build.rs. Then it adds the app's CHANGELOG entry (Fixed, "Not tried on a board yet.").
+
 It changes the working tree only. The build still has to be tried on a board, and the release is the owner's.
 Exits with 0 when every app named is on its newest build, 2 when one could not be moved."""
 
@@ -31,9 +37,12 @@ import ast
 import datetime
 import json
 import os
+import hashlib
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 import urllib.error
 import urllib.request
 import zoneinfo
@@ -326,6 +335,127 @@ def move(name: str, get: Fetch = fetch, dry_run: bool = False, path: Path | None
     return True
 
 
+# --- PS Remote Play's FFmpeg -----------------------------------------------------------------------------------------
+
+FFMPEG_BUILD = SUITE / "apps" / "remoteplay" / "native" / "ffmpeg" / "build.sh"
+FFMPEG_RS = SUITE / "apps" / "remoteplay" / "native" / "build.rs"            # names the same version
+FFMPEG_TAGS = API.format(repo="FFmpeg/FFmpeg") + "/git/matching-refs/tags/n"   # as Nexus Dependencies' card asks
+FFMPEG_TAG = re.compile(r"refs/tags/n(\d+(?:\.\d+)+)")
+FFMPEG_TARBALL = "https://ffmpeg.org/releases/ffmpeg-{version}.tar.xz"     # build.sh downloads the same
+FFMPEG_KEY = "https://ffmpeg.org/ffmpeg-devel.asc"
+FFMPEG_FINGERPRINT = "FCF986EA15E6E293A5644F10B4322F04D67658D8"   # FFmpeg release signing key: it signed 7.1.5 and 7.1.6
+
+
+def shell_constants(text: str) -> dict[str, str]:
+    """A shell script's NAME=value lines."""
+    return dict(re.findall(r"^([A-Z0-9_]+)=(\S+)", text, re.MULTILINE))
+
+
+def newest_ffmpeg(pinned: str, get: Fetch = fetch) -> str:
+    """The newest FFmpeg release on *pinned*'s branch: 7.1.6 for 7.1.5, never 8.0."""
+    refs = json.loads(get(FFMPEG_TAGS))
+    branch = pinned.split(".")[:2]
+    versions = [m[1] for m in (FFMPEG_TAG.fullmatch(str(r.get("ref", ""))) for r in refs if isinstance(r, dict)) if m]
+    on_branch = [v for v in versions if v.split(".")[:2] == branch]
+    if not on_branch:
+        raise CheckError(f"FFmpeg has no release tag on the {'.'.join(branch)} branch")
+    return max(on_branch, key=_version)
+
+
+def signed_by(status: str) -> set[str]:
+    """The fingerprints of the good signatures in gpg's --status-fd output: the key that signed and its primary."""
+    found = set()
+    for line in status.splitlines():
+        parts = line.split()
+        if parts[:2] == ["[GNUPG:]", "VALIDSIG"] and len(parts) > 2:
+            found.update((parts[2], parts[-1]))
+    return found
+
+
+def verify_signature(data: bytes, signature: bytes, key: bytes) -> None:
+    """*signature* is a good signature of *data* by FFmpeg's release key (FFMPEG_FINGERPRINT). gpg checks it in a
+    keyring of its own that holds *key* alone, so the user's keyring stays as it is."""
+    gpg = shutil.which("gpg")
+    if not gpg:
+        raise CheckError("gpg is needed to check FFmpeg's signature")
+    with tempfile.TemporaryDirectory() as folder:
+        files = Path(folder)
+        home = files / "gnupg"
+        home.mkdir(mode=0o700)
+        for name, content in (("key.asc", key), ("ffmpeg.tar.xz", data), ("ffmpeg.tar.xz.asc", signature)):
+            (files / name).write_bytes(content)
+        base = [gpg, "--batch", "--no-tty", "--homedir", str(home)]
+        subprocess.run([*base, "--import", str(files / "key.asc")], capture_output=True, check=False)
+        done = subprocess.run([*base, "--status-fd", "1", "--verify", str(files / "ffmpeg.tar.xz.asc"),
+                               str(files / "ffmpeg.tar.xz")], capture_output=True, text=True, check=False)
+        subprocess.run(["gpgconf", "--homedir", str(home), "--kill", "all"], capture_output=True, check=False)
+    if FFMPEG_FINGERPRINT not in signed_by(done.stdout):
+        raise CheckError("the tarball has no good signature by FFmpeg's release key")
+
+
+def ffmpeg_sha256(version: str, get: Fetch = fetch,
+                  verify: Callable[[bytes, bytes, bytes], None] = verify_signature) -> str:
+    """The SHA-256 of FFmpeg *version*'s tarball, once its signature checks out."""
+    url = FFMPEG_TARBALL.format(version=version)
+    data = get(url)
+    verify(data, get(url + ".asc"), get(FFMPEG_KEY))
+    return hashlib.sha256(data).hexdigest()
+
+
+def rewrite_ffmpeg(build: str, rs: str, version: str, sha256: str, day: str) -> tuple[str, str]:
+    """build.sh with FFMPEG_VERSION, and FFMPEG_SHA256 with the day its signature was checked, its comment kept in
+    its column; build.rs with the same version. A line that is not there exactly once is an error."""
+    lines = (
+        (re.compile(r"^FFMPEG_VERSION=\S+$", re.MULTILINE), lambda m: f"FFMPEG_VERSION={version}"),
+        (re.compile(r"^(FFMPEG_SHA256=)[0-9a-f]+([ \t]*)#.*$", re.MULTILINE),
+         lambda m: f"{m[1]}{sha256}{m[2]}# signature checked {day}"),
+    )
+    for line, put in lines:
+        if len(line.findall(build)) != 1:
+            raise CheckError(f"build.sh has {line.pattern} {len(line.findall(build))} times, not once")
+        build = line.sub(put, build)
+    const = re.compile(r'(const FFMPEG_VERSION: &str = ")[^"]+(";)')
+    if len(const.findall(rs)) != 1:
+        raise CheckError("build.rs does not name FFMPEG_VERSION once")
+    return build, const.sub(lambda m: f"{m[1]}{version}{m[2]}", rs)
+
+
+def move_ffmpeg(get: Fetch = fetch, dry_run: bool = False, build: Path = FFMPEG_BUILD, rs: Path = FFMPEG_RS,
+                stamp: str | None = None, verify: Callable[[bytes, bytes, bytes], None] = verify_signature) -> bool:
+    """Moves PS Remote Play's FFmpeg to the newest release on its branch and says what it did. True when build.sh
+    changed (or would, with *dry_run*)."""
+    old = shell_constants(build.read_text(encoding="utf-8"))["FFMPEG_VERSION"]
+    version = newest_ffmpeg(old, get)
+    if _version(version) <= _version(old):
+        print(f"FFmpeg: {old} is the newest release on its branch, and the pin is on it.")
+        return False
+    if dry_run:
+        print(f"FFmpeg: would move to {version}, after its signature checks out.")
+        return True
+    stamp = stamp or now()
+    sha256 = ffmpeg_sha256(version, get, verify)
+    new_build, new_rs = rewrite_ffmpeg(build.read_text(encoding="utf-8"), rs.read_text(encoding="utf-8"), version,
+                                       sha256, stamp[:10])
+    build.write_text(new_build, encoding="utf-8", newline="\n")
+    rs.write_text(new_rs, encoding="utf-8", newline="\n")
+    print(f"FFmpeg: moved to {version}. Its signature checks out.")
+    print(f"  FFMPEG_VERSION {old} -> {version}")
+    print(f"  FFMPEG_SHA256 -> {sha256}")
+    app = build.parents[2]
+    add_entry(app / "CHANGELOG", f"Fixed. The video decoder is built from FFmpeg {version}, where it was built from "
+              f"{old}. The tarball's signature was checked against FFmpeg's release key. Not tried on a board yet.",
+              stamp)
+    still = leftovers(app.parents[1], old, build)
+    if still:
+        print(f"  Still naming {old}, to look at by hand:")
+        for line in still:
+            print(f"    {line}")
+    return True
+
+
+OTHERS: dict[str, Callable[..., bool]] = {"ffmpeg": move_ffmpeg}      # pins outside an emulator.py
+
+
 def sync_upstreams() -> None:
     """Nexus Dependencies' upstreams.json in line with the apps again, where the suite has it."""
     if SYNC.is_file():
@@ -336,17 +466,20 @@ def main(argv: list[str] | None = None) -> int:
     argv = list(argv or [])
     dry_run = "--dry-run" in argv
     names = [a for a in argv if a != "--dry-run"]
-    unknown = [n for n in names if n not in PINS]
+    unknown = [n for n in names if n not in PINS and n not in OTHERS]
     if not names or unknown:
-        print(f"Name the apps to move ({', '.join(PINS)}), with --dry-run to only look."
+        print(f"Name the apps to move ({', '.join([*PINS, *OTHERS])}), with --dry-run to only look."
               + (f" Unknown: {', '.join(unknown)}." if unknown else ""), file=sys.stderr)
         return 2
     code, moved = 0, False
     for name in names:
         try:
-            moved = move(name, dry_run=dry_run) or moved
+            if name in OTHERS:
+                OTHERS[name](dry_run=dry_run)
+            else:
+                moved = move(name, dry_run=dry_run) or moved
         except (CheckError, KeyError, ValueError) as error:
-            print(f"{PINS[name][0]} could not be moved: {error}", file=sys.stderr)
+            print(f"{PINS[name][0] if name in PINS else 'FFmpeg'} could not be moved: {error}", file=sys.stderr)
             code = 2
     if moved and not dry_run:
         sync_upstreams()

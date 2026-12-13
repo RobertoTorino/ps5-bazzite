@@ -1,3 +1,12 @@
+Changelog: 13-12-2026 04:13:01
+
+Added. tools/move_pin.py ffmpeg moves Remote Play's FFmpeg to the newest release on its pinned branch, never to a newer
+branch (owner, 13-12-2026). FFmpeg publishes no SHA-256. So the tool downloads the tarball and its signature, and
+checks the signature with gpg against FFmpeg's release key, FCF986EA15E6E293A5644F10B4322F04D67658D8, in a keyring of
+its own. It refuses a tarball without a good signature. Then it writes FFMPEG_VERSION and FFMPEG_SHA256 into
+native/ffmpeg/build.sh, the version into native/build.rs, and the app's CHANGELOG entry. The Development chapter
+describes it and lists gpg among the optional tools.
+
 Changelog: 11-12-2026 16:40:12
 
 Fixed. The local CI (tools/ci_local.py) no longer fails a job on its Install step now and then (pytest/apps/bluetooth,

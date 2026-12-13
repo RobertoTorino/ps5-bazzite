@@ -49,7 +49,7 @@ NOTIFY_WAIT = 3000                       # a notification nobody answers lets th
 @dataclass(frozen=True)
 class Step:
     kind: str                            # "pip", "brew", "rpm-ostree", "dnf", "flatpak", "rustup", "mprime", "xdm",
-    #                                      "flight", "pin" (an emulator card's Move pin), "cap" (a package card's
+    #                                      "flight", "pin" (a card's Move pin), "cap" (a package card's
     #                                      Move cap)
     title: str                           # what it does, for the confirmation and the log
     command: tuple[str, ...]

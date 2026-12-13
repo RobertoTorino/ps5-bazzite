@@ -32,12 +32,14 @@ import re
 import urllib.error
 import urllib.request
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from html import escape
 from pathlib import Path
 
 from . import CHECKOUT
 from . import upstreams
+from .fixes import Step
 from .system import Source, Update
 
 API = "https://api.github.com/repos/{repo}"
@@ -86,6 +88,7 @@ class Report:
     drift: list[str] = field(default_factory=list)
     fine: list[str] = field(default_factory=list)
     links: list[tuple[str, str]] = field(default_factory=list)
+    move: str = ""                              # what Move pin would write, "FFmpeg 7.1.6"; "" without one
 
     def moved(self, name: str, was: str, now: str, line: str, link: tuple[str, str] | None = None) -> None:
         self.rows.append(Update(name, was, now))
@@ -223,6 +226,7 @@ def check_ffmpeg(ffmpeg: str, libva: str, fetch: Fetch = upstreams._fetch) -> Re
     report.latest = f"FFmpeg {newest} ({'.'.join(branch)}.x: {on_branch}), libva {latest_libva or 'unknown'}"
     where = "apps/remoteplay/native/ffmpeg/build.sh"
     if _version(on_branch) > _version(ffmpeg):
+        report.move = f"FFmpeg {on_branch}"
         report.moved("FFmpeg", ffmpeg, on_branch,
                      f"FFmpeg {on_branch} is out, on the pinned {'.'.join(branch)} branch: a new version of the app "
                      f"could build it (FFMPEG_VERSION, FFMPEG_SHA256 in {where}), after the stream is tried on the "
@@ -392,6 +396,7 @@ class Pin:
     group: str = "pins"
     where: str = ""                         # where the pin is, when it is in more than one file
     holders: tuple[str, ...] | None = None  # the apps the card's line names, when not all of *apps* hold the pin
+    move: str = ""                          # tools/move_pin.py's name for it, for Move pin; "" without one
 
 
 def _file(*parts: str) -> Callable[[Path], Path | None]:
@@ -417,7 +422,7 @@ PINS = (
     Pin("ffmpeg", "FFmpeg and libva", "the video libraries the app builds its decoder from", ("remoteplay",),
         _file("apps", "remoteplay", "native", "ffmpeg", "build.sh"),
         lambda path, _checkout: check_ffmpeg(shell_value(path, "FFMPEG_VERSION"), shell_value(path, "LIBVA_VERSION")),
-        ("FFmpeg's downloads", "https://ffmpeg.org/download.html")),
+        ("FFmpeg's downloads", "https://ffmpeg.org/download.html"), move="ffmpeg"),
     Pin("speedtest", "speedtest CLI", "Ookla's speedtest, which the app's development tool installs", ("board",),
         _file("apps", "board", "development", "tools", "install-requirements.sh"),
         lambda path, _checkout: check_speedtest(shell_value(path, "SPEEDTEST_VERSION")),
@@ -441,7 +446,17 @@ def _sentence(line: str) -> str:
     return line if line.endswith(".") else line + "."
 
 
-def about(pin: Pin, path: Path, report: Report | None, checkout: Path = CHECKOUT) -> str:
+def move_step(pin: Pin, report: Report, checkout: Path = CHECKOUT) -> Step | None:
+    """Move pin for the card (owner, 13-12-2026: for FFmpeg on its branch): the checkout's tools/move_pin.py, which
+    writes the new pin into the app's files. None when nothing can move that way, or the checkout has no tool."""
+    tool = checkout / upstreams.MOVE_PIN
+    if not (pin.move and report.move and tool.is_file()):
+        return None
+    return Step("pin", f"{app_names(pin, checkout, pin.holders)}'s pin to {report.move}, in this checkout",
+                ("python3", str(tool), pin.move))
+
+
+def about(pin: Pin, path: Path, report: Report | None, checkout: Path = CHECKOUT, move: Step | None = None) -> str:
     """The card's "i": what it is, where its pin is, what moved and what to do, and what was fine."""
     try:
         where = pin.where or path.relative_to(checkout)
@@ -449,7 +464,12 @@ def about(pin: Pin, path: Path, report: Report | None, checkout: Path = CHECKOUT
         where = path
     text = (f"<p>{escape(pin.what[0].upper() + pin.what[1:])}. It is for {escape(app_names(pin, checkout))}.</p>"
             f"<p>The pin is in {escape(str(where))}. A new pin comes with a release of the app, after a try on a "
-            f"board. Nothing is installed or changed from here.</p>")
+            f"board. " + ("Nothing is installed from here.</p>" if move else
+                          "Nothing is installed or changed from here.</p>"))
+    if move and report:
+        text += (f"<p><b>Move pin</b> writes {escape(report.move)} into this checkout, after asking. It runs "
+                 f"<code>python3 {escape(str(upstreams.MOVE_PIN))} {escape(pin.move)}</code>. The tool "
+                 "checks the release's signature first. Then run the app's tests and try it on a board.</p>")
     if report and report.drift:
         text += "<p><b>What moved</b></p><ul>" + "".join(f"<li>{escape(_sentence(line))}</li>"
                                                          for line in report.drift) + "</ul>"
@@ -474,16 +494,18 @@ def card(pin: Pin, checkout: Path = CHECKOUT, check: Callable[[Path, Path], Repo
     holders = app_names(pin, checkout, pin.holders)
     detail = (f"{report.held}{' in ' + holders if holders else ''}: {report.pinned}. "
               f"{report.newest}: {report.latest or 'unknown'}.")
+    move = move_step(pin, report, checkout)
     return Source(key, pin.name, tuple(report.rows), note=MOVED.format(name=pin.name) if report.rows else "",
-                  group=pin.group, detail=detail, about=about(pin, path, report, checkout),
-                  links=project + tuple(link for link in report.links if link[1] not in {pin.project[1]}))
+                  group=pin.group, detail=detail, about=about(pin, path, report, checkout, move),
+                  links=project + tuple(link for link in report.links if link[1] not in {pin.project[1]}), move=move)
 
 
 def read(section: str = "seen", checkout: Path = CHECKOUT, state: Path | None = None,
          pins: tuple[Pin, ...] = PINS) -> tuple[Source, ...]:
     """Every pin's card. For the reminder (*section* "notified"), a card names what moved once, as an emulator's
-    card does (upstreams.py)."""
-    sources = [source for source in (card(pin, checkout) for pin in pins) if source is not None]
+    card does (upstreams.py). The pins are asked at the same time."""
+    with ThreadPoolExecutor(max_workers=max(1, len(pins))) as pool:
+        sources = [source for source in pool.map(lambda pin: card(pin, checkout), pins) if source is not None]
     if section == "notified":
         remembered = upstreams.read_state(state)
         named = remembered.setdefault("named", {})

@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-3799 test functions (4169 cases counting the parametrized ones) in 43 test folders, and 44 installer tests.
+3806 test functions (4176 cases counting the parametrized ones) in 43 test folders, and 44 installer tests.
 
 ## Summary
 
@@ -40,7 +40,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/xenia](#appsxenia) | 9 | 90 | 4.2 s |
 | [core](#core) | 33 | 263 | 3.5 s |
 | [dev/dash](#devdash) | 6 | 48 | 2.3 s |
-| [dev/deps](#devdeps) | 7 | 132 | 2.1 s |
+| [dev/deps](#devdeps) | 7 | 135 | 2.1 s |
 | [dev/flight](#devflight) | 3 | 22 |  |
 | [dev/garbage](#devgarbage) | 1 | 11 |  |
 | [dev/improvements](#devimprovements) | 2 | 12 |  |
@@ -52,8 +52,8 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/textcheck](#devtextcheck) | 2 | 19 |  |
 | [dev/website](#devwebsite) | 2 | 31 |  |
 | [portal](#portal) | 20 | 257 | 30.2 s |
-| [tools](#tools) | 47 | 269 | 10.2 s |
-| **All** | | **3799** | **153 s** |
+| [tools](#tools) | 47 | 273 | 10.2 s |
+| **All** | | **3806** | **153 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a container, Python 3.12 and the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the shell checks (shellcheck), the native build (FFmpeg) and the wiki. A push runs the jobs of what it changed, not all of them.
 
@@ -3080,7 +3080,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## dev/deps
 
-132 tests in 7 files, 2.1 s in a local run.
+135 tests in 7 files, 2.1 s in a local run.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3150,6 +3150,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_pins.py` | `test_a_fallback_without_its_zip` |  |  | A fallback without its zip. |
 | `test_pins.py` | `test_the_pins_are_read_from_the_apps` |  |  | The pins are read from the apps. |
 | `test_pins.py` | `test_ffmpeg_and_libva` |  |  | A point release on the pinned branch, a newer branch and a newer libva are each a row; a development tag (n8.1-dev) is no release. |
+| `test_pins.py` | `test_the_ffmpeg_card_has_move_pin_for_a_release_on_its_branch` |  |  | Move pin runs tools/move_pin.py ffmpeg; Fix never does, and a newer branch alone has no Move pin. |
 | `test_pins.py` | `test_webcam_firmware` |  |  | The file at the pinned commit, and the same file on the default branch: changed or gone there is a row. |
 | `test_pins.py` | `test_speedtest` |  |  | Speedtest. |
 | `test_pins.py` | `test_the_pinned_files_of_the_emulator_managers` |  |  | The pinned files of the emulator managers. |
@@ -3205,6 +3206,8 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_window.py` | `test_the_question_names_a_restart_and_what_fix_leaves` |  |  | The question names a restart and what fix leaves. |
 | `test_window.py` | `test_the_fix_dialog_runs_the_steps_and_stops_at_a_failure` |  |  | The fix dialog runs the steps and stops at a failure. |
 | `test_window.py` | `test_the_machines_updates_have_a_card_each` |  | 0.1 s | Every update system wide is shown (09-11-2026: the hourly notice named updates the window did not). |
+| `test_window.py` | `test_each_card_shows_as_soon_as_its_own_job_is_done` |  |  | A slow source (a cold brew update) holds back only its own card; the cards keep the jobs' order. |
+| `test_window.py` | `test_fix_checks_again_as_soon_as_its_steps_are_over` |  |  | The cards show what an Update did while its dialog is still open; Fix is back once it closes. |
 | `test_window.py` | `test_a_cards_update_asks_for_its_own_step_alone` |  | 0.1 s | A cards update asks for its own step alone. |
 | `test_window.py` | `test_an_emulator_cards_move_pin_asks_for_its_own_step_alone` |  |  | An emulator cards move pin asks for its own step alone. |
 | `test_window.py` | `test_fix_offered_for_the_machines_updates_alone` |  | 0.1 s | --fix from a notification about Homebrew alone: the question comes once both checks are done. |
@@ -3934,7 +3937,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## tools
 
-269 tests in 47 files, 10.2 s in a local run.
+273 tests in 47 files, 10.2 s in a local run.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -4089,6 +4092,10 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_move_pin.py` | `test_every_apps_constants_can_be_rewritten` |  |  | Each emulator.py still has the constants its newest build sets, as plain values, and rewriting them with the values they have changes nothing. |
 | `test_move_pin.py` | `test_move_writes_the_pin_and_the_changelog_and_names_what_is_left` |  |  | Move writes the pin and the changelog and names what is left. |
 | `test_move_pin.py` | `test_main_needs_known_names` |  |  | Main needs known names. |
+| `test_move_pin.py` | `test_ffmpeg_stays_on_its_branch` |  |  | Ffmpeg stays on its branch. |
+| `test_move_pin.py` | `test_signed_by_reads_the_good_signatures_only` |  |  | Signed by reads the good signatures only. |
+| `test_move_pin.py` | `test_a_tarball_whose_signature_fails_is_not_pinned` |  |  | A tarball whose signature fails is not pinned. |
+| `test_move_pin.py` | `test_move_ffmpeg_writes_both_files_and_the_changelog` |  |  | Move ffmpeg writes both files and the changelog. |
 | `test_move_requirement.py` | `test_the_new_cap_is_just_above_the_release` |  |  | The new cap is just above the release. |
 | `test_move_requirement.py` | `test_a_less_or_equal_cap_is_refused` |  |  | A less or equal cap is refused. |
 | `test_move_requirement.py` | `test_a_copy_is_the_requirement_written_out_whole` |  |  | A copy is the requirement written out whole. |

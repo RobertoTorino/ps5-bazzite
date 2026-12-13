@@ -89,7 +89,7 @@ class Source:
     checked: bool = True                # False: nothing a program can ask; the card says how (about)
     known: tuple[tuple[str, str], ...] = ()  # the versions just read, remembered for the next look (Sony's)
     links: tuple[tuple[str, str], ...] = ()  # (text, URL) shown on the card, clickable (owner, 28-11-2026)
-    move: Step | None = None            # an emulator's Move pin (upstreams.py): the card's own button, never Fix's
+    move: Step | None = None            # Move pin (upstreams.py, pins.py): the card's own button, never Fix's
 
     @property
     def outdated(self) -> bool:
@@ -590,11 +590,12 @@ def _guarded(key: str, name: str, job: Callable[[], Source]) -> Source:
         return Source(key, name, error=str(exc))
 
 
-def read_sources(run: Run = subprocess.run, which: Which = shutil.which,
-                 checkout: Path = CHECKOUT, booted: Callable[[], bool] = ostree_booted,
-                 home: Path | None = None, flight_lib: Path = FLIGHT_LIB) -> tuple[Source, ...]:
-    """Every source this machine has, asked at the same time; in a fixed order. The system's own: the image on an
-    Atomic system, dnf's packages on a flattened one."""
+def jobs(run: Run = subprocess.run, which: Which = shutil.which,
+         checkout: Path = CHECKOUT, booted: Callable[[], bool] = ostree_booted,
+         home: Path | None = None, flight_lib: Path = FLIGHT_LIB) -> list[Callable[[], Source]]:
+    """A job per source this machine has, in a fixed order, each guarded: a failure is its card's error. The
+    system's own: the image on an Atomic system, dnf's packages on a flattened one. The window runs each on its own,
+    so a slow source holds back only its own card."""
     jobs: list[tuple[str, str, Callable[[], Source]]] = []
     atomic = booted()
     if atomic and which("rpm-ostree"):
@@ -616,10 +617,18 @@ def read_sources(run: Run = subprocess.run, which: Which = shutil.which,
         jobs.append(("xdm", XDM_NAME, lambda: check_xdm(run, home)))
     if (flight_lib / "recorder.py").is_file() and flight_sources(checkout)[0].is_file():
         jobs.append(("flight", FLIGHT_NAME, lambda: check_flight(checkout, flight_lib)))
-    if not jobs:
+    return [lambda job=job: _guarded(*job) for job in jobs]
+
+
+def read_sources(run: Run = subprocess.run, which: Which = shutil.which,
+                 checkout: Path = CHECKOUT, booted: Callable[[], bool] = ostree_booted,
+                 home: Path | None = None, flight_lib: Path = FLIGHT_LIB) -> tuple[Source, ...]:
+    """Every source this machine has (jobs), asked at the same time; in a fixed order."""
+    found = jobs(run, which, checkout, booted, home, flight_lib)
+    if not found:
         return ()
-    with ThreadPoolExecutor(max_workers=len(jobs)) as pool:
-        return tuple(pool.map(lambda job: _guarded(*job), jobs))
+    with ThreadPoolExecutor(max_workers=len(found)) as pool:
+        return tuple(pool.map(lambda job: job(), found))
 
 
 def steps(sources: tuple[Source, ...]) -> tuple[Step, ...]:

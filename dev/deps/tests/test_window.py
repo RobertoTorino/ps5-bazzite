@@ -41,8 +41,8 @@ def _window(result: CheckResult, bazzite=None, system=(), extra_tools=(), **kwar
     board's own are never read here). Fix's question is answered No unless a test passes its own *ask*.
     *extra_tools* get a card after the catalog's."""
     kwargs.setdefault("ask", lambda plan: None)
+    kwargs.setdefault("check", lambda: result)
     window = DependencyWindow(load_catalog(CATALOG), [*load_tools(CATALOG), *extra_tools], load_apps(CATALOG),
-                              check=lambda: result,
                               bazzite=bazzite or (lambda: BazziteState(error="Not read in a test.")),
                               system=lambda: tuple(system), **kwargs)
     assert _wait_for(lambda: window.check_button.isEnabled())
@@ -344,6 +344,50 @@ def test_the_machines_updates_have_a_card_each(qapp):
         assert window.box_system.value.text() == "15" and "Homebrew (14)" in window.box_system.toolTip()
         # Fix takes the machine's updates too; it is on with nothing else to fix
         assert window.fix_button.isEnabled() and [step.kind for step in window.plan.steps] == ["brew", "pip"]
+    finally:
+        window.close()
+
+
+def test_each_card_shows_as_soon_as_its_own_job_is_done(qapp, monkeypatch):
+    """A slow source (a cold brew update) holds back only its own card; the cards keep the jobs' order."""
+    import threading
+    from nexus_deps import main_window
+    from nexus_deps.system import Source, Update
+    gate = threading.Event()
+    brew = Source("brew", "Homebrew", (Update("node", "1", "2"),), step=Step("brew", "1 update", ("sh", "-c", "true")))
+    monkeypatch.setattr(main_window, "system_jobs", lambda: [lambda: (gate.wait(5), brew)[1:],
+                                                             lambda: (Source("flatpak", "Flatpak"),)])
+    window = DependencyWindow(load_catalog(CATALOG), load_tools(CATALOG), load_apps(CATALOG),
+                              check=lambda: CheckResult([], [], frozenset()),
+                              bazzite=lambda: BazziteState(error="Not read in a test."), ask=lambda plan: None)
+    try:
+        assert _wait_for(lambda: "flatpak" in window.system_cards)
+        assert list(window.system_cards) == ["flatpak"] and not window.system_waiting.isHidden()
+        assert window.box_system.value.text() == "…" and not window.check_button.isEnabled()
+        gate.set()
+        assert _wait_for(lambda: window.check_button.isEnabled())
+        assert list(window.system_cards) == ["brew", "flatpak"] and window.system_waiting.isHidden()
+        assert window.box_system.value.text() == "1" and [step.kind for step in window.plan.steps] == ["brew"]
+    finally:
+        gate.set()
+        window.close()
+
+
+def test_fix_checks_again_as_soon_as_its_steps_are_over(qapp):
+    """The cards show what an Update did while its dialog is still open; Fix is back once it closes."""
+    from nexus_deps.system import Source, Update
+    checks: list[int] = []
+    brew = Source("brew", "Homebrew", (Update("node", "1", "2"),), step=Step("brew", "1 update", ("sh", "-c", "true")))
+    window = _window(CheckResult([], [], frozenset()), system=(brew,), ask=lambda plan: plan,
+                     check=lambda: checks.append(1) or CheckResult([], [], frozenset()))
+    try:
+        assert len(checks) == 1
+        window.fix()
+        dialog = window.fix_dialog
+        assert _wait_for(lambda: len(checks) == 2 and window.check_button.isEnabled(), 5000)
+        assert dialog.isVisible() and not window.fix_button.isEnabled()
+        dialog.reject()
+        assert window.fix_button.isEnabled() and len(checks) == 2
     finally:
         window.close()
 

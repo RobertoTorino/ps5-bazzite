@@ -1,3 +1,25 @@
+Changelog: 13-12-2026 04:13:01
+
+Added. The FFmpeg and libva card has a Move pin button when FFmpeg's pinned branch has a newer release (owner,
+13-12-2026). It runs tools/move_pin.py ffmpeg after the same question as Fix. A newer branch alone has no Move pin, and
+Fix and the hourly reminder never move a pin. The card's i says what the button does. A By hand card's tooltip says
+"Move pin writes the new pin into this checkout." where it said the newest build, which a branch's release is not.
+The wiki's Dashboard chapter says so.
+
+Changelog: 13-12-2026 03:07:50
+
+Fixed. The window checks again as soon as Fix's or Update's commands are over, while their window is still open. It
+waited for that window to close. Fix is back once it closes.
+
+Changelog: 13-12-2026 03:07:49
+
+Fixed. The window shows each card of the machine's updates as soon as its own answer is in. It waited for every
+source, then the firmware and emulators, then each pinned release, one after the other. A slow source such as brew
+update held back every card. Now every source, the firmware and emulators, and each pin are asked at the same time.
+On a BC-250 all cards were in after 7 seconds. Updates in the header shows … until it finds an update or every
+answer is in. The hourly reminder asks the pins, the firmware and the emulators at the same time too. The wiki's
+Dashboard chapter says so.
+
 Changelog: 12-12-2026 13:10:46
 
 Fixed. The catalog lists Memory Manager under every program it runs. New are pkexec, systemctl, notify-send and sudo. The swap layout's tools are new in the catalog: btrfs, fallocate, mkswap, selinuxenabled, semanage and chcon.

@@ -326,6 +326,10 @@ booted via libostree") the card shows the version from `/etc/os-release` and the
 waits for a reboot there: dnf updates the packages in place, in the System packages card below. The updater line
 stays, since `uupd` still updates the Flatpaks, Homebrew and distroboxes.
 
+Nexus Dependencies asks every source at the same time, with the firmware, the emulators and each pinned release. A
+card shows as soon as its own answer is in. A slow source, such as `brew update`, holds back only its own card.
+**Updates** in the header shows … until it finds an update. With none, it waits for every answer.
+
 **The machine's updates** follow, a card per source the machine has, each with what is newer (installed → new):
 
 | Card | Asked with | Update runs |
@@ -426,8 +430,10 @@ asked at its upstream (`dev/deps/nexus_deps/pins.py`).
 | speedtest CLI | Ookla's Homebrew formula | A newer release than Board Test's development tool installs |
 
 A card that moved shows **By hand**, with a row per thing that moved, as pinned → new. Its i says what to do for
-each and where the pin is written. Nothing is installed or changed from here: a new pin comes with a release of the
-app, after a try on a console. The hourly reminder names what moved once. An app that is not in the checkout has no
+each and where the pin is written. Nothing is installed from here. A new pin comes with a release of the app, after
+a try on a console. The FFmpeg and libva card has a **Move pin** button when FFmpeg's pinned branch has a newer
+release. It runs `tools/move_pin.py ffmpeg` after the same question as **Fix**. The tool checks the release's
+signature, then writes the new pin into this checkout. A newer branch has no Move pin. The hourly reminder names what moved once. An app that is not in the checkout has no
 card. [Upstream releases an app pins or follows](index.md#upstream-releases-an-app-pins-or-follows) describes each pin.
 
 **Python packages** are checked where each app runs: Nexus Dependencies finds every installed app by its launcher and
@@ -456,7 +462,8 @@ app's own Python.
 
 **Fix**, beside the check button, is on when something can be fixed; its tooltip says what. A click lists every
 command it will run and asks first; **No** changes nothing. **Yes** runs them one after the other in a window that
-shows their output and stops at the first that fails, then the check runs again.
+shows their output and stops at the first that fails. When the commands are over, the check runs again at once,
+while that window is still open.
 
 - A Python package that is **Missing**, at a **Wrong version** or that **Needs update** is installed with pip into
   the environment of the app that needs it, at the version the apps in that environment allow (and at least the

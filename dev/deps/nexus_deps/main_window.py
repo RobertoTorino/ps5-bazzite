@@ -13,7 +13,7 @@ from html import escape
 from pathlib import Path
 from urllib.parse import quote
 
-from PyQt6.QtCore import QPoint, QProcess, QSize, Qt
+from PyQt6.QtCore import QPoint, QProcess, QSize, Qt, pyqtSignal
 from PyQt6.QtGui import QColor, QIcon, QPainter, QPixmap
 from PyQt6.QtWidgets import (
     QCheckBox, QDialog, QDialogButtonBox, QFrame, QHBoxLayout, QLabel, QMainWindow, QMessageBox, QPushButton,
@@ -36,9 +36,21 @@ from .dependencies import (
     check_all, load_catalog, refused_fix, release, tool_need,
 )
 from .fixes import RESTART, Plan, Step, cap_step, plan as fix_plan
-from .system import Source, Update, read_sources, steps as system_steps, summary as system_summary
-from .pins import read as read_pins
+from .system import Source, Update, jobs as source_jobs, steps as system_steps, summary as system_summary
+from .pins import PINS, card as pin_card
 from .upstreams import read as read_upstreams
+
+
+Job = Callable[[], tuple[Source, ...]]
+
+
+def system_jobs() -> list[Job]:
+    """The machine's updates as separate jobs, in the order of their cards: the machine's sources, the firmware and
+    emulators (upstreams.py), then each pin (pins.py). Each card shows as soon as its own job is done, so a slow
+    one (brew update, rpm-ostree's check) holds back only its own card."""
+    return [*((lambda job=job: (job(),)) for job in source_jobs()),
+            lambda: read_upstreams("seen"),
+            *((lambda pin=pin: tuple(source for source in (pin_card(pin),) if source is not None)) for pin in PINS)]
 
 
 # The apps' manuals: the suite's wiki
@@ -491,7 +503,7 @@ class SystemCard(QFrame):
             self.text.setText(escape(f"Could not be checked: {source.error}"))
         elif source.manual:
             self.status.set_status("By hand", "warn", "Not installed from here: the i beside the name says how."
-                                   + (" Move pin puts the newest build in this checkout." if move else ""))
+                                   + (" Move pin writes the new pin into this checkout." if move else ""))
             rows = "".join(f"<li>{escape(update_row(item))}</li>" for item in source.updates)
             self.text.setText(f"<ul style='margin:0;'>{rows}</ul>" + (escape(source.detail) if source.detail else ""))
         elif source.updates:
@@ -662,7 +674,9 @@ class ConfirmDialog(QDialog):
 
 class FixDialog(QDialog):
     """Runs the steps of a Plan one after the other with QProcess and shows their output; it stops at the first
-    step that fails. Closing it while a step runs stops that step."""
+    step that fails. Closing it while a step runs stops that step. ended: the steps are over, done or not."""
+
+    ended = pyqtSignal()
 
     def __init__(self, plan: Plan, parent: QWidget | None = None):
         super().__init__(parent)
@@ -743,6 +757,7 @@ class FixDialog(QDialog):
             text += (f" Restart to use what rpm-ostree installed: <code>{RESTART}</code>. "
                      f"{escape(APP_NAME)} does not restart by itself.")
         self.status.setText(text)
+        self.ended.emit()
 
     def reject(self) -> None:
         if self.running:
@@ -761,11 +776,12 @@ class DependencyWindow(QMainWindow):
         parent: QWidget | None = None,
         check: Callable[[], CheckResult] | None = None,
         bazzite: Callable[[], BazziteState] | None = None,
-        system: Callable[[], tuple[Source, ...]] | None = None,
+        system: Job | None = None,
         offer_fix: bool = False,
         ask: Callable[[Plan], Plan | None] | None = None,
     ):
-        """*check*, *bazzite* and *system* read the packages and tools, Bazzite's state and the machine's updates,
+        """*check*, *bazzite* and *system* read the packages and tools, Bazzite's state and the machine's updates
+        (by default system_jobs(), each on its own),
         *ask* puts Fix's question and returns the plan to run, with the packages that stayed checked, or None for
         No (tests pass their own). *offer_fix* offers Fix once the first check is done
         (--fix)."""
@@ -782,9 +798,9 @@ class DependencyWindow(QMainWindow):
         self.bazzite_worker = UpdateChecker(self)
         self.bazzite_worker.finished.connect(self._bazzite_read)
         self._bazzite = bazzite or read_state
-        self.system_worker = UpdateChecker(self)
-        self.system_worker.finished.connect(self._system_read)
-        self._system = system or (lambda: read_sources() + read_upstreams("seen") + read_pins("seen"))
+        self._system_jobs: Callable[[], list[Job]] = (lambda: [system]) if system else system_jobs
+        self.system_workers: list[UpdateChecker] = []
+        self.system_parts: list[tuple[Source, ...] | None] = []     # per job; None until it is done
         self.system_cards: dict[str, SystemCard] = {}
         self.apps = apps
         self._check = check or (lambda: check_all(_catalog(dependencies), tools, apps, INFO.user_agent))
@@ -915,9 +931,8 @@ class DependencyWindow(QMainWindow):
     def check_updates(self) -> None:
         if not self.bazzite_worker.running:
             self.bazzite_worker.start(self._bazzite)
-        if not self.system_worker.running:
-            self.system_waiting.setVisible(True)
-            self.system_worker.start(self._system)
+        if not self.system_running:
+            self._read_system()
         self.check_button.setEnabled(False)
         if self.worker.running:
             return
@@ -925,8 +940,30 @@ class DependencyWindow(QMainWindow):
         self.worker.start(self._check)
 
     @property
+    def system_running(self) -> bool:
+        return any(worker.running for worker in self.system_workers)
+
+    @property
     def checking(self) -> bool:
-        return self.worker.running or self.system_worker.running
+        return self.worker.running or self.system_running
+
+    def _read_system(self) -> None:
+        """Every job of the machine's updates at the same time, a worker each."""
+        for worker in self.system_workers:
+            worker.deleteLater()
+        jobs = self._system_jobs()
+        self.system_parts = [None] * len(jobs)
+        self.system_workers = []
+        self.system_waiting.setVisible(bool(jobs))
+        for index, job in enumerate(jobs):
+            worker = UpdateChecker(self)
+            worker.finished.connect(lambda result, i=index: self._system_read(i, result))
+            worker.failed.connect(lambda _error, i=index: self._system_read(i, None))
+            self.system_workers.append(worker)
+        for worker, job in zip(self.system_workers, jobs):
+            worker.start(job)
+        if not jobs:
+            self._show_system()
 
     def _check_done(self) -> None:
         """Once the packages and the machine's updates are both read: Check again is back, and --fix asks."""
@@ -942,11 +979,19 @@ class DependencyWindow(QMainWindow):
         self.bazzite_card.show_state(result if isinstance(result, BazziteState) else
                                      BazziteState(error="Bazzite's update state could not be read."))
 
-    def _system_read(self, result: object) -> None:
-        sources = result if isinstance(result, tuple) and all(isinstance(item, Source) for item in result) else (
-            Source("system", "This machine", error="The machine's updates could not be read."),)
+    def _system_read(self, index: int, result: object) -> None:
+        self.system_parts[index] = (result if isinstance(result, tuple) and all(isinstance(item, Source)
+                                                                                 for item in result) else
+                                    (Source(f"system-{index}", "This machine",
+                                            error="The machine's updates could not be read."),))
+        self._show_system()
+
+    def _show_system(self) -> None:
+        """The cards of the jobs done so far, in the jobs' order. The box goes green only once every job is done."""
+        sources = tuple(source for part in self.system_parts if part for source in part)
+        waiting = None in self.system_parts
         self.sources = sources
-        self.system_waiting.setVisible(False)
+        self.system_waiting.setVisible(waiting)
         for card in self.system_cards.values():
             card.setParent(None)
             card.deleteLater()
@@ -964,8 +1009,12 @@ class DependencyWindow(QMainWindow):
         tip = system_summary(sources) or "Nothing newer on this machine."
         if failed:
             tip += f" Could not be checked: {_names(failed)}."
-        self.box_system.set_value(str(count) if count or not failed else "?", tip)
-        _set_box_colour(self.box_system, ORANGE if count else GREY if failed else GREEN)
+        if waiting and not count:
+            self.box_system.set_value("…", "Still looking for updates.")
+            _set_box_colour(self.box_system, GREY)
+        else:
+            self.box_system.set_value(str(count) if count or not failed else "?", tip)
+            _set_box_colour(self.box_system, ORANGE if count else GREY if failed else GREEN)
         self._update_plan()
         self._check_done()
 
@@ -1066,7 +1115,8 @@ class DependencyWindow(QMainWindow):
         self.fix(Plan((step,)))
 
     def fix(self, plan: Plan | None = None) -> None:
-        """Ask with every command listed, run them in a dialog, then check again. *plan*: one card's Update."""
+        """Ask with every command listed, run them in a dialog, then check again as soon as they are over. *plan*:
+        one card's Update."""
         plan = plan or self.plan
         if not plan or self.fixing:
             return
@@ -1075,6 +1125,7 @@ class DependencyWindow(QMainWindow):
             return
         self.fix_button.setEnabled(False)
         self.fix_dialog = FixDialog(plan, self)
-        self.fix_dialog.finished.connect(lambda _code: self.check_updates())
+        self.fix_dialog.ended.connect(self.check_updates)
+        self.fix_dialog.finished.connect(lambda _code: self._set_plan(self.plan))   # Fix is back once it closes
         self.fix_dialog.open()
         self.fix_dialog.start()
