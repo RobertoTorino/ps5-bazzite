@@ -8,8 +8,8 @@
 [apps.board]
 name = "PS5 Board Test"
 summary = "Read-only system details for PlayStation 5 hardware running Bazzite."
-tag = "ps5-board-v2.0.0"
-sha256 = "2d93b7f612dbe895370e3d2b3f019f092fb05c9eb855007285672fe3490d233e"
+tag = "ps5-board-v2.0.1"
+sha256 = ""
 required = true
 changes_board = false
 category = "sustainable"
@@ -254,8 +254,8 @@ launch = [["Open", "~/.local/bin/ps5-fan-controller"]]
 [apps.compute]
 name = "PS5 CU Unlock"
 summary = "See which CUs of the GPU run and which are locked. The unlock test is not adapted to the PS5 yet."
-tag = "ps5-compute-v3.0.0"
-sha256 = "39d1cec07f86ffa67a090acad13766407046957a241b05dd69240e1c903f5591"
+tag = "ps5-compute-v3.0.1"
+sha256 = ""
 required = false
 changes_board = true
 board_change = """
