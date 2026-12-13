@@ -125,7 +125,7 @@ No counterpart in ps5-bazzite, and each has something on the PS5 for the same jo
 | P2-1 | `ace` | BC-250 ACE Queues | - | Async compute for games, with a patched RADV | The script asks for GPU `1002:13fe`. Its patch lifts Mesa's block on the compute queue of GFX1013. RADV names the PS5's GPU GFX1013 too (measured). Not measured: whether the same block and the same fix hold on the PS5. First test: read whether RADV offers a compute queue on the PS5, with `vulkaninfo` |
 | P2-2 | `mesh` | BC-250 Mesh Shaders | - | Mesh shaders for games, with a patched RADV | The script knows the BC-250's GPUs only. RADV on the PS5 does not offer `VK_EXT_mesh_shader` (measured, Mesa 26.2.6). Lead, untested: ps5-bazzite-deck v3.0 ships DirectMesh as its Vulkan driver, with a `ps5-directmesh` tool |
 | P2-3 | `led` | BC-250 LED Manager | - | Sets the Ethernet port's LEDs | It needs a network driver that puts its LEDs in `/sys/class/leds`. The PS5's driver, `mts`, puts none there (measured). The PS5's own light is there: 32 presets as `ps5:<preset>:indicator` (measured). PS5 CEC Manager's standby already sets one. A light bar app would be a new app, not a port |
-| P2-4 | `check` | The System score in Board Test | - | The board against a stock BC-250, which scores 100 | The reference is a stock BC-250 with BIOS 5.00. On the PS5, the benchmark scores against a baseline saved on the same PS5. A System score needs a PS5 reference first |
+| P2-4 | `check` | The System score in Board Test | - | The board against a stock BC-250, which scores 100 | The reference is a stock BC-250 with BIOS 5.00. On the PS5, the benchmark scores against a baseline saved on the same PS5. Dropped for the PS5 (owner, 13 December 2026) |
 | P2-5 | `quickfix` | Fix GPU Metrics | - | The real GPU load in `gpu_metrics` | A setting of the BC-250's GPU governor. The PS5's kernel gives the load itself, in `gpu_busy_percent` (kernel 7.3.1 on). PS5 System Overlay and PS5 Board Test read it |
 | P2-6 | `quickfix` | Sensors Module | - | Loads the SuperIO chip's driver at boot | For the BC-250's nct6683. The PS5's temperatures and fan duty come from `ps5_fan`, which the kernel loads itself (measured) |
 | P2-7 | `quickfix` | IOMMU Off | - | `amd_iommu=off` | No tile of its own. Boot Command Line (P5-2) sets the same word in `cmdline.txt`. Our PS5 has 10 IOMMU groups, so its IOMMU is on (measured) |
@@ -169,6 +169,7 @@ What ps5-bazzite holds that bc250-bazzite does not.
 | P5-7 | `wiki` | - | The boot partition | The chapter `boot-partition.md` | The PS5 loader's files |
 | P5-8 | `portal` | - | Uninstall with `--purge` removes the shared settings | In the portal's `install.sh` | |
 | P5-9 | root | - | `PS5-ANALYSIS.md`, `ACTION-LIST.md`, `COMPARISON.md` | The analysis, the open work and these tables | |
+| P5-10 | `quickfix` | - | GPU CU Unlock | Turns on the GPU's locked compute units from the next boot, with `amdgpu.ps5_cu_unlock=3` on `cmdline.txt` | Built on 13 December 2026 like Bluetooth ERTM On, not released. The PS5 unlocks at driver start. The BC-250's way, `umr` writes while the system runs, hung the GPU on a PS5. Its window does not follow the design rules yet (owner, 13 December 2026) |
 
 ## App by app
 
@@ -321,7 +322,7 @@ the owner. The pictures are in the scratch folder and can be made again.
 
 | # | Point | What is known |
 |---|---|---|
-| 1 | A System score for the PS5 | bc250-bazzite scores against a stock BC-250 with BIOS 5.00, 24 CUs and 6 cores. Its factors are the BC-250's unlocks. A PS5 score needs its own reference and factors. Waits for P1-3 and P1-4 |
+| 1 | A System score for the PS5 | Dropped (owner, 13 December 2026): PS5 Board Test gets no System score. bc250-bazzite scores against a stock BC-250 with BIOS 5.00, 24 CUs and 6 cores, and its factors are the BC-250's unlocks |
 | 2 | The eleven `ps5-report` items | Action list, row 10. Not looked at again here |
 | 3 | The `umr` helper in the PS5 script | Left from the BC-250. Not traced whether anything still calls it |
 
@@ -336,12 +337,12 @@ the owner. The pictures are in the scratch folder and can be made again.
 
 **What Board Test needs from other apps**
 
-Nothing stops the comparison of Board Test itself. Three of its parts lean on apps that come next.
+Nothing stops the comparison of Board Test itself. Two of its parts lean on other apps.
 
 - Test 18 warns against the governor that PS5 GPU Manager installs (P1-2).
 - Test 21 and the Active CUs box report 36 CUs. What they should say after a CU unlock depends on PS5 CU Unlock
   (P1-3).
-- A System score for the PS5 would count the unlocks, so it waits for P1-3 and P1-4.
+- A System score for the PS5 is dropped (owner, 13 December 2026), so nothing waits for it.
 
 ### P1-3, CU Unlock
 
@@ -452,5 +453,7 @@ The app's 164 tests pass, six of them new. The scan ran on our PS5 on 13 Decembe
   this does not stop the port.
 - PS5 Board Test (P1-1): its test 21 and its Active CUs box must show the count after an unlock. The helper for the
   live count is still in its script (open point 3 there).
+  Measured on 13 December 2026 with the unlock on: the kernel reports `active_cu_number 40`. Test 21 calls 36 the
+  full configuration and warns on any other count, so it needs the unlocked count as a good result.
 - PS5 Quickfix's Boot Command Line (P5-2) and PS5 Memory Manager already edit `cmdline.txt` with a backup. The
   kernel's switch would go the same way.

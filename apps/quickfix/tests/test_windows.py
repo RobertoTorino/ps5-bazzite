@@ -323,6 +323,38 @@ def test_bluetooth_ertm_without_cmdline_txt(qapp, root, asked):
     assert window.state.text() == "No cmdline.txt" and not window.on_button.isEnabled()
 
 
+def test_gpu_cu_unlock_on_from_the_next_boot(qapp, root, asked):
+    put(root, system.CU_PARAMETER, "0\n")
+    put(root, "proc/cmdline", "root=UUID=1 rw\n")
+    put(root, f"boot/{system.CMDLINE}", "root=UUID=1 rw\n")
+    window = windows.CuWindow(root=root, run_root=asked)
+    assert window.boxes["Unlock"].value.text() == "Off" and window.state.text() == "Off"
+    assert window.on_button.isEnabled() and not window.off_button.isEnabled()
+    window.on_button.click()
+    assert change(asked) == [["cu", "on"]]
+    put(root, f"boot/{system.CMDLINE}", "root=UUID=1 rw amdgpu.ps5_cu_unlock=3\n")
+    put(root, f"var/{system.CU_MARK}", "amdgpu.ps5_cu_unlock=3\n")
+    window.refresh()
+    assert window.state.text() == "Reboot to apply" and window.off_button.isEnabled()
+    assert window.boxes["Added by"].value.text() == "This quickfix" and not window.on_button.isEnabled()
+    put(root, system.CU_PARAMETER, "3\n")
+    put(root, "proc/cmdline", "root=UUID=1 rw amdgpu.ps5_cu_unlock=3\n")
+    window.refresh()
+    assert window.boxes["Unlock"].value.text() == "On" and window.state.text() == "On"
+
+
+def test_gpu_cu_unlock_set_by_hand_and_on_a_kernel_without_the_switch(qapp, root, asked):
+    put(root, "proc/cmdline", "root=UUID=1 rw\n")
+    put(root, f"boot/{system.CMDLINE}", "root=UUID=1 rw\n")
+    window = windows.CuWindow(root=root, run_root=asked)                  # no parameter: this kernel has no switch
+    assert window.state.text() == "No unlock" and not window.on_button.isEnabled()
+    put(root, system.CU_PARAMETER, "3\n")
+    put(root, f"boot/{system.CMDLINE}", "root=UUID=1 rw amdgpu.ps5_cu_unlock=3\n")      # set by hand: stays
+    window.refresh()
+    assert window.boxes["Added by"].value.text() == "The system" and not window.off_button.isEnabled()
+    assert not window.on_button.isEnabled()
+
+
 def test_a_canceled_password_says_so(qapp, root, monkeypatch):
     shown = []
     monkeypatch.setattr(QMessageBox, "warning", lambda *a, **k: shown.append(a[2]))

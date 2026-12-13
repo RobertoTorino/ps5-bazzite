@@ -257,10 +257,10 @@ def karg(boot: Path, var: Path, on: bool, arg: str, note: str) -> int:
             return 1
         others = [a for a in args if a.startswith(name)]
         line = []
-        for arg in args:
-            if not arg.startswith(name):
-                line.append(arg)
-            elif arg == others[0]:
+        for one in args:
+            if not one.startswith(name):
+                line.append(one)
+            elif one == others[0]:
                 line.append(arg)                          # in the place of the first other value
         if not others:
             line.append(arg)

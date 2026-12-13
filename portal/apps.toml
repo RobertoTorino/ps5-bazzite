@@ -455,6 +455,23 @@ off works only on an argument this quickfix added. It puts back what was there, 
 restart, which the quickfix advises and never does.
 """
 
+[[apps.quickfix.quickfixes]]
+key = "cu"
+name = "GPU CU Unlock"
+summary = "Turn on the GPU's locked compute units from the next boot (amdgpu.ps5_cu_unlock=3)."
+launch = "~/.local/bin/ps5-quickfix cu"
+changes_board = true
+board_change = """
+Turn on puts the kernel argument amdgpu.ps5_cu_unlock=3 on /boot/efi/cmdline.txt, the kernel command line the PS5
+loader starts Linux with. It takes the place of another value of that argument, or goes at the end of the line. It
+keeps the file it replaces as a dated backup beside it (for example cmdline.txt.bak-YYYYMMDD-HHMMSS), and notes in
+/var/lib/ps5-quickfix/cu-unlock.karg what it replaced. From the next boot the GPU driver clears the lock on the GPU's
+locked compute units when it starts, so they run too. A locked unit can be faulty. Test the GPU under load afterward.
+The file stays across reboots and power offs. Nothing is written to the board's firmware, and the quickfix writes no
+GPU register itself. Turn off works only on an argument this quickfix added. It puts back what was there, with a new
+backup. Both need a restart with systemctl reboot, which the quickfix advises and never does.
+"""
+
 [apps.password]
 name = "PS5 Password Manager"
 summary = "Makes a random password of 8 or 15 characters with a capital letter, a small letter, a number and a special character, and keeps it nowhere."

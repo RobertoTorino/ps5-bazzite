@@ -96,6 +96,23 @@ def test_bluetooth_ertm(tmp_path):
     assert (e.on, e.now, e.next, e.there, e.ours, e.pending) == (False, False, True, True, True, True)
 
 
+def test_gpu_cu_unlock(tmp_path):
+    e = state.cu(tmp_path)
+    assert (e.mode, e.on, e.now, e.next, e.there, e.ours) == (None, None, False, False, False, False)
+    put(tmp_path, system.CU_PARAMETER, "0\n")
+    put(tmp_path, "proc/cmdline", "root=UUID=1 rw\n")
+    put(tmp_path, f"boot/{system.CMDLINE}", "root=UUID=1 rw amdgpu.ps5_cu_unlock=3\n")
+    put(tmp_path, f"var/{system.CU_MARK}", "amdgpu.ps5_cu_unlock=3\n")
+    e = state.cu(tmp_path)
+    assert (e.mode, e.on, e.now, e.next, e.there, e.ours, e.pending) == ("0", False, False, True, True, True, True)
+    put(tmp_path, system.CU_PARAMETER, "3\n")
+    put(tmp_path, "proc/cmdline", "root=UUID=1 rw amdgpu.ps5_cu_unlock=3\n")
+    e = state.cu(tmp_path)
+    assert (e.on, e.now, e.pending) == (True, True, False)
+    put(tmp_path, system.CU_PARAMETER, "1\n")                # the driver's test mode restores the lock: not on
+    assert state.cu(tmp_path).on is False
+
+
 def test_find_tool_where_the_tests_look(tmp_path, monkeypatch):
     monkeypatch.setattr(state, "BREW_BIN", tmp_path / "brew")
     tool = put(tmp_path, "home/.local/bin/vkpeak", "#!/bin/sh\n")

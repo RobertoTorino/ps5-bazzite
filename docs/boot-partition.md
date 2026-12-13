@@ -55,6 +55,7 @@ root=LABEL=bazzite rw rootwait console=ttyTitania0 console=tty0 video=DP-1:1920x
 | `amd_iommu=off` | Keeps the kernel from using the IOMMU. By default leave the IOMMU off. If it is on and you experience an unstable system, turn it off again. |
 | `ttm.pages_limit=<pages>` | How many 4 KiB pages of system memory the GPU may use: GB × 262144 (`ttm.pages_limit=3145728` is 12 GB). This is the other way to give the GPU more memory than `vram.txt` sets aside. |
 | `bluetooth.disable_ertm=0` | Keeps Bluetooth's ERTM mode on, which sending files over Bluetooth needs. `bluetooth.disable_ertm=1` turns ERTM off, and sending a file then fails. [Bluetooth ERTM On](apps/quickfix.md#bluetooth-ertm-on) sets it. |
+| `amdgpu.ps5_cu_unlock=3` | The GPU driver clears the lock on the GPU's locked compute units when it starts, on every shader array. `0`, or no argument, leaves them locked. `2` writes only the first shader array. `1` and `4` write, read back and restore, for a test. [GPU CU Unlock](apps/quickfix.md#gpu-cu-unlock) in PS5 Quickfix turns it on and off. |
 
 ### The fallback lines and the backups
 

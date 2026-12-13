@@ -1,3 +1,11 @@
+Changelog: 13-12-2026 21:22:02
+
+Added. A new quickfix, GPU CU Unlock, turns on the GPU's locked compute units from the next boot. Turn on puts
+amdgpu.ps5_cu_unlock=3 on cmdline.txt, with a dated backup and a note of what it replaced. Turn off puts that back.
+The GPU driver clears the lock when it starts, because a write to that register on a running desktop hung the GPU on a
+PS5 (13-12-2026). On a kernel without the switch, Turn on is off. Boot Command Line knows the argument and its values.
+Bluetooth ERTM On and the new quickfix share one function for the argument; ERTM's behavior is unchanged.
+
 Changelog: 11-12-2026 17:11:02
 
 Release 2.0.0.

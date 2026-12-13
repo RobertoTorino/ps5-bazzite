@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-3819 test functions (4189 cases counting the parametrized ones) in 43 test folders, and 44 installer tests.
+3823 test functions (4193 cases counting the parametrized ones) in 43 test folders, and 44 installer tests.
 
 ## Summary
 
@@ -25,7 +25,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/password](#appspassword) | 2 | 22 | 0.4 s |
 | [apps/pcsx2](#appspcsx2) | 14 | 154 | 19.0 s |
 | [apps/ppsspp](#appsppsspp) | 11 | 105 | 4.5 s |
-| [apps/quickfix](#appsquickfix) | 6 | 50 |  |
+| [apps/quickfix](#appsquickfix) | 6 | 54 |  |
 | [apps/quiz](#appsquiz) | 4 | 28 |  |
 | [apps/remoteplay](#appsremoteplay) | 26 | 244 | 9.6 s |
 | [apps/rpcs3](#appsrpcs3) | 11 | 123 | 5.6 s |
@@ -53,7 +53,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/website](#devwebsite) | 2 | 31 |  |
 | [portal](#portal) | 20 | 257 | 30.2 s |
 | [tools](#tools) | 47 | 273 | 10.2 s |
-| **All** | | **3819** | **153 s** |
+| **All** | | **3823** | **153 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a container, Python 3.12 and the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the shell checks (shellcheck), the native build (FFmpeg) and the wiki. A push runs the jobs of what it changed, not all of them.
 
@@ -1305,7 +1305,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/quickfix
 
-50 tests in 6 files.
+54 tests in 6 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -1326,6 +1326,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_state.py` | `test_ethernet` |  |  | Ethernet. |
 | `test_state.py` | `test_cmdline` |  |  | Cmdline. |
 | `test_state.py` | `test_bluetooth_ertm` |  |  | Bluetooth ertm. |
+| `test_state.py` | `test_gpu_cu_unlock` |  |  | Gpu cu unlock. |
 | `test_state.py` | `test_find_tool_where_the_tests_look` |  |  | Find tool where the tests look. |
 | `test_state.py` | `test_board_tests_installer` |  |  | Board tests installer. |
 | `test_system.py` | `test_mapcount_on_and_off` |  |  | Mapcount on and off. |
@@ -1339,6 +1340,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_system.py` | `test_cmdline_without_the_loaders_partition` |  |  | Cmdline without the loaders partition. |
 | `test_system.py` | `test_ertm_on_and_off_puts_back_what_was_there` |  |  | bluetooth.disable_ertm=1 turns off the ERTM that sending a file over Bluetooth needs (owner, 03-12-2026). |
 | `test_system.py` | `test_ertm_on_a_line_without_the_argument` |  |  | Ertm on a line without the argument. |
+| `test_system.py` | `test_cu_unlock_on_and_off` |  |  | The GPU driver clears the lock on the locked CUs only when it starts, so the unlock is a kernel argument (measured on a PS5, 13-12-2026). |
 | `test_system.py` | `test_the_changes_take_only_their_own_states` |  |  | The changes take only their own states. |
 | `test_windows.py` | `test_quickfix_lists_and_installs` |  |  | Quickfix lists and installs. |
 | `test_windows.py` | `test_a_switch_is_one_row_of_even_places_with_the_refresh_symbol_in_the_title_row` |  |  | Three boxes, Turn on and Turn off fill the row under the title; Refresh is the symbol at the right end of the title row, not a pill. |
@@ -1356,6 +1358,8 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_windows.py` | `test_boot_command_line_reads_a_locked_file_with_the_password` |  |  | Boot command line reads a locked file with the password. |
 | `test_windows.py` | `test_bluetooth_ertm_on_from_the_next_boot` |  |  | Bluetooth ertm on from the next boot. |
 | `test_windows.py` | `test_bluetooth_ertm_without_cmdline_txt` |  |  | Bluetooth ertm without cmdline txt. |
+| `test_windows.py` | `test_gpu_cu_unlock_on_from_the_next_boot` |  |  | Gpu cu unlock on from the next boot. |
+| `test_windows.py` | `test_gpu_cu_unlock_set_by_hand_and_on_a_kernel_without_the_switch` |  |  | Gpu cu unlock set by hand and on a kernel without the switch. |
 | `test_windows.py` | `test_a_canceled_password_says_so` |  |  | A canceled password says so. |
 | `test_windows.py` | `test_every_window_says_what_it_does` |  |  | Every window says what it does. |
 | `test_windows.py` | `test_the_system_part_runs_from_the_app` |  |  | The system part runs from the app. |

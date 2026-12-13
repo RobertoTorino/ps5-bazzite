@@ -25,6 +25,7 @@ turns on only what is off, and turns off only what it turned on itself.
 | [Ethernet First](#ethernet-first) | Turn the Wi-Fi off while a network cable is connected, and on again when the cable is gone. | Yes |
 | [Boot Command Line](#boot-command-line) | Edit cmdline.txt, the kernel command line the PS5 loader starts Linux with. | Yes |
 | [Bluetooth ERTM On](#bluetooth-ertm-on) | Turns on Bluetooth's ERTM mode, which sending files over Bluetooth needs (`bluetooth.disable_ertm=0`). | Yes |
+| [GPU CU Unlock](#gpu-cu-unlock) | Turns on the GPU's locked compute units from the next boot (`amdgpu.ps5_cu_unlock=3`). | Yes |
 
 ## Quickfix
 
@@ -198,6 +199,47 @@ The boxes show you four things:
 replaced. After a change, the window says **Reboot to apply** (`systemctl reboot`). After the restart, check your
 Bluetooth controllers, keyboard and mouse.
 
+## GPU CU Unlock
+
+!!! warning "Changes the board"
+    Turn on puts the kernel argument amdgpu.ps5_cu_unlock=3 on /boot/efi/cmdline.txt, the kernel command line the PS5
+    loader starts Linux with. It takes the place of another value of that argument, or goes at the end of the line. It
+    keeps the file it replaces as a dated backup beside it (for example cmdline.txt.bak-YYYYMMDD-HHMMSS), and notes in
+    /var/lib/ps5-quickfix/cu-unlock.karg what it replaced. From the next boot the GPU driver clears the lock on the GPU's
+    locked compute units when it starts, so they run too. A locked unit can be faulty. Test the GPU under load afterward.
+    The file stays across reboots and power offs. Nothing is written to the board's firmware, and the quickfix writes no
+    GPU register itself. Turn off works only on an argument this quickfix added. It puts back what was there, with a new
+    backup. Both need a restart with systemctl reboot, which the quickfix advises and never does.
+
+**GPU CU Unlock** turns on the compute units (CUs) of the GPU that are locked. A PS5's GPU has 40 CUs in its layout.
+Some consoles run fewer, because a few are marked as not in use. The GPU driver of the PS5 kernel can clear that mark
+when it starts. It reads the kernel argument `amdgpu.ps5_cu_unlock=3` for that.
+
+The unlock is a kernel argument because it cannot be done while the desktop runs. The driver counts the CUs once,
+when it starts.
+
+The boxes show you four things:
+
+- whether the running GPU driver cleared the lock (`/sys/module/amdgpu/parameters/ps5_cu_unlock` is `2` or `3`)
+- whether `amdgpu.ps5_cu_unlock=3` is on the running kernel's command line
+- whether it is on `cmdline.txt`, which the next boot starts with
+- who added it
+
+**Turn on** is offered when `cmdline.txt` lacks `amdgpu.ps5_cu_unlock=3`. On a kernel whose GPU driver has no CU
+unlock, the state is **No unlock** and Turn on is off. **Turn off** puts back what Turn on replaced. After a change,
+the window says **Reboot to apply**. Restart with `systemctl reboot`. Another kind of restart can keep the GPU as it
+was.
+
+A CU can be locked because it is faulty. After the restart, run test 41 of PS5 Board Test, the GPU load test. Turn
+the unlock off when the test reports errors or the screen freezes. A board that no longer starts Linux needs the
+dated backup put back on another computer. The partition is FAT, so any computer can open it.
+
+To see how many CUs run, read the driver's line in the kernel log:
+
+```bash
+journalctl -k -b | grep active_cu_number
+```
+
 ## Install
 
 The portal installs the quickfixes with itself, and its uninstall removes them; the portal lists no Uninstall for them.
@@ -210,7 +252,7 @@ apps/quickfix/install.sh --uninstall             # remove it; --purge removes it
 ```
 
 The launcher is `~/.local/bin/ps5-quickfix`: without an argument it opens the list, with a quickfix's key the quickfix's
-own window (`ps5-quickfix tools`, `mangohud`, `mapcount`, `journal`, `ethernet`, `cmdline`, `ertm`). The app runs on the
+own window (`ps5-quickfix tools`, `mangohud`, `mapcount`, `journal`, `ethernet`, `cmdline`, `ertm`, `cu`). The app runs on the
 suite's shared Python environment.
 
 ## Files
@@ -224,6 +266,8 @@ suite's shared Python environment.
 - `/boot/efi/cmdline.txt`, the fallback lines `cmdline.txt.m2` and `cmdline.txt.usb`, and their `.bak-*` backups: the
   kernel command lines Boot Command Line saved, and the files it replaced.
 - `/var/lib/ps5-quickfix/ertm.karg`: Bluetooth ERTM On added its argument to `cmdline.txt`, and what it replaced. It
+  is there while the quickfix is on.
+- `/var/lib/ps5-quickfix/cu-unlock.karg`: GPU CU Unlock added its argument to `cmdline.txt`, and what it replaced. It
   is there while the quickfix is on.
 
 Uninstalling the app leaves all of them as they are: turn a quickfix off first to undo it.

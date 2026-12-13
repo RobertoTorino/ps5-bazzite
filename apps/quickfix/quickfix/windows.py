@@ -460,8 +460,8 @@ CU_INFO = ("<b>GPU CU Unlock</b> turns on the compute units (CUs) of the GPU tha
            f"notes in <code>/var/{system.CU_MARK}</code> what it replaced. Turn off puts back what was there. "
            "Either applies from the next boot. Restart the board with <code>systemctl reboot</code>. Another kind "
            "of restart can keep the GPU as it was.<br><br>A CU can be locked because it is faulty. After the "
-           "restart, run a GPU load test, for example <code>memtest_vulkan</code>, which PS5 Quickfix's tools "
-           "install. Turn the unlock off when the test reports errors or the screen freezes. When Linux does not "
+           "restart, run PS5 Board Test's test 41, the GPU load test. Turn the unlock off when the test reports "
+           "errors or the screen freezes. When Linux does not "
            "start, put the dated backup back on another computer. The loader's partition is FAT, so any computer "
            "can open it.")
 

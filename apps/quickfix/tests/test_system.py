@@ -156,8 +156,32 @@ def test_ertm_on_a_line_without_the_argument(tmp_path):
     assert system.main(["ertm", "on"], boot=tmp_path / "none", var=var) == 1         # no loader's partition
 
 
+def test_cu_unlock_on_and_off(tmp_path, capsys):
+    """The GPU driver clears the lock on the locked CUs only when it starts, so the unlock is a kernel argument
+    (measured on a PS5, 13-12-2026). Turn on puts it on cmdline.txt, with a backup and a note of its own; turn off
+    works only on what the quickfix added, and puts back another mode that was there."""
+    boot, var = tmp_path / "boot", tmp_path / "var"
+    target = boot / system.CMDLINE
+    target.parent.mkdir(parents=True)
+    target.write_text(LINE)
+    assert system.main(["cu", "off"], boot=boot, var=var) == 1                     # not added by the quickfix
+    assert system.main(["cu", "on"], boot=boot, var=var) == 0
+    assert target.read_text() == LINE.strip() + " amdgpu.ps5_cu_unlock=3\n"
+    assert (var / system.CU_MARK).read_text() == "amdgpu.ps5_cu_unlock=3\n"
+    assert len(list(target.parent.glob("cmdline.txt.bak-*"))) == 1
+    assert not (var / system.ERTM_MARK).exists()                                   # its note is not ERTM's
+    assert system.main(["cu", "on"], boot=boot, var=var) == 1                      # there already
+    assert system.main(["cu", "off"], boot=boot, var=var) == 0 and target.read_text() == LINE
+    assert not (var / system.CU_MARK).exists() and "systemctl reboot" in capsys.readouterr().out
+    target.write_text("root=UUID=1234 rw amdgpu.ps5_cu_unlock=1 quiet\n")          # the driver's test mode, by hand
+    assert system.main(["cu", "on"], boot=boot, var=var) == 0
+    assert target.read_text() == "root=UUID=1234 rw amdgpu.ps5_cu_unlock=3 quiet\n"
+    assert system.main(["cu", "off"], boot=boot, var=var) == 0
+    assert target.read_text() == "root=UUID=1234 rw amdgpu.ps5_cu_unlock=1 quiet\n"
+
+
 @pytest.mark.parametrize("argv", [["cmdline", "on"], ["mapcount", "show"], ["ethernet", "show"], ["cmdline", "save"],
-                                  ["ertm", "show"]])
+                                  ["ertm", "show"], ["cu", "show"]])
 def test_the_changes_take_only_their_own_states(argv):
     with pytest.raises(SystemExit):
         system.main(argv)
