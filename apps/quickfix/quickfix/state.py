@@ -256,6 +256,40 @@ def ertm(root: Path = ROOT) -> Ertm:
                 (root / "var" / system.ERTM_MARK).is_file())
 
 
+# ------------------------------------------------------------------------------------------------ GPU CU Unlock
+@dataclass(frozen=True)
+class CuUnlock:
+    mode: str | None            # the mode the running GPU driver started with; None when this kernel has no switch
+    now: bool                   # amdgpu.ps5_cu_unlock=3 on the running kernel's command line (/proc/cmdline)
+    next: bool | None           # on cmdline.txt's line, which the next boot starts with; None when it is unreadable
+    there: bool                 # cmdline.txt is there (or your user may not read it)
+    ours: bool                  # the quickfix put it there (its note in /var/lib/ps5-quickfix)
+
+    @property
+    def on(self) -> bool | None:
+        """The running driver cleared the lock; None when this kernel has no switch."""
+        return None if self.mode is None else self.mode in system.CU_ON
+
+    @property
+    def pending(self) -> bool:
+        """The next boot differs from the running one: a restart applies it."""
+        return self.next is not None and self.next != self.now
+
+
+def cu(root: Path = ROOT) -> CuUnlock:
+    try:
+        mode: str | None = (root / system.CU_PARAMETER).read_text(encoding="utf-8").strip()
+    except OSError:
+        mode = None
+    try:
+        now = system.CU_ARG in (root / "proc" / "cmdline").read_text(encoding="utf-8", errors="replace").split()
+    except OSError:
+        now = False
+    line = cmdline(root)
+    return CuUnlock(mode, now, None if line.text is None else system.CU_ARG in line.text.split(), line.exists,
+                    (root / "var" / system.CU_MARK).is_file())
+
+
 def cmdline_files(root: Path = ROOT) -> list[str]:
     """The command lines on the loader's partition: cmdline.txt always, the fallback lines when they are there."""
     folder = root / "boot" / system.CMDLINE_DIR

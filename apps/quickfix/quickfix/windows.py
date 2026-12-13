@@ -285,7 +285,7 @@ class SwitchWindow(QuickfixWindow):
     """A quickfix that turns one thing on or off: its status boxes, Turn on and Turn off. A subclass reads its state
     in read() and returns what the window shows."""
 
-    CHANGE = ""                         # system.py's change: mapcount, journal, ethernet, ertm
+    CHANGE = ""                         # system.py's change: mapcount, journal, ethernet, ertm, cu
 
     def __init__(self, quickfix: Quickfix, info: str, boxes: tuple[str, ...], **kwargs) -> None:
         super().__init__(quickfix, info, **kwargs)
@@ -441,6 +441,56 @@ class ErtmWindow(SwitchWindow):
         self.on_button.setEnabled(e.there and e.next is not True)
         self.off_button.setEnabled(e.ours)
         if not e.there:
+            self.state.set_status("No cmdline.txt", "warn", f"/boot/{system.CMDLINE} is not there.")
+        elif e.pending:
+            self.state.set_status("Reboot to apply", "warn", "Restart the board with systemctl reboot to apply it.")
+        elif e.next:
+            self.state.set_status("On", "ok")
+        else:
+            self.state.set_status("Off", "info")
+        self.note.setText("Restart the board with systemctl reboot to apply it." if e.pending else "")
+
+
+# ------------------------------------------------------------------------------------------------ GPU CU Unlock
+CU_INFO = ("<b>GPU CU Unlock</b> turns on the compute units (CUs) of the GPU that are locked. A PS5's GPU has 40 "
+           "CUs in its layout. Some consoles run fewer, because a few are marked as not in use.<br><br>Turn on puts "
+           f"<code>{system.CU_ARG}</code> on <code>/boot/{system.CMDLINE}</code>, the kernel command line the PS5 "
+           "loader starts Linux with. The GPU driver then clears the lock when it starts. It cannot be done while "
+           "the desktop runs. Like Boot Command Line, the quickfix keeps a dated backup of the file beside it. It "
+           f"notes in <code>/var/{system.CU_MARK}</code> what it replaced. Turn off puts back what was there. "
+           "Either applies from the next boot. Restart the board with <code>systemctl reboot</code>. Another kind "
+           "of restart can keep the GPU as it was.<br><br>A CU can be locked because it is faulty. After the "
+           "restart, run a GPU load test, for example <code>memtest_vulkan</code>, which PS5 Quickfix's tools "
+           "install. Turn the unlock off when the test reports errors or the screen freezes. When Linux does not "
+           "start, put the dated backup back on another computer. The loader's partition is FAT, so any computer "
+           "can open it.")
+
+
+class CuWindow(SwitchWindow):
+    CHANGE = "cu"
+
+    def __init__(self, **kwargs) -> None:
+        super().__init__(BY_KEY["cu"], CU_INFO, ("Unlock", "Now", "Next boot", "Added by"), **kwargs)
+        self.refresh()
+
+    def refresh(self) -> None:
+        e = state.cu(self.root)
+        self.show_box("Unlock", "—" if e.on is None else "On" if e.on else "Off",
+                      "This kernel's GPU driver has no CU unlock" if e.on is None
+                      else f"/{system.CU_PARAMETER} is {e.mode}", e.on)
+        self.show_box("Now", "Set" if e.now else "Not set", f"{system.CU_ARG} on the running kernel's command line"
+                      if e.now else f"{system.CU_ARG} is not on /proc/cmdline", e.now or None)
+        self.show_box("Next boot", "—" if e.next is None else "Set" if e.next else "Not set",
+                      f"Your user may not read /boot/{system.CMDLINE}" if e.next is None else
+                      f"/boot/{system.CMDLINE} {'has' if e.next else 'lacks'} {system.CU_ARG}", e.next or None)
+        self.show_box("Added by", "This quickfix" if e.ours else "The system" if e.now or e.next else "—",
+                      f"/var/{system.CU_MARK}" if e.ours else "Set by hand. Turn off removes only what this "
+                      "quickfix added" if e.now or e.next else "", True if e.ours or e.now or e.next else None)
+        self.on_button.setEnabled(e.there and e.next is not True and e.on is not None)
+        self.off_button.setEnabled(e.ours)
+        if e.on is None:
+            self.state.set_status("No unlock", "warn", "This kernel's GPU driver has no CU unlock.")
+        elif not e.there:
             self.state.set_status("No cmdline.txt", "warn", f"/boot/{system.CMDLINE} is not there.")
         elif e.pending:
             self.state.set_status("Reboot to apply", "warn", "Restart the board with systemctl reboot to apply it.")
@@ -739,5 +789,5 @@ class CmdlineWindow(QuickfixWindow):
 
 WINDOWS: dict[str, Callable[..., QuickfixWindow]] = {
     "tools": ToolsWindow, "mangohud": MangoHudWindow, "mapcount": MapCountWindow, "journal": JournalWindow,
-    "ethernet": EthernetWindow, "cmdline": CmdlineWindow, "ertm": ErtmWindow,
+    "ethernet": EthernetWindow, "cmdline": CmdlineWindow, "ertm": ErtmWindow, "cu": CuWindow,
 }

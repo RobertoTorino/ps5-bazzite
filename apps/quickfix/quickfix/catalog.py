@@ -34,6 +34,9 @@ QUICKFIXES: tuple[Quickfix, ...] = (
     Quickfix("ertm", "Bluetooth ERTM On",
            "Turn on Bluetooth's ERTM mode, which sending files over Bluetooth needs (bluetooth.disable_ertm=0).",
            changes_board=True),
+    Quickfix("cu", "GPU CU Unlock",
+           "Turn on the GPU's locked compute units from the next boot (amdgpu.ps5_cu_unlock=3).",
+           changes_board=True),
 )
 
 BY_KEY = {quickfix.key: quickfix for quickfix in QUICKFIXES}

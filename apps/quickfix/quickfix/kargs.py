@@ -73,6 +73,12 @@ SETTINGS = (
     Setting("bluetooth.disable_ertm", "Bluetooth's ERTM mode, which sending files over Bluetooth needs.",
             {"1": "turns ERTM off: sending a file over Bluetooth then fails", "0": "keeps ERTM on"},
             "bluetooth.disable_ertm=0"),
+    Setting("amdgpu.ps5_cu_unlock", "The GPU's locked compute units (CUs), which the GPU driver can turn on when it "
+            "starts.",
+            {"0": "leaves them locked, as without the argument", "3": "turns them on, on every shader array",
+             "2": "writes only the first shader array", "1": "writes, reads back and restores, for a test",
+             "4": "the same as 1"},
+            "amdgpu.ps5_cu_unlock=3"),
 )
 BY_KEY = {s.key: s for s in SETTINGS}
 
@@ -122,7 +128,7 @@ CHAPTERS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("Screen and HDMI", ("video", "hdmi.frl_4k120", "hdmi.hdcp_mode")),
     ("Processor", ("mitigations", "idle", "preempt")),
     ("SSD", ("nvme.max_host_mem_size_mb", "nvme_core.default_ps_max_latency_us")),
-    ("Memory and GPU", ("amd_iommu", "ttm.pages_limit")),
+    ("Memory and GPU", ("amd_iommu", "ttm.pages_limit", "amdgpu.ps5_cu_unlock")),
     ("Bluetooth", ("bluetooth.disable_ertm",)),
 )
 

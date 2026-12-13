@@ -10,6 +10,7 @@ in isolated mode (-I), one change per call, and it needs only the standard libra
     system.py cmdline save --text FILE [--file NAME]   writes FILE's line to it, after a dated backup of it beside it
     system.py ertm on | off                     bluetooth.disable_ertm=0 on cmdline.txt's line, in place of another
                                                 value of it, with the same backup
+    system.py cu on | off                       amdgpu.ps5_cu_unlock=3 on cmdline.txt's line, the same way
 
 Each change touches only its own file and is undone by its "off"; a new command line keeps the old one as a backup.
 The reading side is in the app (state.py): it needs no password."""
@@ -40,6 +41,13 @@ CMDLINE = f"{CMDLINE_DIR}/{CMDLINES[0]}"
 ERTM_ARG = "bluetooth.disable_ertm=0"
 ERTM_MARK = "lib/ps5-quickfix/ertm.karg"                           # in /var
 ERTM_PARAMETER = "sys/module/bluetooth/parameters/disable_ertm"    # Y or N: ERTM off or on in the running kernel
+# GPU CU Unlock: the PS5 kernel's GPU driver clears the lock on the GPU's locked compute units when it starts, and
+# only then: a write to that register on a running desktop hung the GPU (measured on a PS5, 13-12-2026). 3 is the
+# driver's mode for every shader array; 2 writes only the first array, 1 and 4 write and restore.
+CU_ARG = "amdgpu.ps5_cu_unlock=3"
+CU_MARK = "lib/ps5-quickfix/cu-unlock.karg"                        # in /var
+CU_PARAMETER = "sys/module/amdgpu/parameters/ps5_cu_unlock"        # the mode the running driver started with
+CU_ON = ("2", "3")                                                 # the modes that leave the lock cleared
 
 
 def command(args: list[str], own: Path = Path(__file__)) -> list[str]:
@@ -229,10 +237,10 @@ def write_line(target: Path, text: str) -> None:
     tmp.replace(target)
 
 
-def ertm(boot: Path, var: Path, on: bool) -> int:
-    """Puts ERTM_ARG on cmdline.txt's line, in place of the other values of bluetooth.disable_ertm, or takes it off
-    again and puts those back. Turn off works only on what turn on put there (its note)."""
-    target, mark = boot / CMDLINE, var / ERTM_MARK
+def karg(boot: Path, var: Path, on: bool, arg: str, note: str) -> int:
+    """Puts the kernel argument arg on cmdline.txt's line, in place of the other values of the same argument, or
+    takes it off again and puts those back. Turn off works only on what turn on put there (its note in /var)."""
+    target, mark = boot / CMDLINE, var / note
     try:
         text = target.read_text(encoding="utf-8")
     except OSError as exc:
@@ -242,10 +250,10 @@ def ertm(boot: Path, var: Path, on: bool) -> int:
     if problem:
         print(problem)
         return 1
-    args, name = text.split(), ERTM_ARG.split("=", 1)[0] + "="
+    args, name = text.split(), arg.split("=", 1)[0] + "="
     if on:
-        if ERTM_ARG in args:
-            print(f"{ERTM_ARG} is on {target} already. There is nothing to do.")
+        if arg in args:
+            print(f"{arg} is on {target} already. There is nothing to do.")
             return 1
         others = [a for a in args if a.startswith(name)]
         line = []
@@ -253,36 +261,44 @@ def ertm(boot: Path, var: Path, on: bool) -> int:
             if not arg.startswith(name):
                 line.append(arg)
             elif arg == others[0]:
-                line.append(ERTM_ARG)                          # in the place of the first other value
+                line.append(arg)                          # in the place of the first other value
         if not others:
-            line.append(ERTM_ARG)
+            line.append(arg)
         mark.parent.mkdir(parents=True, exist_ok=True)
-        mark.write_text("".join(f"{a}\n" for a in [ERTM_ARG, *others]), encoding="utf-8")
+        mark.write_text("".join(f"{a}\n" for a in [arg, *others]), encoding="utf-8")
         write_line(target, " ".join(line))
-        print(f"Added {ERTM_ARG}" + (f" in place of {', '.join(others)}" if others else "")
+        print(f"Added {arg}" + (f" in place of {', '.join(others)}" if others else "")
               + ". Restart the board to apply it: systemctl reboot.")
         return 0
     if not mark.is_file():
-        print(f"PS5 Quickfix did not add {ERTM_ARG}, so it stays.")
+        print(f"PS5 Quickfix did not add {arg}, so it stays.")
         return 1
     back = mark.read_text(encoding="utf-8").split()[1:]       # the values turn on took out
-    if ERTM_ARG in args:
-        i = args.index(ERTM_ARG)
-        line = args[:i] + back + [a for a in args[i + 1:] if a != ERTM_ARG]
+    if arg in args:
+        i = args.index(arg)
+        line = args[:i] + back + [a for a in args[i + 1:] if a != arg]
     else:
         line = args + [a for a in back if a not in args]
     if line != args:
         write_line(target, " ".join(line))
     mark.unlink()
-    print(f"Removed {ERTM_ARG}" + (f" and put back {', '.join(back)}" if back else "")
+    print(f"Removed {arg}" + (f" and put back {', '.join(back)}" if back else "")
           + ". Restart the board to apply it: systemctl reboot.")
     return 0
+
+
+def ertm(boot: Path, var: Path, on: bool) -> int:
+    return karg(boot, var, on, ERTM_ARG, ERTM_MARK)
+
+
+def cu(boot: Path, var: Path, on: bool) -> int:
+    return karg(boot, var, on, CU_ARG, CU_MARK)
 
 
 def main(argv: list[str] | None = None, etc: Path = Path("/etc"), var: Path = Path("/var"),
          boot: Path = Path("/boot")) -> int:
     parser = argparse.ArgumentParser(prog="system.py", description="PS5 Quickfix, the part that runs as root")
-    parser.add_argument("change", choices=("mapcount", "journal", "ethernet", "cmdline", "ertm"))
+    parser.add_argument("change", choices=("mapcount", "journal", "ethernet", "cmdline", "ertm", "cu"))
     parser.add_argument("state", choices=("on", "off", "show", "save"))
     parser.add_argument("--text", type=Path, help="cmdline save: the file with the new line")
     parser.add_argument("--file", choices=CMDLINES, default=CMDLINES[0], help="cmdline: which command line")
@@ -298,6 +314,8 @@ def main(argv: list[str] | None = None, etc: Path = Path("/etc"), var: Path = Pa
         return ethernet(etc, var, on)
     if args.change == "ertm":
         return ertm(boot, var, on)
+    if args.change == "cu":
+        return cu(boot, var, on)
     return journal(var, on)
 
 
