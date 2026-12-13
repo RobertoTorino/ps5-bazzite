@@ -194,7 +194,10 @@ withdrawal, [below](#withdrawing-a-release)), **Remove suite** and **Commands**.
 - **Remove suite**, on a PS5, opens a terminal that lists what of the suite is installed on the board and
   whether a test put it there (`tools/check-release.sh status`), then removes it all: every app, the portal,
   Board Test and Quickfix, each with its own uninstaller (`tools/check-release.sh remove`). Board Test asks for the sudo
-  password. Settings, history and results stay; `tools/check-release.sh remove --purge` removes them too.
+  password. The cache of upstream versions the apps share goes too. Settings, history and results stay. Tick
+  **Also remove settings, history and results** beside the button to leave nothing of the suite
+  (`tools/check-release.sh remove --purge`). Then those go too, with the SteamGridDB key and the theme, which the
+  apps share.
 - **Device test** and the other tests of `tools/check-release.sh` clean up after themselves: on a PS5 without the
   suite, what the test installs is marked as a test's and removed again when the portal closes (the portal, Board
   Test and the apps installed during the test). On a PS5 that had the suite installed, the test saves the portal,

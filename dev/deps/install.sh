@@ -73,8 +73,8 @@ if $uninstall; then
 fi
 
 [ "$(uname -s)" = Linux ] || die "install.sh makes a Linux app menu entry and a systemd timer; the app runs on Linux."
-[ -x "$REPO/.venv-linux/bin/python" ] || [ -x "$REPO/.venv/bin/python" ] || [ -n "${PYTHON:-}" ] ||
-    info "Note: no .venv-linux yet; create it (see CLAUDE.md) before you start the app."
+# The dev venv the app runs with: made here when the checkout has none, so the installed app starts.
+bash "$REPO/tools/dev-venv.sh"
 
 # The development machine's hourly look for newer versions (tools/dev-updates.sh, until 09-11-2026): this app shows
 # every update of the machine now, and its reminder says so.

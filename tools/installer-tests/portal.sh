@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Exercise portal/install.sh: from the checkout (through the root install.sh), from a release-shaped tree, the
-# portal's own update from its state folder, uninstall and purge.
+# portal's own update from its state folder, uninstall and purge. What the apps share (the cache of upstream
+# versions, the SteamGridDB key and the theme) goes with the last suite app, the settings only with --purge.
 set -u
 SUITE=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 NEXUS=$SUITE                        # the repository: the Nexus tools (stage_app.py) and core/
@@ -11,6 +12,9 @@ source "$(dirname "${BASH_SOURCE[0]}")/shims.sh" "$T"; set +e
 fail=0
 check() { if eval "$2"; then echo "  ok   $1"; else echo "  FAIL $1"; fail=1; fi; }
 D=$XDG_DATA_HOME
+SHARED_CACHE=$XDG_DATA_HOME/ps5-bazzite           # what the apps share through ps5_core
+SHARED_CONFIG=$XDG_CONFIG_HOME/ps5-bazzite
+shared() { mkdir -p "$SHARED_CACHE/upstream" "$SHARED_CONFIG"; touch "$SHARED_CACHE/upstream/pcsx2.json" "$SHARED_CONFIG/steamgriddb-key"; }
 P=$D/ps5-bazzite-suite/portal        # the installed portal
 S=$D/ps5-bazzite-suite/state         # what it remembers
 logs=()
@@ -83,6 +87,8 @@ check "from inside the portal's folder: exit 0, the portal installed" "[ $rc -eq
 echo "== 4. uninstall keeps the venv for another suite app and the wallpaper, drops the state of apps that are gone"
 touch "$D/ps5-bazzite-suite/venv-users/ps5-fan-controller"
 mkdir -p "$S/releases/fan-v0.0.1" "$S/releases/local-ssd"
+shared
+check "the portal's update download is there" "[ -d $S/portal-update ]"
 bash "$P/install.sh" --uninstall > "$T/log3" 2>&1; rc=$?; logs+=("$T/log3")
 check "exit 0" "[ $rc -eq 0 ]"
 check "portal gone, Board Test gone from /opt" "[ ! -e $P ] && [ -z \"\$(ls $T/opt)\" ]"
@@ -90,7 +96,9 @@ check "launchers gone" "[ ! -e $HOME/.local/bin/ps5-bazzite-suite ] && [ ! -e $H
 check "venv kept, only Fan Controller left" "[ -x $D/ps5-bazzite-suite/venv/bin/python ] && [ \"\$(ls $D/ps5-bazzite-suite/venv-users)\" = ps5-fan-controller ]"
 check "mentions what is left" "grep -q 'Still installed: ps5-fan-controller' $T/log3"
 check "the wallpaper kept, the records and releases of the apps that are gone dropped" "[ -f $S/wallpaper.png ] && [ ! -e $S/installed.json ] && [ ! -e $S/releases ]"
-rm "$S/wallpaper.png" "$S/portal-update" -r
+check "the portal's update download gone" "[ ! -e $S/portal-update ]"
+check "no suite app left: the shared cache gone, the shared settings kept" "[ ! -e $SHARED_CACHE ] && [ -f $SHARED_CONFIG/steamgriddb-key ]"
+rm "$S/wallpaper.png"
 
 echo "== 5. reinstall and purge as the last user"
 rm "$D/ps5-bazzite-suite/venv-users/ps5-fan-controller"
@@ -98,6 +106,7 @@ mkdir -p "$T/log/ps5-board-test" && touch "$T/log/ps5-board-test/ps5-board-test-
 bash "$R/install.sh" > "$T/log4" 2>&1 && bash "$P/install.sh" --uninstall --purge >> "$T/log4" 2>&1; rc=$?; logs+=("$T/log4")
 check "exit 0" "[ $rc -eq 0 ]"
 check "suite data dir gone" "[ ! -e $D/ps5-bazzite-suite ]"
+check "the shared settings gone with --purge" "[ ! -e $SHARED_CONFIG ] && grep -q 'settings the suite.s apps share' $T/log4"
 check "Board Test results gone" "[ ! -e $T/log/ps5-board-test ]"
 check "/opt empty" "[ -z \"\$(ls $T/opt)\" ]"
 
@@ -130,6 +139,7 @@ installed() { [ -x "$HOME/.local/bin/$1" ]; }
 check "the apps are installed" "installed ps5-system-overlay && installed ps5-ssd-check && installed ps5-datstation && installed nexus-installer-tests"
 check "two of them dropped from the installed manifest" "! grep -q 'apps.ssd' $P/apps.toml && ! grep -q 'apps.datstation' $P/apps.toml && grep -q 'apps.overlay' $P/apps.toml"
 mkdir -p "$S/releases/overlay-v0.0.1"   # an older release it was updated from
+shared
 printf 'y\nc\n' | PS5_INTERACTIVE=1 bash "$SUITE/install.sh" --uninstall >> "$T/log5" 2>&1; rc=$?
 check "cancel: exit 1" "[ $rc -eq 1 ]"
 check "cancel: nothing removed" "installed ps5-system-overlay && installed ps5-ssd-check && installed ps5-datstation && installed nexus-installer-tests && installed ps5-bazzite-suite && installed ps5-board-test"
@@ -146,6 +156,8 @@ check "record and folder of Board Test gone" "! grep -q board $S/installed.json 
 check "older release of the skipped app gone" "[ ! -e $S/releases/overlay-v0.0.1 ]"
 check "portal, Board Test and PS5 Quickfix gone" "! installed ps5-bazzite-suite && ! installed ps5-board-test && ! installed ps5-quickfix"
 check "mentions what is left" "grep -q 'Still installed: ps5-system-overlay' $T/log5"
+check "a suite app stays: what the apps share stays" "[ -f $SHARED_CACHE/upstream/pcsx2.json ] && [ -f $SHARED_CONFIG/steamgriddb-key ]"
+rm -rf "$SHARED_CACHE" "$SHARED_CONFIG"
 (cd "$S/releases/local-overlay" && bash install.sh --uninstall) >> "$T/log5" 2>&1
 bash "$NEXUS/dev/itests/install.sh" --uninstall >> "$T/log5" 2>&1
 

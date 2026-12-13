@@ -30,7 +30,7 @@ if [[ -z "$PY" ]]; then
 fi
 if [[ -z "$PY" ]]; then
     echo "No venv in the checkout. Create one:" >&2
-    echo "  python3 -m venv .venv-linux && .venv-linux/bin/python -m pip install -r requirements-dev.txt" >&2
+    echo "  tools/dev-venv.sh" >&2
     exit 1
 fi
 if ! command -v ffmpeg >/dev/null; then

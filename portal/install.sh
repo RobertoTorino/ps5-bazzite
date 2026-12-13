@@ -6,7 +6,8 @@
 #   ./install.sh --no-desktop-shortcut   # app menu entries only, no icons on the Desktop
 #   ./install.sh --uninstall             # remove the portal, Board Test, Quickfix and (asked per app) the others;
 #                                        # keeps settings, results and the wallpaper
-#   ./install.sh --uninstall --purge     # also remove settings, history and results
+#   ./install.sh --uninstall --purge     # also remove settings, history and results; with no other suite app
+#                                        # left, the settings the apps share too (the SteamGridDB key, the theme)
 #   ./install.sh --uninstall --all       # the whole suite: every other app too, without a question per app,
 #                                        # after one confirmation; with --purge their settings go as well
 #
@@ -42,6 +43,8 @@ BT_KEY="board"
 BT_ID="ps5-board-test"
 QUICKFIX_KEY="quickfix"
 QUICKFIX_ID="ps5-quickfix"
+SHARED_ID="ps5-bazzite"                 # what the suite's apps share through ps5_core: in the data folder the cache
+                                        # of upstream versions, in the config folder the SteamGridDB key and the theme
 
 SRC=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
 # A release bundles ps5_core and the pinned Board Test and Quickfix; in the suite checkout they live in
@@ -293,6 +296,7 @@ PY
 
 # After the uninstall without --purge: keep only what an app that is still installed needs (its record and the
 # release folder its uninstaller runs from); records and folders of apps that are gone, and the required apps', go.
+# The portal's own update download (portal-update, kept until the next one) goes: it is of a portal that is gone.
 # The rest of the state (the wallpaper, the music) stays; an empty state folder goes.
 prune_state() {
     local manifest="$SRC/apps.toml"
@@ -332,18 +336,33 @@ if records:
 else:
     (state / "installed.json").unlink(missing_ok=True)
 PY
+    rm -rf "${STATE_DIR:?}/portal-update"
     rmdir "$STATE_DIR" 2>/dev/null || true      # nothing remembered: nothing to keep
+}
+
+# What the suite's apps share goes with the last of them: the cache of upstream versions always, the shared
+# settings with --purge. $1: the names of the suite apps that are still installed, empty when there are none.
+remove_shared() {
+    [ -z "$1" ] || return 0
+    if [ -e "$DATA_DIR/$SHARED_ID" ]; then
+        info "Removing the suite's cache of upstream versions"
+        rm -rf "${DATA_DIR:?}/${SHARED_ID:?}"
+    fi
+    if $PURGE && [ -e "$CONFIG_DIR/$SHARED_ID" ]; then
+        info "Removing the settings the suite's apps share (the SteamGridDB key, the theme)"
+        rm -rf "${CONFIG_DIR:?}/${SHARED_ID:?}"
+    fi
 }
 
 if $UNINSTALL; then
     STAGING=$(mktemp -d)                              # where apps are staged for their uninstallers
     trap 'rm -rf "${STAGING:?}"' EXIT
-    mkdir "$STAGING/check" "$STAGING/apps"
+    mkdir "$STAGING/check" "$STAGING/apps" "$STAGING/left"
     # Nothing of the portal, of Board Test, of Quickfix or of another suite app: nothing to uninstall.
     found=false
     installed_here "$LAUNCHER" "$MENU_ENTRY" "$DESKTOP_ICON" "$PORTAL_DIR" "$VENV_USERS/$APP_ID" \
         "$OPT_DIR/$BT_ID" "$DATA_DIR/$QUICKFIX_ID/app" && found=true
-    $PURGE && installed_here "${STATE_DIR:?}" "${CONFIG_DIR:?}/$APP_ID" && found=true
+    $PURGE && installed_here "${STATE_DIR:?}" "${CONFIG_DIR:?}/$APP_ID" "${CONFIG_DIR:?}/$SHARED_ID" && found=true
     if ! $found && [ -z "$(installed_apps "$STAGING/check" 2>/dev/null)" ]; then
         info "$APP_NAME is not installed: nothing to remove."
         exit 0
@@ -361,6 +380,9 @@ if $UNINSTALL; then
         $PURGE && quickfix_args+=(--purge)
         bash "$DATA_DIR/$QUICKFIX_ID/app/install.sh" "${quickfix_args[@]}"
     fi
+    # The other suite apps that stay (skipped, failed, or not asked about without a terminal), read while the
+    # portal's list is still there; a list that cannot be read counts as some, so nothing shared is removed.
+    left=$(installed_apps "$STAGING/left" 2>/dev/null | cut -f2 | paste -sd, -) || left="?"
     $PURGE || prune_state
     info "Removing the portal's launcher and menu entry"
     remove_menu_entries
@@ -371,6 +393,7 @@ if $UNINSTALL; then
         info "Removing the portal's settings and state"
         rm -rf "${STATE_DIR:?}" "${CONFIG_DIR:?}/${APP_ID:?}"
     fi
+    remove_shared "$left"
     rmdir "$SUITE_DIR" 2>/dev/null || true             # nothing of the suite left in it
     others=""
     if [ -d "$VENV_USERS" ]; then others=$(ls "$VENV_USERS" | tr '\n' ' '); fi

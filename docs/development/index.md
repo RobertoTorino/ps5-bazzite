@@ -46,7 +46,7 @@ TAG_PREFIX                    the prefix of every release tag: ps5-
 The tools the machine needs are in [The development machine](#the-development-machine).
 
 ```bash
-python3 -m venv .venv-linux && .venv-linux/bin/python -m pip install -r requirements-dev.txt
+tools/dev-venv.sh                           # .venv-linux with everything in requirements-dev.txt, when there is none
 
 ./test.sh                                   # every test folder, offscreen
 python3 tools/check_versions.py             # hard-coded versions = VERSION
@@ -72,10 +72,15 @@ had the suite installed keeps it, and `--keep` keeps what a test installed.
 tools/check-release.sh status            # what of the suite is installed, and whether a test put it there
 tools/check-release.sh restore           # put back the install a test went over, when the test did not
 tools/check-release.sh remove            # remove every app, the portal, Board Test and Quickfix; settings stay
-tools/check-release.sh remove --purge    # their settings and logs too
+tools/check-release.sh remove --purge    # their settings and logs too: nothing of the suite is left
 ```
 
-Nexus Release Tool's **Remove suite** tab runs `remove` in a terminal.
+Nexus Release Tool's **Remove suite** tab runs `remove` in a terminal. With its box **Also remove settings, history
+and results** ticked, it runs `remove --purge`.
+
+`tools/dev-venv.sh` does nothing when the checkout has a working venv. Every `install.sh` in `dev/` runs it, so a
+Nexus tool that is installed also starts. A `.venv-linux` that an older Python made is made again, and a venv that
+could not be filled is removed.
 
 ### CI on your own machine
 

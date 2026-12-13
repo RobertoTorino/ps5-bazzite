@@ -55,8 +55,8 @@ if $uninstall; then
 fi
 
 [ "$(uname -s)" = Linux ] || die "install.sh makes a Linux app menu entry."
-[ -x "$REPO/.venv-linux/bin/python" ] || [ -x "$REPO/.venv/bin/python" ] || [ -n "${PYTHON:-}" ] ||
-    info "Note: no .venv-linux yet; create it (see CLAUDE.md) before you start the app."
+# The dev venv the app runs with: made here when the checkout has none, so the installed app starts.
+bash "$REPO/tools/dev-venv.sh"
 
 # The launcher, menu entry and Desktop icon of the app's earlier name, Nexus Releases (nexus-releases in
 # dev/releases, until 30-10-2026), pointed at a folder that is gone. They go when this app is installed; its settings

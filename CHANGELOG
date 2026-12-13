@@ -1,3 +1,16 @@
+Changelog: 13-12-2026 06:34:43
+
+Added. tools/dev-venv.sh makes the checkout's dev venv, .venv-linux with everything in requirements-dev.txt (owner,
+13-12-2026). It does nothing when the checkout has a working venv or PYTHON is set. A .venv-linux made by an older
+Python is made again, and a venv that could not be filled is removed. Every install.sh in dev/ runs it, and test.sh,
+the tour recorders and the wiki name it where they gave the two commands. The installer tests make that venv in
+their own folder (PS5_DEV_VENV_DIR in shims.sh), never in the checkout.
+
+Fixed. tools/check-release.sh remove left files behind (owner, 13-12-2026). It removes the cache of upstream versions
+the apps share (~/.local/share/ps5-bazzite), and with --purge the settings they share (~/.config/ps5-bazzite), also
+where no portal was installed to do it. Measured in a sandbox home with every app installed: after remove --purge
+nothing of the suite is left. The wiki's Portal, Development and Release chapters say what goes.
+
 Changelog: 13-12-2026 04:13:01
 
 Added. tools/move_pin.py ffmpeg moves Remote Play's FFmpeg to the newest release on its pinned branch, never to a newer

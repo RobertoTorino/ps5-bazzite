@@ -1,3 +1,13 @@
+Changelog: 13-12-2026 06:34:43
+
+Added. Remove suite has the box Also remove settings, history and results (owner, 13-12-2026). Ticked, the button runs
+check-release.sh remove --purge and nothing of the suite is left on the board. Only a terminal could do that before.
+The box is not ticked at the start.
+
+Fixed. install.sh makes the checkout's dev venv when there is none (tools/dev-venv.sh), so the installed app starts.
+It only printed a note, and the launcher then failed with No venv. When the venv cannot be made, the install stops
+and writes no launcher.
+
 Changelog: 12-12-2026 14:23:46
 
 Fixed. The Current release box keeps the caption Current release while the release counts. It read Current release so far. A pill's number has a dot after it, as in 1. Git pull. A time in the header's boxes has no space before its unit, so 12 m 10 s reads 12m 10s.

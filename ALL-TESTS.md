@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-3806 test functions (4176 cases counting the parametrized ones) in 43 test folders, and 44 installer tests.
+3807 test functions (4177 cases counting the parametrized ones) in 43 test folders, and 44 installer tests.
 
 ## Summary
 
@@ -45,7 +45,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/garbage](#devgarbage) | 1 | 11 |  |
 | [dev/improvements](#devimprovements) | 2 | 12 |  |
 | [dev/itests](#devitests) | 1 | 15 | 0.3 s |
-| [dev/nrt](#devnrt) | 5 | 140 | 23.1 s |
+| [dev/nrt](#devnrt) | 5 | 141 | 23.1 s |
 | [dev/sounds](#devsounds) | 2 | 22 | 0.6 s |
 | [dev/studio](#devstudio) | 6 | 65 |  |
 | [dev/text](#devtext) | 5 | 44 |  |
@@ -53,7 +53,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/website](#devwebsite) | 2 | 31 |  |
 | [portal](#portal) | 20 | 257 | 30.2 s |
 | [tools](#tools) | 47 | 273 | 10.2 s |
-| **All** | | **3806** | **153 s** |
+| **All** | | **3807** | **153 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a container, Python 3.12 and the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the shell checks (shellcheck), the native build (FFmpeg) and the wiki. A push runs the jobs of what it changed, not all of them.
 
@@ -3310,7 +3310,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## dev/nrt
 
-140 tests in 5 files, 23.1 s in a local run.
+141 tests in 5 files, 23.1 s in a local run.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3405,6 +3405,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_the_window_has_nexus_design` |  | 0.4 s | A Nexus app, not a suite's (owner, 26-10-2026): create_app() puts Nexus's theme on the application (ink, silver, teal: nexus/docs/stylesheets/nexus.css), the widgets draw with it, and the icon is the Nexus drawing. |
 | `test_main_window.py` | `test_the_icons_are_the_nexus_drawing` |  |  | The app's icon and its menu icon are the Nexus drawing at 512 and 128 px, square. |
 | `test_main_window.py` | `test_remove_suite_runs_check_release_remove_on_the_board` |  | 0.4 s | Remove suite (owner, 15-11-2026): check-release.sh remove in a terminal, on the board. |
+| `test_main_window.py` | `test_remove_suite_with_the_box_ticked_leaves_nothing` |  |  | Remove suite left settings, history and results behind, and only a terminal could purge (owner, 13-12-2026): the box beside the button runs check-release.sh remove --purge. |
 | `test_main_window.py` | `test_an_old_portal_video_holds_the_release` |  | 0.6 s | An orange banner with Record new video now while the wiki's Portal Tour is older than the portal, and Start new release off until it is recorded (owner, 15-11-2026). |
 | `test_plan.py` | `test_a_suites_tags_carry_its_prefix` |  | 0.1 s | The suite's TAG_PREFIX starts its tags: the apps' and the portal's, never core's; a tag without it is not the suite's. |
 | `test_plan.py` | `test_units` |  | 0.1 s | Units. |

@@ -15,7 +15,8 @@
 #   check-release.sh restore           # put the machine's own install back, after a test that did not get to it
 #   check-release.sh status            # what of the suite is installed here, and whether a test put it there
 #   check-release.sh remove [--purge]  # remove the suite: every app, the portal and Board Test, each with its own
-#                                      # uninstaller; --purge also removes their settings, history and results
+#                                      # uninstaller, and the cache the apps share; --purge also removes their
+#                                      # settings, history and results, and the settings the apps share
 #
 # A test on a machine without the suite removes everything again when the portal closes: the portal, Board Test
 # and the apps installed during the test. It marks its install (TEST-INSTALL in the suite's folder, with the time
@@ -41,6 +42,9 @@ SUITE_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/ps5-bazzite-suite"
 PORTAL_DIR="$SUITE_DIR/portal"          # the installed portal (portal/install.sh)
 STATE_DIR="$SUITE_DIR/state"            # what the portal remembers
 DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}"
+CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}"
+SHARED_ID="ps5-bazzite"                 # what the apps share through ps5_core: the cache of upstream versions (data),
+                                        # the SteamGridDB key and the theme (config); portal/install.sh has the same
 OPT_DIR="${PS5_BOARD_TEST_OPT_DIR:-/opt}"            # where Board Test is installed (portal/install.sh)
 SAVED="$SUITE_DIR/before-test"          # the machine's own install, while a test's portal stands in its place
 DESKTOP_ICON="$(xdg-user-dir DESKTOP 2>/dev/null || echo "$HOME/Desktop")/ps5-bazzite-suite.desktop"
@@ -202,10 +206,12 @@ status() {
 # it (the suite's venv goes with the last of them). Arguments: --purge, or none. The list is read on 3, so an
 # uninstaller's sudo keeps the terminal. A test's install leaves nothing: what its portal remembered (the state
 # folder, which the portal's uninstaller keeps without --purge) goes too. The mark is read first: it goes with the
-# portal.
+# portal. With everything removed, what the apps shared goes as well, also where no portal was installed to do it:
+# the cache of upstream versions, and with --purge the shared settings.
 remove_suite() {
-    local key name launcher failed=0 was_test=0
+    local key name launcher failed=0 was_test=0 purge=0
     ! test_install || was_test=1
+    [ "${1:-}" != --purge ] || purge=1
     while IFS=$'\t' read -r key name launcher <&3; do
         [ "$key" != board ] && [ -n "$launcher" ] && [ -e "$launcher" ] || continue
         info "Removing $name"
@@ -225,6 +231,10 @@ remove_suite() {
     rm -rf "${SAVED:?}"
     [ "$was_test" -eq 0 ] || rm -rf "${STATE_DIR:?}"
     rmdir "$SUITE_DIR" 2>/dev/null || true
+    if [ "$failed" -eq 0 ]; then
+        rm -rf "${DATA_DIR:?}/${SHARED_ID:?}"
+        [ "$purge" -eq 0 ] || rm -rf "${CONFIG_DIR:?}/${SHARED_ID:?}"
+    fi
     [ "$failed" -eq 0 ] || die "Not everything could be removed: see above, and check-release.sh status."
     info "The suite is removed."
 }

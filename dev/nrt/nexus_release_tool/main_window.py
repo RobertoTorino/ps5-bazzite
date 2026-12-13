@@ -35,8 +35,9 @@ from pathlib import Path
 
 from PyQt6.QtCore import QProcess, Qt, QTimer, QUrl
 from PyQt6.QtGui import QDesktopServices, QIcon
-from PyQt6.QtWidgets import (QApplication, QComboBox, QFrame, QHBoxLayout, QLabel, QLineEdit, QMainWindow, QMessageBox,
-                             QPushButton, QScrollArea, QSizePolicy, QSystemTrayIcon, QTabWidget, QVBoxLayout, QWidget)
+from PyQt6.QtWidgets import (QApplication, QCheckBox, QComboBox, QFrame, QHBoxLayout, QLabel, QLineEdit, QMainWindow,
+                             QMessageBox, QPushButton, QScrollArea, QSizePolicy, QSystemTrayIcon, QTabWidget,
+                             QVBoxLayout, QWidget)
 
 from ps5_core.platform import launch_in_terminal
 from ps5_core.theme import BLUE, GREEN, GREY, ORANGE
@@ -203,19 +204,27 @@ class RemovePage(QWidget):
         self.remove_button = QPushButton("Remove suite")
         self.remove_button.setToolTip("Show what of the suite is installed on this board and whether a test put it "
                                       "there, then remove it all: every app, the portal and Board Test, each with "
-                                      "its own uninstaller (check-release.sh remove). Settings stay")
+                                      "its own uninstaller (check-release.sh remove). Settings stay, unless "
+                                      "the box beside it is ticked")
         self.remove_button.clicked.connect(self.remove)
+        self.purge_box = QCheckBox("Also remove settings, history and results")
+        self.purge_box.setToolTip("Leave nothing of the suite on this board (check-release.sh remove --purge). "
+                                  "Every app's settings, history and results go too, with the SteamGridDB key and "
+                                  "the theme, which the apps share. It cannot be undone")
         self.output = StepLog(self, "Remove suite", window.step_wrote, opens=False)   # lines while you click
         row = QHBoxLayout()
         row.addWidget(self.remove_button)
+        row.addWidget(self.purge_box)
         row.addStretch(1)
         lay = QVBoxLayout(self)
         lay.addLayout(info_row(
             "Remove suite shows what of the suite is installed on this board and removes it all, in a terminal.",
             "<b>Remove suite</b> lists what of the suite is installed on this board and whether a test put it there "
             "(check-release.sh status), then removes it all: every app, the portal and Board Test, each with its own "
-            "uninstaller (check-release.sh remove). Settings, history and results stay; <code>check-release.sh remove "
-            "--purge</code> in a terminal removes them too. A test on a board without the suite removes what it "
+            "uninstaller (check-release.sh remove), and the cache of upstream versions the apps share. Settings, "
+            "history and results stay. Tick <b>Also remove settings, history and results</b> to leave nothing "
+            "(<code>check-release.sh remove --purge</code>). Then those go too, with the SteamGridDB key and the "
+            "theme, which the apps share. A test on a board without the suite removes what it "
             "installed when the portal closes; a board that had the suite gets its own install back then "
             "(<code>check-release.sh restore</code> does it by hand)."))
         lay.addLayout(row)
@@ -224,16 +233,19 @@ class RemovePage(QWidget):
     def remove(self) -> None:
         window = self.release_window
         path = rp.CHECK_SCRIPT
+        purge = self.purge_box.isChecked()
         if not (window.root / path).is_file():
             self.output.appendPlainText(f"This suite has no {path}.")
             return
         try:
-            window.launch(f"{shlex.quote(str(window.root / path))} remove")
+            window.launch(f"{shlex.quote(str(window.root / path))} remove{' --purge' if purge else ''}")
         except RuntimeError as exc:
             self.output.appendPlainText(str(exc))
             return
         self.output.appendPlainText("A terminal lists what of the suite is installed here, then removes it: every "
-                                    "app, the portal and Board Test. Board Test asks for the sudo password.")
+                                    "app, the portal and Board Test"
+                                    + (", with their settings, history and results. " if purge else ". ")
+                                    + "Board Test asks for the sudo password.")
 
 
 NOTIFY_MS = 10_000                      # how long a notification from the tray icon shows

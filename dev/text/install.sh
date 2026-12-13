@@ -55,8 +55,8 @@ if $uninstall; then
 fi
 
 [ "$(uname -s)" = Linux ] || die "install.sh makes a Linux app menu entry."
-[ -x "$REPO/.venv-linux/bin/python" ] || [ -x "$REPO/.venv/bin/python" ] || [ -n "${PYTHON:-}" ] ||
-    info "Note: no .venv-linux yet; create it (see CLAUDE.md) before you start the app."
+# The dev venv the app runs with: made here when the checkout has none, so the installed app starts.
+bash "$REPO/tools/dev-venv.sh"
 
 info "Creating the launcher $LAUNCHER"
 mkdir -p "$(dirname "$LAUNCHER")"

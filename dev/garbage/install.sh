@@ -72,8 +72,8 @@ if $uninstall; then
 fi
 
 [ "$(uname -s)" = Linux ] || die "install.sh makes a Linux app menu entry and a systemd timer. The app runs on Linux."
-[ -x "$REPO/.venv-linux/bin/python" ] || [ -x "$REPO/.venv/bin/python" ] || [ -n "${PYTHON:-}" ] ||
-    info "Note: there is no .venv-linux yet. Create it before you start the app, as CLAUDE.md says."
+# The dev venv the app runs with: made here when the checkout has none, so the installed app starts.
+bash "$REPO/tools/dev-venv.sh"
 
 info "Creating the launcher $LAUNCHER"
 mkdir -p "$(dirname "$LAUNCHER")"

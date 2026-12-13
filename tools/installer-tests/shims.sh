@@ -3,7 +3,8 @@
 # Shims for running the suite installers without root or network (CI). Usage: source shims.sh <root>
 # sudo becomes fakeroot (chown root:root is faked); python3 -m venv makes a stub venv whose pip (python -m pip
 # or bin/pip) does nothing. busctl only writes what it was asked to a log.
-# Needs fakeroot. Everything happens under <root>: HOME, XDG folders and the /opt and /var/log replacements.
+# Needs fakeroot. Everything happens under <root>: HOME, XDG folders, the /opt and /var/log replacements and the dev
+# venv that an install.sh in dev/ makes (tools/dev-venv.sh), which is never the checkout's own.
 set -e
 ROOT=$1
 rm -rf "$ROOT"; mkdir -p "$ROOT/shims" "$ROOT/home/Desktop" "$ROOT/opt"
@@ -47,4 +48,4 @@ X
 chmod +x "$ROOT/shims/"*
 export PATH="$ROOT/shims:$PATH" HOME="$ROOT/home" XDG_DATA_HOME="$ROOT/home/.local/share" \
        XDG_CONFIG_HOME="$ROOT/home/.config" PS5_BOARD_TEST_OPT_DIR="$ROOT/opt" PS5_OPT_DIR="$ROOT/opt" \
-       PS5_BOARD_TEST_LOG_DIR="$ROOT/log"
+       PS5_BOARD_TEST_LOG_DIR="$ROOT/log" PS5_DEV_VENV_DIR="$ROOT/dev-venv"

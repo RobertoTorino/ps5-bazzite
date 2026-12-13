@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Everything needed to run every test folder and build the wiki, in one venv (tools/tests/test_layout.py checks that
 # every folder with tests/ is listed):
-#   python3 -m venv .venv-linux && .venv-linux/bin/python -m pip install -r requirements-dev.txt
+#   tools/dev-venv.sh
 -r core/requirements-dev.txt
 -r portal/requirements-dev.txt
 -r tools/requirements-dev.txt

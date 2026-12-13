@@ -109,7 +109,8 @@ on the keyboard, to change the category. The portal always opens on the first on
 only.** It holds one tile, **Development Board**, with the Nexus icon. The tile is not an app. It has no menu, no
 Update and no state. Press it to open [Nexus Dashboard for PS5](development/dashboard.md). The portal starts the
 dashboard's launcher, `~/.local/bin/nexus-dashboard-ps5`. The dashboard's `install.sh` writes that launcher. Without
-it, the icon is gray. Then a press says to run `dev/dash/install.sh` in a checkout of the suite.
+it, the icon is gray. Then a press says to run `dev/dash/install.sh` in a checkout of the suite. That installer
+also makes the checkout's development venv when there is none, so the dashboard starts.
 
 | Keyboard | Controller | Mouse | Does |
 |---|---|---|---|
@@ -382,7 +383,9 @@ suite app that is installed: `y` uninstalls it, `s` skips it (it stays installed
 before anything is removed. The list has every app this portal lists and the apps an earlier portal installed that
 this one no longer lists, each removed with its own uninstaller. Those apps keep their own settings, also with
 `--purge`. Of what the portal remembers, only the records of the apps you kept stay, with the release each one's
-uninstaller needs. To remove the whole suite at once, `--uninstall --all` asks one question instead of one per app,
+uninstaller needs. The download of the portal's last update goes too. With no other suite app left, the apps' shared
+cache of upstream versions goes as well (`~/.local/share/ps5-bazzite/`). With `--purge`, the SteamGridDB key and
+the theme that the apps share go too (`~/.config/ps5-bazzite/`). To remove the whole suite at once, `--uninstall --all` asks one question instead of one per app,
 after a warning that names every app it will remove; with `--purge` the apps' own settings and results go as well.
 
 When nothing of the suite is installed, the uninstall says so and removes nothing, without asking for a password.

@@ -1,3 +1,11 @@
+Changelog: 13-12-2026 06:34:43
+
+Fixed. The uninstall left files behind (owner, 13-12-2026). The download of the portal's last update
+(state/portal-update) stayed, and with it the suite's folder. Nothing removed what the apps share through ps5_core.
+Now the update's download goes. With no other suite app left, the cache of upstream versions goes too
+(~/.local/share/ps5-bazzite), and with --purge the shared settings (~/.config/ps5-bazzite: the SteamGridDB key and the
+theme). While another suite app stays installed, what the apps share stays.
+
 Changelog: 13-12-2026 02:16:42
 
 Release 12.1.1.

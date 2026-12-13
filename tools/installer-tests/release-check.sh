@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
 # tools/check-release.sh: a test's install is marked and removed again, a test over an install of your own puts that
-# back; status, restore and remove, with and without --purge.
+# back; status, restore and remove, with and without --purge. Remove leaves nothing of what the apps share: the
+# cache of upstream versions goes, the shared settings with --purge.
 # Runs with the shims from shims.sh (CI).
 set -u
 SUITE=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
@@ -30,8 +31,11 @@ echo "== 2. remove"
 bash "$SUITE/apps/ssd/install.sh" --no-desktop-shortcut > "$T/ssd.log" 2>&1
 check "an app is installed beside it" "[ -x $BIN/ps5-ssd-check ]"
 mkdir -p "$STATE" && echo '{}' > "$STATE/installed.json"     # what a portal that was opened remembers
+SHARED_CACHE=$XDG_DATA_HOME/ps5-bazzite; SHARED_CONFIG=$XDG_CONFIG_HOME/ps5-bazzite   # what the apps share
+mkdir -p "$SHARED_CACHE/upstream" "$SHARED_CONFIG" && touch "$SHARED_CACHE/upstream/pcsx2.json" "$SHARED_CONFIG/steamgriddb-key"
 run remove; rc=$?
 check "remove succeeds" "[ $rc -eq 0 ]"
+check "the cache the apps share is gone, their shared settings stay" "[ ! -e $SHARED_CACHE ] && [ -f $SHARED_CONFIG/steamgriddb-key ]"
 check "the portal, Board Test and the app are gone" \
     "[ ! -e $BIN/ps5-bazzite-suite ] && [ ! -e $BIN/ps5-board-test ] && [ ! -e $BIN/ps5-ssd-check ]"
 check "the suite's folder is gone, with what the test's portal remembered" "[ ! -e $XDG_DATA_HOME/ps5-bazzite-suite ]"
@@ -93,10 +97,12 @@ check "remove keeps the portal's settings" \
 run local --no-start --keep
 bash "$SUITE/apps/ssd/install.sh" --no-desktop-shortcut > "$T/ssd.log" 2>&1
 mkdir -p "$HOME/.config/ps5-ssd-check" && echo x > "$HOME/.config/ps5-ssd-check/settings.ini"
+mkdir -p "$STATE/portal-update/ps5-portal-v0.0.1" "$SHARED_CACHE/upstream"      # an update's download, the cache again
 run remove --purge; rc=$?
 check "remove --purge succeeds" "[ $rc -eq 0 ] && [ ! -e $BIN/ps5-bazzite-suite ] && [ ! -e $BIN/ps5-ssd-check ]"
 check "and removes the settings and the suite's folder" "[ ! -e $HOME/.config/ps5-ssd-check ] &&
     [ ! -e $HOME/.config/ps5-bazzite-suite ] && [ ! -e $XDG_DATA_HOME/ps5-bazzite-suite ]"
+check "and what the apps share, cache and settings" "[ ! -e $SHARED_CACHE ] && [ ! -e $SHARED_CONFIG ]"
 
 [ $fail -eq 0 ] && echo "ALL OK" || { cat "$T/out.log"; exit 1; }
 exit "$fail"

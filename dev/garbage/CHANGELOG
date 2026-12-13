@@ -1,3 +1,9 @@
+Changelog: 13-12-2026 06:34:43
+
+Fixed. install.sh makes the checkout's dev venv when there is none (tools/dev-venv.sh), so the installed app
+starts (owner, 13-12-2026). It only printed a note, and the launcher then failed with No venv. When the venv
+cannot be made, the install stops and writes no launcher.
+
 Changelog: 13-12-2026 00:03:53
 
 Added. Five more places are in the list (owner, 13-12-2026): uv's download cache, dnf's cache, VS Code's extension

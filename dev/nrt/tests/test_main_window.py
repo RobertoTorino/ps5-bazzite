@@ -411,6 +411,20 @@ def test_remove_suite_runs_check_release_remove_on_the_board(window, monkeypatch
     assert "Board Test asks for the sudo password" in page.output.toPlainText()
 
 
+def test_remove_suite_with_the_box_ticked_leaves_nothing(window):
+    """Remove suite left settings, history and results behind, and only a terminal could purge (owner, 13-12-2026):
+    the box beside the button runs check-release.sh remove --purge. It is not ticked at the start."""
+    w, _app = window
+    launched = []
+    w.launch = launched.append
+    page = w.remove_page
+    assert not page.purge_box.isChecked() and "remove --purge" in page.purge_box.toolTip()
+    page.purge_box.setChecked(True)
+    page.remove_button.click()
+    assert launched and launched[0].endswith("tools/check-release.sh remove --purge")
+    assert "with their settings, history and results" in page.output.toPlainText()
+
+
 def test_an_old_portal_video_holds_the_release(window, monkeypatch):
     """An orange banner with Record new video now while the wiki's Portal Tour is older than the portal, and Start
     new release off until it is recorded (owner, 15-11-2026)."""
