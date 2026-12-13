@@ -316,7 +316,7 @@ Development tab's tile opens it too.
   original may be moved or deleted; the portal's `--purge` removes it.
 - **Theme switcher**, on the Settings page, showing the theme; click it for the next one: the look of every app in the
   suite. **Gunmetal** (dark, cool blue-gray on a black window, the default), **Silver** (light) or **Warm** (dark warm
-  gray with a bronze accent, on a black window). CU Unlock and the emulator managers keep their own black design. It is one choice for all the apps, kept in `~/.config/ps5-bazzite/theme`: the portal shows it at
+  gray with a bronze accent, on a black window). Compute Units and the emulator managers keep their own black design. It is one choice for all the apps, kept in `~/.config/ps5-bazzite/theme`: the portal shows it at
   once and stays open, and each app takes it the next time it starts.
 - **Wallpaper**, on the Settings page: a picture behind the portal, seen through the pills that are not active. The
   portal starts without a wallpaper, on the theme's window color. Click the pill, then

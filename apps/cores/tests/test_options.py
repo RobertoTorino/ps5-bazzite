@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The window's advanced choices as a ps5-cores-bisect.sh command line."""
+"""The window's advanced choices as a ps5-cores.sh command line."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ import shlex
 
 import pytest
 
-from cores_bisect.options import LOAD_TOOLS, BisectOptions
+from cores_threads.options import LOAD_TOOLS, BisectOptions
 
 
 def test_defaults_are_the_scripts_own():
@@ -16,10 +16,10 @@ def test_defaults_are_the_scripts_own():
 
 
 def test_every_switch_reaches_the_command_line():
-    opts = BisectOptions(time_secs=900, rounds=5, same_boot=True, unattended=True, load_tool="both", rasdaemon=True)
-    assert opts.to_args() == ["-t", "900", "-r", "5", "--load", "both", "--rasdaemon", "--same-boot", "--auto"]
-    assert shlex.split(opts.to_command("/opt/ps5-cores-bisect/ps5-cores-bisect.sh"))[:2] == [
-        "bash", "/opt/ps5-cores-bisect/ps5-cores-bisect.sh"]
+    opts = BisectOptions(time_secs=900, rounds=5, load_tool="both", rasdaemon=True)
+    assert opts.to_args() == ["-t", "900", "-r", "5", "--load", "both", "--rasdaemon"]
+    assert shlex.split(opts.to_command("/opt/ps5-cores/ps5-cores.sh"))[:2] == [
+        "bash", "/opt/ps5-cores/ps5-cores.sh"]
 
 
 @pytest.mark.parametrize(("opts", "message"), [

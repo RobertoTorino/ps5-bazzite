@@ -84,12 +84,12 @@ tile = "portal/images/apps/fan.webp"
 
 [compute]
 category = "sustainable"
-icons = ["apps/compute/images/ps5-cu-bisect"]
+icons = ["apps/compute/images/ps5-compute-units"]
 tile = "portal/images/apps/compute.webp"
 
 [cores]
 category = "sustainable"
-icons = ["apps/cores/images/ps5-cores-bisect"]
+icons = ["apps/cores/images/ps5-cores"]
 tile = "portal/images/apps/cores.webp"
 
 [gpu]

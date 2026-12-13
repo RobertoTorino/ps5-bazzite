@@ -24,7 +24,7 @@ OSV_VULN = "https://osv.dev/vulnerability/{id}"
 OSV_PAGES = 5
 TIMEOUT = 15
 NEEDS = ("required", "optional")
-PROBES = ("", "flashrom-internal", "path", "console-link-ffmpeg")
+PROBES = ("", "flashrom-internal", "path", "all-paths", "console-link-ffmpeg")
 # Where the apps look for tools besides PATH (ps5-board-test's find_tool): a launch from the menu or the portal may
 # not have them on PATH. sbin for tools that live there on other distributions.
 SEARCH_DIRS = ("~/.local/bin", "/home/linuxbrew/.linuxbrew/bin", "/usr/local/sbin", "/usr/sbin")
@@ -46,6 +46,8 @@ class App:
     owner: str
     name: str
     launchers: tuple[str, ...] = ()
+    checkout: str = ""                  # a development app's folder in the checkout: installed while it is there
+    manual: str = ""                    # its page in the wiki, from the wiki's root ("" for apps/<owner>/)
 
 
 @dataclass(frozen=True)
@@ -233,7 +235,12 @@ def load_apps(path: Path) -> dict[str, App]:
     apps = {}
     for owner, raw in raw_apps.items():
         name = _entry_name(raw, "app")
-        apps[owner] = App(owner, name, _string_list(name, "launchers", raw.get("launchers", []), allow_empty=True))
+        texts = {key: raw.get(key, "") for key in ("checkout", "manual")}
+        for key, value in texts.items():
+            if not isinstance(value, str):
+                raise DependencyCatalogError(f"{name} {key} must be a string")
+        apps[owner] = App(owner, name, _string_list(name, "launchers", raw.get("launchers", []), allow_empty=True),
+                          texts["checkout"].strip(), texts["manual"].strip())
     return apps
 
 
@@ -601,6 +608,10 @@ def check_tools(tools: list[ExternalTool]) -> list[ToolStatus]:
                 statuses.append(ToolStatus(tool, str(candidates[0]), "No internal programmer found."))
             else:
                 statuses.append(ToolStatus(tool))
+        elif tool.probe == "all-paths":
+            # Found only when every location is there: a thing set up in steps, such as a venv and its model files.
+            paths = [Path(location).expanduser() for location in tool.locations]
+            statuses.append(ToolStatus(tool, str(paths[0]) if all(path.is_file() for path in paths) else ""))
         elif tool.probe == "console-link-ffmpeg":
             statuses.append(console_link_ffmpeg(tool, candidates))
         else:
@@ -637,14 +648,18 @@ def console_link_ffmpeg(tool: ExternalTool, pythons: list[Path]) -> ToolStatus:
 
 
 def check_all(dependencies: list[Dependency], tools: list[ExternalTool], apps: dict[str, App],
-              user_agent: str) -> CheckResult:
+              user_agent: str, checkout: Path | None = None) -> CheckResult:
     environments = installed_environments(apps)
     return CheckResult(check_dependencies(dependencies, user_agent, environments), check_tools(tools),
-                       installed_owners(apps, environments))
+                       installed_owners(apps, environments, checkout))
 
 
-def installed_owners(apps: dict[str, App], environments: dict[str, tuple[Path, ...]]) -> frozenset[str]:
+def installed_owners(apps: dict[str, App], environments: dict[str, tuple[Path, ...]],
+                     checkout: Path | None = None) -> frozenset[str]:
     """The installed apps, and core with them: it has no launcher of its own and runs inside every installed app,
-    so the tools it runs are needed while any app is installed."""
+    so the tools it runs are needed while any app is installed. A development app runs from *checkout*, so it counts
+    while its folder is there."""
     core = {"core"} if environments and "core" in apps else set()
-    return frozenset(environments) | core
+    development = {owner for owner, app in apps.items()
+                   if checkout is not None and app.checkout and (checkout / app.checkout).is_dir()}
+    return frozenset(environments) | core | development

@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+[Desktop Entry]
+Type=Application
+Name=PS5 Compute Units
+Comment=See which compute units of the GPU run and which are locked
+Exec=ps5-compute-units
+Icon=ps5-compute-units
+Terminal=false
+Categories=System;Settings;
+StartupNotify=true

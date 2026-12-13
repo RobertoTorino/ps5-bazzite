@@ -36,10 +36,10 @@ def test_the_groups_are_board_tests_installers():
 
 
 def test_mprime_goes_where_cpu_tools_looks_and_is_checked_first():
-    """Prime95's mprime: unpacked into ~/mprime, the first place Core Unlock's bisect looks in, with a link in
+    """Prime95's mprime: unpacked into ~/mprime, the first place the core test's script looks in, with a link in
     ~/.local/bin, where this window looks; the download is compared with a pinned SHA-256 before it is unpacked."""
     script = (SUITE / "apps" / "board" / state.INSTALLER).read_text(encoding="utf-8")
-    bisect = (SUITE / "apps" / "cores" / "ps5-cores-bisect.sh").read_text(encoding="utf-8")
+    bisect = (SUITE / "apps" / "cores" / "ps5-cores.sh").read_text(encoding="utf-8")
     assert 'MPRIME_DIR="${MPRIME_DIR:-$HOME/mprime}"' in script and 'for p in "$HOME/mprime/mprime"' in bisect
     assert 'ln -sfn "$MPRIME_DIR/mprime" "$BIN_DIR/mprime"' in script
     assert re.search(r'^MPRIME_SHA256="[0-9a-f]{64}"$', script, re.M)                 # the release it falls back to

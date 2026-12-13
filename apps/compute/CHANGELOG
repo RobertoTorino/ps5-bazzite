@@ -1,3 +1,23 @@
+Changelog: 13-12-2026 23:01:36
+
+Breaking. The app's files carry its new name, not bisect (owner, 13-12-2026). The package is compute_units, the
+script ps5-compute-units.sh, the launcher ps5-compute-units, its folder ~/.local/share/ps5-compute-units and the
+pictures ps5-compute-units*. The packaging scripts are install-app.sh, uninstall-app.sh and
+uninstall-unlock-window.sh. The settings are in ~/.config/ps5-compute-units. An install or an update removes the app
+under its name before (ps5-bisect-gui) and moves its settings, unless the new ones exist already. The results of the
+versions with the test stay in ~/.local/share/ps5-cu-bisect until --purge.
+
+Changelog: 13-12-2026 22:40:00
+
+Breaking. PS5 CU Unlock is PS5 Compute Units, and it only reads (owner, 13-12-2026). Writing the CU registers on a
+running GPU hung it on a PS5, and the kernel's own switch amdgpu.ps5_cu_unlock now turns the locked CUs on at boot.
+GPU CU Unlock in PS5 Quickfix sets that switch. The test, the unlock, the boot service, the resume after a restart,
+the share window, the help page and their options are gone, with ps5-cu-unlock.sh. ps5-cu-bisect.sh only has --scan,
+and reads the layout from the GPU driver's line in the kernel log. The window shows the driver's count without a
+password: CUs on, CUs locked and whether the switch is on in this boot. Its map takes the masks the driver logs when
+the switch is on. Read reads the registers with umr when they are not in the log. The map and its rows follow the
+layout the driver reports, not a fixed 2 by 2 by 5. The installer removes the unlock script of earlier versions.
+
 Changelog: 13-12-2026 14:15:57
 
 Release 3.0.1.

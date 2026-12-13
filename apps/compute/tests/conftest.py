@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Shared fixtures: an offscreen QApplication, HOME, the XDG folders and QSettings in a temp folder (the tests never
-touch your settings, results or systemd units), a fake unlock script, and the bisect state the unlock gate reads."""
+"""Shared fixtures: an offscreen QApplication, and HOME, the XDG folders and QSettings in a temp folder (the tests
+never touch your settings)."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ import pytest
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 # The PyQt6 modules the app and its tests import later, imported before a widget exists: Python crashed when
 # the garbage collector destroyed a leftover widget inside such an import (tools/tests/test_qt_imports.py).
-for module in ("QtDBus", "QtNetwork"):
+for module in ("QtNetwork",):
     try:
         importlib.import_module(f"PyQt6.{module}")
     except ImportError:                 # not in this environment: the code that imports it says so
@@ -30,7 +30,7 @@ sys.path.insert(0, str(APP))
 def qapp():
     from PyQt6.QtWidgets import QApplication
     app = QApplication.instance() or QApplication([])
-    app.setOrganizationName("ps5-cu-bisect")
+    app.setOrganizationName("ps5-compute-units")
     yield app
 
 
@@ -45,37 +45,3 @@ def home(tmp_path, monkeypatch):
     for fmt in (QSettings.Format.NativeFormat, QSettings.Format.IniFormat):
         QSettings.setPath(fmt, QSettings.Scope.UserScope, str(tmp_path / "settings"))
     return home
-
-
-@pytest.fixture
-def unlock_script(tmp_path) -> Path:
-    """Stands in for ps5-cu-unlock.sh: --status prints one line, nothing else runs."""
-    script = tmp_path / "ps5-cu-unlock.sh"
-    script.write_text('#!/usr/bin/env bash\necho "fake unlock: $*"\n', encoding="utf-8")
-    script.chmod(0o755)
-    return script
-
-
-@pytest.fixture
-def state(tmp_path, monkeypatch):
-    """Writes the bisect script's state (umr-config, umr-runs.tsv, umr-pending) where the gate reads it."""
-    from cu_bisect import gate
-    folder = tmp_path / "state"
-    folder.mkdir()
-    for name, value in (("STATE_DIR", folder), ("CONFIG", folder / "umr-config"), ("RUNS", folder / "umr-runs.tsv"),
-                        ("PENDING", folder / "umr-pending")):
-        monkeypatch.setattr(gate, name, value)
-
-    def write(base: str | None = None, rounds: int = 3, runs: list[tuple[int, str, str]] = (),
-              pending: bool = False) -> Path:
-        if base is not None:
-            (folder / "umr-config").write_text(f"BASE={base}\nROUNDS={rounds}\nTIME=180\n")
-        if runs:
-            # The columns ps5-cu-bisect.sh's record() writes: date, boot, round, item, masks, outcome, ...
-            lines = [f"2026-10-11 10:00:00\tabcd1234\t{r}\t{item}\t{base}\t{outcome}\t0\t0\t-\t70\t2000\t99\t-"
-                     for r, item, outcome in runs]
-            (folder / "umr-runs.tsv").write_text("\n".join(lines) + "\n")
-        if pending:
-            (folder / "umr-pending").write_text("1 control\n")
-        return folder
-    return write

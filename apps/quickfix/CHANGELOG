@@ -1,3 +1,15 @@
+Changelog: 13-12-2026 23:01:36
+
+Fixed. A test reads the cores script under its new name, ps5-cores.sh.
+
+Changelog: 13-12-2026 22:40:00
+
+Fixed. Tools names PS5 Compute Units as the app that reads with umr, before PS5 CU Unlock.
+
+Changelog: 13-12-2026 22:23:26
+
+Fixed. Tools names PS5 Cores and Threads as the app that runs mprime, before PS5 Core Unlock.
+
 Changelog: 13-12-2026 21:22:02
 
 Added. A new quickfix, GPU CU Unlock, turns on the GPU's locked compute units from the next boot. Turn on puts

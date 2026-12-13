@@ -1,3 +1,21 @@
+Changelog: 13-12-2026 23:01:36
+
+Fixed. The wiki, the icons map and the installer tests follow the new file names of PS5 Cores and Threads and PS5
+Compute Units. The installer tests also check an update over each app under its name before.
+
+Changelog: 13-12-2026 22:40:00
+
+Fixed. PS5 CU Unlock is PS5 Compute Units in the README, the wiki's lists, home page and development pages,
+IMPROVEMENTS.md and DESIGN.md. The home page lists the apps that change the board as a list, with GPU Manager, Memory
+Manager and six of Quickfix's fixes, where it named four and left those two apps out.
+Quickfix's chapter gives Cores and Threads' share window as the example for Bluetooth ERTM On, as Compute Units
+has none now.
+
+Changelog: 13-12-2026 22:23:26
+
+Fixed. PS5 Core Unlock is PS5 Cores and Threads in the README, the wiki's lists and home page, IMPROVEMENTS.md and
+DESIGN.md. The home page no longer lists it among the apps that change the board.
+
 Changelog: 13-12-2026 14:07:12
 
 Fixed. The license check sees a new file before its first commit (owner, 13-12-2026). tools/tests/test_spdx.py

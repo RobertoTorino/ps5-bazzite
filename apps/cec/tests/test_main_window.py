@@ -375,6 +375,8 @@ def test_the_power_button_option(make, sys_root, monkeypatch):
     root = [c for c in board.calls if c[0] == "pkexec"]
     assert root[-1][-3:] == ["power-button", "on", "player"]
     assert board.calls[[c[0] for c in board.calls].index("kwriteconfig6")][-1] == "0"   # nothing: the watcher sleeps
+    reload = [c for c in board.calls if c[0] == "gdbus"][-1]                    # the desktop reads its new action
+    assert reload[-1] == "org.kde.Solid.PowerManagement.reparseConfiguration" and "--session" in reload
     unit = (w.config_dir / "systemd/user/ps5-cec-manager-watch.service").read_text()
     assert "--power-button" in unit and w.button_box.isChecked()
     assert not w.boxes["suspend_tv"].isEnabled() and not w.boxes["wake_tv"].isEnabled()

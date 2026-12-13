@@ -1,3 +1,39 @@
+Changelog: 13-12-2026 23:47:19
+
+Fixed. The catalog lists CEC Manager under gdbus, which Power button now uses.
+
+Changelog: 13-12-2026 23:44:46
+
+Added. The catalog lists the programs it was missing, cross-checked with bc250-bazzite's catalog and the code. New
+are cecd and ujust for CEC Manager, curl for Board Test, and ps5_control for both. Core gains the system's ffmpeg
+and xwininfo for recording a game, xrandr for the game log and systemd-run for starting a game. The portal gains
+xdg-user-dir. Nexus Release Tool needs the system's ffmpeg, the GitHub CLI and git, and uses podman. Controller
+Manager is listed under bluetoothctl and systemctl, and Webcam Manager under systemctl. The check that a tool is
+used by its owner also reads the scripts in tools/ that a development app runs.
+
+Changelog: 13-12-2026 23:35:40
+
+Added. The catalog lists Nexus TTS's speech engine as a tool that Nexus Release Tool needs, so a missing engine
+shows here before Record new video now fails on it. A development app in the catalog counts as installed while its
+folder is in the checkout, and links to its own page in the wiki. A tool with the all-paths probe counts as found
+only when every location is there.
+
+Changelog: 13-12-2026 23:01:36
+
+Fixed. The catalog names the launchers of PS5 Cores and Threads and PS5 Compute Units under their new names, and
+under the names before, as the portal detects them.
+
+Changelog: 13-12-2026 22:40:00
+
+Fixed. The catalog follows PS5 Compute Units, before PS5 CU Unlock. It no longer runs a GPU load, a boot service or a
+sleep block, so memtest_vulkan, vkpeak, vkmark, glmark2, systemctl and systemd-inhibit are no longer its. umr and sudo
+are optional for it (Read only), and journalctl gives it the driver's count.
+
+Changelog: 13-12-2026 22:23:26
+
+Fixed. The catalog follows PS5 Cores and Threads, before PS5 Core Unlock: setpci is gone, lspci is no longer the app's,
+and sudo and systemctl are optional for it (the kernel log where your user can't read it, and the hardware log).
+
 Changelog: 13-12-2026 06:34:43
 
 Fixed. install.sh makes the checkout's dev venv when there is none (tools/dev-venv.sh), so the installed app

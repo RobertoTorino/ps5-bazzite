@@ -1,3 +1,8 @@
+Changelog: 13-12-2026 23:47:19
+
+Fixed. Power button told the desktop to read its new button action with qdbus6, which Bazzite does not have, so the
+desktop kept its old action until the next login. It asks with gdbus now, which comes with Bazzite.
+
 Changelog: 11-12-2026 17:11:01
 
 Release 5.0.0.

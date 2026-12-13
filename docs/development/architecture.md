@@ -183,7 +183,7 @@ class Window(CardWindow):
 A card that needs another layout or width is an exception, and the owner's decision.
 Quickfix's Tools window is one. Its pills stand on the left with the text beside them.
 
-CU Unlock, Core Unlock, GPU Manager and Upscaler build the same layout in their own code, with
+Compute Units, GPU Manager and Upscaler build the same layout in their own code, with
 the same sizes:
 
 - no icon, the title at the left edge
@@ -200,7 +200,7 @@ Below the header, the rest of the window uses core's widgets:
   such as a temperature from 90 °C in System Overlay.
 - `hint_label()` gives a short line under a control.
 - `InfoButton` holds an explanation that would take up too much room. It is a round "i" in a thin ring, 28 px, at
-  the end of the control's row. `RefreshButton` and `ShareButton` have the same look, which is CU Unlock's.
+  the end of the control's row. `RefreshButton` and `ShareButton` have the same look, which is Compute Units'.
   A click opens the text below it, with its links. The text stays until you click elsewhere.
 - `ActionPill` is an action. It shows the action in large type and what it works on under it, as the status boxes
   look. An action is never a small button.
@@ -212,8 +212,8 @@ value. Secondary windows get their title from `window_title()`.
 
 Every app has the suite's theme. The theme is gunmetal (the default), silver or warm. You make one choice for all
 the apps, in the portal. The portal keeps it in `~/.config/ps5-bazzite/theme`. `create_app()` applies it.
-An app that makes its own application calls core's `apply_theme()`. CU Unlock and the emulator managers are the
-exceptions. CU Unlock's own `design.py` gives it a black theme with silver text, built on core's `theme.py`. The
+An app that makes its own application calls core's `apply_theme()`. Compute Units and the emulator managers are the
+exceptions. Compute Units' own `design.py` gives it a black theme with silver text, built on core's `theme.py`. The
 emulator managers take the same design from core's `gaming.py`. The window is black
 in gunmetal and warm. PlayStation Quiz has its own black window. It takes its muted text from the gray window
 from before, `GRAY_WINDOW` in `theme.py`. The theme gives their colors to these parts:
@@ -224,7 +224,7 @@ from before, `GRAY_WINDOW` in `theme.py`. The theme gives their colors to these 
 - the fields
 
 The text of gunmetal and warm is silver, `#c0c0c0`. `THEMES` holds the apps' themes. In gunmetal and warm their
-pills and buttons have CU Unlock's black sheen, and every menu is black, a right-click menu too. `PORTAL_THEMES`
+pills and buttons have Compute Units' black sheen, and every menu is black, a right-click menu too. `PORTAL_THEMES`
 holds the portal's themes. The portal keeps its own pills and Qt's own menus. It passes its theme to `create_app()`
 and `switch_theme()`. Nexus's development apps keep their own design, with its red and its filled symbols.
 

@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+[Desktop Entry]
+Type=Application
+Name=PS5 Cores and Threads
+Comment=See the CPU's cores and threads, and test each core under load
+Exec=ps5-cores-threads
+Icon=ps5-cores
+Terminal=false
+Categories=System;Settings;
+StartupNotify=true

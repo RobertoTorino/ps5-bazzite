@@ -30,7 +30,7 @@ def remind() -> int:
     """The hourly check: a notification when something needs the user; a click on a button opens the app."""
     path = CATALOG
     try:
-        result = check_all(load_catalog(path), load_tools(path), load_apps(path), INFO.user_agent)
+        result = check_all(load_catalog(path), load_tools(path), load_apps(path), INFO.user_agent, CHECKOUT)
     except (DependencyCatalogError, DependencyCheckError, OSError) as exc:
         print(f"{APP_NAME}: the dependency check failed: {exc}", file=sys.stderr)
         result = None

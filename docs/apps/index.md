@@ -33,8 +33,8 @@ of it.
 |---|---|
 | ![](../assets/apps/board.webp){ .app-icon } [PS5 Board Test](board.md) | Read-only system details for PlayStation 5 hardware running Bazzite. |
 | ![](../assets/apps/fan.webp){ .app-icon } [PS5 Fan Controller](fan.md) | The PS5's temperatures and fan, and a thermal guard that warns, cools and shuts down cleanly at a critical temperature. |
-| ![](../assets/apps/compute.webp){ .app-icon } [PS5 CU Unlock](compute.md) | See which CUs of the GPU run and which are locked. The unlock test is not adapted to the PS5 yet. |
-| ![](../assets/apps/cores.webp){ .app-icon } [PS5 Core Unlock](cores.md) | Tell bad CPU cores apart from an unstable core unlock, before you persist the 8C/16T unlock. |
+| ![](../assets/apps/compute.webp){ .app-icon } [PS5 Compute Units](compute.md) | See which compute units of the GPU run and which are locked. |
+| ![](../assets/apps/cores.webp){ .app-icon } [PS5 Cores and Threads](cores.md) | See the CPU's cores and threads, and test each core under load. |
 | ![](../assets/apps/gpu.webp){ .app-icon } [PS5 GPU Manager](gpu.md) | Manage the cyan-skillfish GPU governor, with tuning, safe points, profiles and backups. **Changes the board.** |
 | ![](../assets/apps/overlay.webp){ .app-icon } [PS5 System Overlay](overlay.md) | A small always-on-top window with the PS5's live CPU, GPU, memory, fan and temperature values. |
 | ![](../assets/apps/ssd.webp){ .app-icon } [PS5 SSD Check](ssd.md) | Inspect storage health and drive information when supported. |

@@ -1,3 +1,19 @@
+Changelog: 13-12-2026 23:01:36
+
+Fixed. apps.toml follows the new file names of PS5 Cores and Threads and PS5 Compute Units: their launchers, and
+compute's packaging scripts. Each also detects its launcher under the name before, so an installed copy shows as
+installed and gets the update.
+
+Changelog: 13-12-2026 22:40:00
+
+Fixed. apps.toml names PS5 CU Unlock PS5 Compute Units, with its new summary. The app only reads now, so it is no
+longer marked as changing the board and has no board_change text.
+
+Changelog: 13-12-2026 22:23:26
+
+Fixed. apps.toml names PS5 Core Unlock PS5 Cores and Threads, with its new summary. The app unlocks nothing any more, so
+it is no longer marked as changing the board and has no board_change text.
+
 Changelog: 13-12-2026 22:05:38
 
 Release 12.2.2.

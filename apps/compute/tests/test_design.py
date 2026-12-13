@@ -1,17 +1,17 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""CU Unlock's trial design (owner, 02-12-2026 and 03-12-2026): black with silver text and #333333 lines in the
-window and in the share window, and the round symbols in the same colors."""
+"""The app's trial design (owner, 02-12-2026 and 03-12-2026): black with silver text and #333333 lines, and the round
+symbols in the same colors."""
 
 from __future__ import annotations
 
 from PyQt6.QtGui import QPalette
 
-from cu_bisect import design, share, widgets
+from compute_units import design, widgets
 
 
 def test_black_and_silver(qapp):
     assert (design.BLACK.window, design.BLACK.text, design.BLACK.edge) == ("#000000", "#c0c0c0", "#333333")
-    assert design.OUTLINE == share.TEXT
+    assert design.OUTLINE == design.TEXT
     before = qapp.palette(), qapp.styleSheet()
     design.apply_theme(qapp, design.HOVER_STYLESHEET)
     palette = qapp.palette()
@@ -20,14 +20,6 @@ def test_black_and_silver(qapp):
     assert palette.color(QPalette.ColorRole.Window).name() == "#000000"
     assert palette.color(QPalette.ColorRole.WindowText).name() == "#c0c0c0"
     assert "#1a1a1a" in design.surface_style()
-
-
-def test_share_window_takes_the_colors(tmp_path):
-    share.write_widget(tmp_path / "ps5-cu-unlock-results-ps5-1.json", tmp_path)
-    qml = (tmp_path / "plasma" / "plasmoids" / share.WIDGET_ID / "contents" / "ui" / "main.qml").read_text()
-    assert f'color: "{share.WINDOW}"' in qml
-    assert f'color: "{share.TEXT}"' in qml
-    assert "PlasmaComponents.Button" not in qml
 
 
 def _sign_box(button) -> tuple[int, int, int, int]:

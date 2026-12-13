@@ -68,8 +68,8 @@ nav:
       - Recording and screenshots: apps/recording.md
       - Sustainable:
           - PS5 Board Test: apps/board.md
-          - PS5 Core Unlock: apps/cores.md
-          - PS5 CU Unlock: apps/compute.md
+          - PS5 Compute Units: apps/compute.md
+          - PS5 Cores and Threads: apps/cores.md
           - PS5 Fan Controller: apps/fan.md
           - PS5 GPU Manager: apps/gpu.md
           - PS5 Memory Manager: apps/vram.md

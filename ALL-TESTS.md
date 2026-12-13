@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-3823 test functions (4193 cases counting the parametrized ones) in 43 test folders, and 44 installer tests.
+3729 test functions (4099 cases counting the parametrized ones) in 43 test folders, and 44 installer tests.
 
 ## Summary
 
@@ -14,9 +14,9 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/board](#appsboard) | 5 | 41 | 1.8 s |
 | [apps/cec](#appscec) | 8 | 68 | 0.7 s |
 | [apps/clb](#appsclb) | 13 | 92 | 2.8 s |
-| [apps/compute](#appscompute) | 13 | 110 |  |
+| [apps/compute](#appscompute) | 6 | 30 |  |
 | [apps/controller](#appscontroller) | 13 | 165 | 5.8 s |
-| [apps/cores](#appscores) | 9 | 64 |  |
+| [apps/cores](#appscores) | 8 | 46 |  |
 | [apps/datstation](#appsdatstation) | 5 | 25 | 2.1 s |
 | [apps/fan](#appsfan) | 2 | 37 | 0.4 s |
 | [apps/gpu](#appsgpu) | 15 | 73 |  |
@@ -40,7 +40,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/xenia](#appsxenia) | 9 | 90 | 4.2 s |
 | [core](#core) | 33 | 263 | 3.5 s |
 | [dev/dash](#devdash) | 6 | 48 | 2.3 s |
-| [dev/deps](#devdeps) | 7 | 135 | 2.1 s |
+| [dev/deps](#devdeps) | 7 | 139 | 2.1 s |
 | [dev/flight](#devflight) | 3 | 22 |  |
 | [dev/garbage](#devgarbage) | 1 | 11 |  |
 | [dev/improvements](#devimprovements) | 2 | 12 |  |
@@ -53,7 +53,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/website](#devwebsite) | 2 | 31 |  |
 | [portal](#portal) | 20 | 257 | 30.2 s |
 | [tools](#tools) | 47 | 273 | 10.2 s |
-| **All** | | **3823** | **153 s** |
+| **All** | | **3729** | **153 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a container, Python 3.12 and the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the shell checks (shellcheck), the native build (FFmpeg) and the wiki. A push runs the jobs of what it changed, not all of them.
 
@@ -67,7 +67,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `board.sh` | Exercise apps/board/install.sh. |
 | `cec.sh` | Exercise apps/cec/install.sh. |
 | `clb.sh` | Exercise apps/clb/install.sh. |
-| `compute.sh` | Exercise apps/compute's installer as the portal runs it (packaging/bazzite/install-bisect-gui.sh: one window for the bisect and the unlock). |
+| `compute.sh` | Exercise apps/compute's installer as the portal runs it (packaging/bazzite/install-app.sh: the one window of Compute Units). |
 | `controller.sh` | Exercise apps/controller/install.sh. |
 | `cores.sh` | Exercise apps/cores/install.sh. |
 | `dash.sh` | Exercise dev/dash/install.sh, Nexus Dashboard for PS5's installer. |
@@ -374,119 +374,39 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/compute
 
-110 tests in 13 files.
+30 tests in 6 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
-| `test_busy.py` | `test_the_kernel_sensor_comes_first` |  |  | The kernel sensor comes first. |
-| `test_busy.py` | `test_engine_time_between_two_samples` |  |  | Engine time between two samples. |
-| `test_busy.py` | `test_the_busier_engine_counts_and_load_stops_at_100` |  |  | Also where the locale writes EPOCHREALTIME with a comma (24-11-2026: the result was 0 at random there). |
 | `test_design.py` | `test_black_and_silver` |  |  | Black and silver. |
-| `test_design.py` | `test_share_window_takes_the_colors` |  |  | Share window takes the colors. |
 | `test_design.py` | `test_the_symbols_take_the_background_silver_and_a_thin_line` |  |  | The symbols take the background silver and a thin line. |
-| `test_gate.py` | `test_cu_counts_and_levels` |  |  | Cu counts and levels. |
-| `test_gate.py` | `test_no_results` |  |  | No results. |
-| `test_gate.py` | `test_a_fully_retested_mask_is_accepted` |  |  | A fully retested mask is accepted. |
-| `test_gate.py` | `test_rejections` |  |  | Rejections. |
-| `test_gate.py` | `test_a_retested_uneven_mask_is_accepted_and_says_what_it_gives` |  |  | A retested uneven mask is accepted and says what it gives. |
-| `test_help_page.py` | `test_the_scripts_help_becomes_a_page` |  |  | The scripts help becomes a page. |
-| `test_help_page.py` | `test_what_the_window_does_is_the_first_paragraph` |  |  | What the window does is the first paragraph. |
-| `test_help_page.py` | `test_text_is_escaped_and_an_empty_help_says_so` |  |  | Text is escaped and an empty help says so. |
-| `test_main_window.py` | `test_the_suite_header` |  |  | The suite header. |
-| `test_main_window.py` | `test_a_new_window_starts_at_the_scan` |  |  | A new window starts at the scan. |
-| `test_main_window.py` | `test_a_scan_that_says_the_tests_are_not_ready_offers_no_test` |  |  | A scan that says the tests are not ready offers no test. |
-| `test_main_window.py` | `test_a_scan_shows_the_board_and_offers_the_test` |  |  | A scan shows the board and offers the test. |
-| `test_main_window.py` | `test_what_blocks_the_test` |  |  | What blocks the test. |
-| `test_main_window.py` | `test_start_asks_once_then_runs_the_safety_check` |  |  | Start asks once then runs the safety check. |
-| `test_main_window.py` | `test_the_advanced_options_reach_the_script` |  |  | The advanced options reach the script. |
-| `test_main_window.py` | `test_a_failed_safety_check_stops_at_step_2` |  |  | A failed safety check stops at step 2. |
-| `test_main_window.py` | `test_the_wgps_go_on_or_restart_first` |  |  | The wgps go on or restart first. |
-| `test_main_window.py` | `test_after_an_attempt_the_window_restarts_the_board` |  |  | After an attempt the window restarts the board. |
-| `test_main_window.py` | `test_pause_stops_the_countdown_and_the_autostart` |  |  | Pause stops the countdown and the autostart. |
-| `test_main_window.py` | `test_after_a_login_the_window_goes_on` |  |  | After a login the window goes on. |
-| `test_main_window.py` | `test_nothing_left_after_a_login_removes_the_autostart` |  |  | Nothing left after a login removes the autostart. |
-| `test_main_window.py` | `test_the_levels_the_healthy_wgps_allow` |  |  | The levels the healthy wgps allow. |
-| `test_main_window.py` | `test_choosing_a_level_runs_the_combined_test` |  |  | Choosing a level runs the combined test. |
-| `test_main_window.py` | `test_no_combined_test_in_a_boot_with_an_attempt` |  |  | No combined test in a boot with an attempt. |
-| `test_main_window.py` | `test_a_passed_combined_test_can_be_installed` |  |  | A passed combined test can be installed. |
-| `test_main_window.py` | `test_installed_in_this_boot_waits_for_a_restart` |  |  | Installed in this boot waits for a restart. |
-| `test_main_window.py` | `test_installed_before_this_boot_is_finished` |  |  | Installed before this boot is finished. |
-| `test_main_window.py` | `test_staying_stock_is_finished` |  |  | Staying stock is finished. |
-| `test_main_window.py` | `test_the_rows_say_what_came_out` |  |  | The rows say what came out. |
-| `test_main_window.py` | `test_other_count_goes_back_to_the_levels` |  |  | After a passed combined test, Other count shows the levels again without Start over. |
-| `test_main_window.py` | `test_other_count_with_the_unlock_installed_asks_to_uninstall_first` |  |  | Other count with the unlock installed asks to uninstall first. |
-| `test_main_window.py` | `test_a_failed_combined_test_offers_the_lower_levels` |  |  | A failed combined test offers the lower levels. |
-| `test_main_window.py` | `test_the_scripts_questions` |  |  | The scripts questions. |
-| `test_main_window.py` | `test_the_live_attempt` |  |  | The live attempt. |
-| `test_main_window.py` | `test_the_uneven_counts_are_pills` |  |  | The uneven counts are pills. |
-| `test_main_window.py` | `test_an_uneven_count_runs_the_combined_test_and_installs` |  |  | An uneven count runs the combined test and installs. |
-| `test_main_window.py` | `test_a_failed_uneven_count_offers_the_lower_ones` |  |  | A failed uneven count offers the lower ones. |
-| `test_main_window.py` | `test_no_uneven_row_when_every_row_is_even` |  |  | No uneven row when every row is even. |
-| `test_main_window.py` | `test_a_safety_check_from_the_terminal_offers_start_over` |  |  | A safety check from the terminal offers start over. |
-| `test_main_window.py` | `test_one_boot_goes_from_the_safety_check_to_the_wgps` |  |  | Same boot, the default: when the safety check passed, the WGP test starts without a click. |
-| `test_main_window.py` | `test_one_boot_stops_after_a_failed_safety_check` |  |  | One boot stops after a failed safety check. |
-| `test_main_window.py` | `test_the_mask_column` |  |  | The mask column. |
-| `test_main_window.py` | `test_a_done_test_notifies` |  |  | A done test notifies. |
-| `test_main_window.py` | `test_a_failed_safety_check_notifies` |  |  | A failed safety check notifies. |
-| `test_main_window.py` | `test_quiet_between_attempts_and_after_stop` |  |  | Quiet between attempts and after stop. |
-| `test_main_window.py` | `test_a_script_error_notifies` |  |  | A script error notifies. |
-| `test_main_window.py` | `test_with_restarts_the_end_notifies_after_the_login` |  |  | With restarts the end notifies after the login. |
-| `test_main_window.py` | `test_only_a_test_blocks_sleep` |  |  | Only a test blocks sleep. |
-| `test_main_window.py` | `test_one_thing_to_do_and_its_pill` |  |  | One thing to do and its pill. |
-| `test_main_window.py` | `test_while_a_test_runs_there_is_nothing_to_do_and_the_indicator_turns` |  |  | While a test runs there is nothing to do and the indicator turns. |
-| `test_main_window.py` | `test_the_window_never_opens_higher_than_the_screen` |  |  | The window never opens higher than the screen. |
-| `test_main_window.py` | `test_details_and_advanced_are_pills_on_the_actions_row` |  |  | No "Other actions" label: the step's pills on the left, Details and Advanced as pills at the right end of the same row (owner, 24-11-2026). |
-| `test_main_window.py` | `test_the_window_opens_at_its_width_and_fits_its_page_once_shown` |  |  | Never at a wider saved width, and as high as its page after it shows: before that, the page doesn't know its height yet (owner, 24-11-2026: a first window cut half of it off). |
-| `test_main_window.py` | `test_tooltips_have_rounded_corners` |  |  | The tooltips as the suite's other apps show them: a rounded box on the window's dark background. |
-| `test_main_window.py` | `test_the_window_follows_the_running_test` |  |  | Started from step 1: the first attempt moves the window to the safety check, its result counts at once. |
-| `test_main_window.py` | `test_share_and_load` |  |  | No results: the share symbol is off and step 1 offers Load. |
-| `test_options.py` | `test_defaults_are_the_scripts_own` |  |  | Defaults are the scripts own. |
-| `test_options.py` | `test_every_switch_reaches_the_command_line` |  |  | Every switch reaches the command line. |
-| `test_options.py` | `test_command_is_quoted_for_bash` |  |  | Command is quoted for bash. |
-| `test_options.py` | `test_validation` |  |  | Validation. |
-| `test_options.py` | `test_one_round_is_allowed_for_a_control_only_retest` |  |  | One round is allowed for a control only retest. |
-| `test_progress.py` | `test_the_plan_is_the_control_then_every_locked_wgp` |  |  | The plan is the control then every locked wgp. |
-| `test_progress.py` | `test_another_boards_baseline_plans_its_own_locked_wgps` |  |  | A die with other fused WGPs: the plan follows the live masks, not a stock layout. |
-| `test_progress.py` | `test_verdicts_and_the_next_attempt` |  |  | Verdicts and the next attempt. |
-| `test_progress.py` | `test_a_failed_control_stops_the_safety_check` |  |  | A failed control stops the safety check. |
-| `test_progress.py` | `test_random_is_some_rounds_only` |  |  | Random is some rounds only. |
-| `test_progress.py` | `test_levels` |  |  | Levels. |
-| `test_progress.py` | `test_the_highest_level_is_the_scripts_suggestion` |  |  | The highest level is the scripts suggestion. |
-| `test_progress.py` | `test_the_window_keeps_the_bisect_run_for_the_combined_test` |  |  | The window keeps the bisect run for the combined test. |
-| `test_progress.py` | `test_installed_masks` |  |  | Installed masks. |
-| `test_progress.py` | `test_the_uneven_counts_and_their_masks` |  |  | One WGP fails every time on a board with its own masks: 32 is the highest even level, 38 the healthy total. |
-| `test_progress.py` | `test_the_unlock_is_on_only_when_saved_before_this_boot` |  |  | The unlock is on only when saved before this boot. |
-| `test_progress.py` | `test_the_speed_of_a_mask_follows_the_measured_scores` |  |  | 4 CUs for each WGP in the smaller shader engine: within 1 % of what the board scored. |
-| `test_progress.py` | `test_every_count_above_the_highest_level_is_offered_with_its_best_rows` |  |  | Every count above the highest level is offered with its best rows. |
-| `test_ps5_scan.py` | `test_the_bisect_script_stops_after_the_scan_before_any_write` |  |  | The bisect script stops after the scan before any write. |
-| `test_ps5_scan.py` | `test_the_bisect_script_looks_for_the_ps5_gpu_not_the_bc250s` |  |  | The bisect script looks for the ps5 gpu not the bc250s. |
+| `test_main_window.py` | `test_the_header` |  |  | The header. |
+| `test_main_window.py` | `test_stock_the_count_without_a_password` |  |  | Stock the count without a password. |
+| `test_main_window.py` | `test_the_switch_on_shows_the_map_without_a_password` |  |  | The switch on shows the map without a password. |
+| `test_main_window.py` | `test_read_shows_which_wgp_is_locked` |  |  | Read shows which wgp is locked. |
+| `test_main_window.py` | `test_a_read_that_does_not_match_the_count_is_not_shown` |  |  | A read that does not match the count is not shown. |
+| `test_main_window.py` | `test_a_read_that_fails` |  |  | A read that fails. |
+| `test_main_window.py` | `test_the_password_goes_to_sudo` |  |  | The password goes to sudo. |
+| `test_main_window.py` | `test_no_count_in_the_log` |  |  | No count in the log. |
+| `test_ps5_scan.py` | `test_the_script_writes_nothing` |  |  | The script writes nothing. |
+| `test_ps5_scan.py` | `test_the_script_looks_for_the_ps5_gpu_not_the_bc250s` |  |  | The script looks for the ps5 gpu not the bc250s. |
 | `test_ps5_scan.py` | `test_the_live_masks_leave_out_the_wgps_that_cc_marks_inactive` |  |  | Read on a PS5, 13-12-2026: SPI is 0xffff on every row, CC is 0xffe00000 on SH0 and 0xfff00000 on SH1. |
-| `test_ps5_scan.py` | `test_the_unlock_script_writes_and_installs_nothing_on_a_ps5` |  |  | The unlock script writes and installs nothing on a ps5. |
-| `test_results.py` | `test_round_trip` |  |  | Round trip. |
-| `test_results.py` | `test_older_file_with_logs_loads` |  |  | A file shared before 02-12-2026 also holds the logs. |
-| `test_results.py` | `test_boot_files_and_folders_stay_out` |  |  | Boot files and folders stay out. |
-| `test_results.py` | `test_changed_file_loads_nothing` |  |  | Changed file loads nothing. |
-| `test_results.py` | `test_path_outside_the_folder_loads_nothing` |  |  | Path outside the folder loads nothing. |
-| `test_results.py` | `test_other_file_is_refused` |  |  | Other file is refused. |
-| `test_results.py` | `test_share_widget` |  |  | Share widget. |
-| `test_resume.py` | `test_arm_and_disarm` |  |  | Arm and disarm. |
-| `test_resume.py` | `test_the_entry_opens_the_same_code_and_scripts` |  |  | Installed or from a checkout: this Python, this package's folder and the window's own scripts. |
-| `test_resume.py` | `test_restart_reports_when_it_may_not` |  |  | Restart reports when it may not. |
+| `test_ps5_scan.py` | `test_the_layout_line_is_read_as_the_driver_prints_it` |  |  | The layout line is read as the driver prints it. |
+| `test_ps5_scan.py` | `test_help_and_an_unknown_option` |  |  | Help and an unknown option. |
 | `test_session.py` | `test_a_session` |  |  | A session. |
 | `test_session.py` | `test_one_terminal_for_every_run` |  |  | The second run uses the same shell and terminal, so sudo, which remembers per terminal, asks only once. |
 | `test_session.py` | `test_stop_ends_the_script_and_keeps_the_terminal` |  |  | Stop ends the script and keeps the terminal. |
 | `test_session.py` | `test_a_test_run_blocks_sleep_until_it_ends` |  |  | With block_sleep the script runs under systemd-inhibit; its exit code comes through. |
-| `test_unlock_writes.py` | `test_the_unlock_clears_cc_writes_spi_per_row_and_the_always_on_mask` |  |  | The unlock clears cc writes spi per row and the always on mask. |
-| `test_unlock_writes.py` | `test_a_higher_count_writes_the_union_of_its_rows` |  |  | A higher count writes the union of its rows. |
-| `test_unlock_writes.py` | `test_writes_picks_the_registers` |  |  | Writes picks the registers. |
-| `test_unlock_writes.py` | `test_the_default_writes_are_all_three_registers` |  |  | The default writes are all three registers. |
-| `test_unlock_writes.py` | `test_neither_script_writes_the_masks_inverse_to_cc` |  |  | The write of 27-11-2026 that hung the GPU at boot: CC = the inactive WGPs, computed from the mask. |
-| `test_unlock_writes.py` | `test_the_unlock_script_writes_what_the_test_writes` |  |  | ps5-cu-unlock.sh applies the same three writes as the test's apply_masks, with its own helpers. |
-| `test_unlock_writes.py` | `test_unlock_at_boot` |  |  | Unlock at boot. |
-| `test_unlock_writes.py` | `test_a_mask_that_runs_like_its_count_is_accepted_without_a_note` |  |  | A mask that runs like its count is accepted without a note. |
-| `test_unlock_writes.py` | `test_a_mask_with_unequal_halves_is_accepted_and_says_what_it_gives` |  |  | A mask with unequal halves is accepted and says what it gives. |
-| `test_unlock_writes.py` | `test_a_row_under_three_wgps_is_refused` |  |  | A row under three wgps is refused. |
-| `test_unlock_writes.py` | `test_the_gpu_loads_size` |  |  | The size memtest_vulkan gets: at least 1024 MiB when the memory is there (a board, 27-11-2026). |
+| `test_units.py` | `test_stock_the_count_without_the_map` |  |  | Stock the count without the map. |
+| `test_units.py` | `test_the_switch_on_gives_the_map` |  |  | The switch on gives the map. |
+| `test_units.py` | `test_the_probe_mode_puts_the_masks_back_so_its_lines_say_nothing` |  |  | Mode 1 (= 4) writes and restores CC and SPI: the values after the arrow are not what runs. |
+| `test_units.py` | `test_lines_that_dont_add_up_to_the_count_are_not_shown` |  |  | Lines that dont add up to the count are not shown. |
+| `test_units.py` | `test_the_last_layout_line_counts` |  |  | The last layout line counts. |
+| `test_units.py` | `test_nothing_in_the_log` |  |  | Nothing in the log. |
+| `test_units.py` | `test_another_layout` |  |  | Another layout. |
+| `test_units.py` | `test_a_row_runs_the_spi_bits_cc_does_not_mark_inactive` |  |  | A row runs the spi bits cc does not mark inactive. |
+| `test_units.py` | `test_masks_fit` |  |  | Masks fit. |
+| `test_units.py` | `test_the_switch_from_sysfs` |  |  | The switch from sysfs. |
 | `test_wheel_guard.py` | `test_the_wheel_changes_a_value_only_after_a_click` |  |  | The wheel changes a value only after a click. |
 
 ## apps/controller
@@ -663,69 +583,51 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/cores
 
-64 tests in 9 files.
+46 tests in 8 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
-| `test_gate.py` | `test_verdicts` |  |  | Verdicts. |
-| `test_gate.py` | `test_no_results` |  |  | No results. |
-| `test_gate.py` | `test_a_finished_clean_bisect_is_accepted` |  |  | A finished clean bisect is accepted. |
-| `test_gate.py` | `test_rejections` |  |  | Rejections. |
-| `test_gate.py` | `test_a_failing_core_rejects_the_whole_unlock` |  |  | A failing core rejects the whole unlock. |
-| `test_gate.py` | `test_aborted_attempts_do_not_count` |  |  | Aborted attempts do not count. |
-| `test_gate.py` | `test_notes_do_not_block` |  |  | Notes do not block. |
-| `test_help_page.py` | `test_the_scripts_help_becomes_a_page` |  |  | The scripts help becomes a page. |
-| `test_help_page.py` | `test_a_sentence_above_a_list_of_terms_is_its_paragraph` |  |  | 'For a longer, harsher burn-in ...' then --load and --rasdaemon: a paragraph and a table, not one run-on line. |
-| `test_help_page.py` | `test_what_the_window_does_is_the_first_paragraph` |  |  | What the window does is the first paragraph. |
-| `test_help_page.py` | `test_text_is_escaped_and_an_empty_help_says_so` |  |  | Text is escaped and an empty help says so. |
 | `test_load.py` | `test_stress_ng_writes_its_temp_files_in_the_logs_folder` |  |  | Stress ng writes its temp files in the logs folder. |
 | `test_main_window.py` | `test_the_suite_header` |  |  | The suite header. |
-| `test_main_window.py` | `test_a_new_window_starts_at_the_scan` |  |  | A new window starts at the scan. |
-| `test_main_window.py` | `test_a_scan_shows_the_board_and_offers_the_test` |  |  | A scan shows the board and offers the test. |
-| `test_main_window.py` | `test_what_blocks_the_test` |  |  | What blocks the test. |
-| `test_main_window.py` | `test_start_asks_once_then_tests_the_stock_cores` |  |  | Start asks once then tests the stock cores. |
-| `test_main_window.py` | `test_with_restarts_the_window_comes_back` |  |  | With restarts the window comes back. |
-| `test_main_window.py` | `test_a_started_test_keeps_its_own_settings` |  |  | A started test keeps its own settings. |
-| `test_main_window.py` | `test_failed_stock_cores_stop_at_step_2` |  |  | Failed stock cores stop at step 2. |
-| `test_main_window.py` | `test_passed_stock_cores_offer_the_unlock` |  |  | Passed stock cores offer the unlock. |
-| `test_main_window.py` | `test_only_a_click_on_unlock_answers_yes` |  |  | Only a click on unlock answers yes. |
-| `test_main_window.py` | `test_after_the_unlock_the_window_restarts_and_comes_back` |  |  | After the unlock the window restarts and comes back. |
-| `test_main_window.py` | `test_a_paused_unlock_restart_offers_restart` |  |  | A paused unlock restart offers restart. |
-| `test_main_window.py` | `test_cores_gone_after_a_power_off_offer_the_unlock_again` |  |  | Cores gone after a power off offer the unlock again. |
-| `test_main_window.py` | `test_after_the_restart_the_new_cores_are_next` |  |  | After the restart the new cores are next. |
-| `test_main_window.py` | `test_the_new_cores_go_on_or_restart_first` |  |  | The new cores go on or restart first. |
-| `test_main_window.py` | `test_after_a_login_the_test_goes_on` |  |  | After a login the test goes on. |
-| `test_main_window.py` | `test_a_power_off_during_the_test_turns_the_cores_on_again` |  |  | A power off during the test turns the cores on again. |
-| `test_main_window.py` | `test_healthy_cores_can_be_installed` |  |  | Healthy cores can be installed. |
-| `test_main_window.py` | `test_installed_with_all_cores_on_is_finished` |  |  | Installed with all cores on is finished. |
-| `test_main_window.py` | `test_a_failing_core_advises_the_stock_cores` |  |  | A failing core advises the stock cores. |
-| `test_main_window.py` | `test_staying_stock_needs_a_power_off_then_is_finished` |  |  | Staying stock needs a power off then is finished. |
-| `test_main_window.py` | `test_the_rows_say_what_came_out` |  |  | The rows say what came out. |
+| `test_main_window.py` | `test_cores_and_threads_without_a_test` |  |  | Cores and threads without a test. |
+| `test_main_window.py` | `test_another_cpu` |  |  | What the system reports is shown, whatever it is: 6 cores, one with a thread off, and no highest clock. |
+| `test_main_window.py` | `test_no_cores_read` |  |  | No cores read. |
+| `test_main_window.py` | `test_without_the_load_tool` |  |  | Without the load tool. |
+| `test_main_window.py` | `test_test_cores_asks_first` |  |  | Test cores asks first. |
+| `test_main_window.py` | `test_the_question_names_the_password` |  |  | The question names the password. |
+| `test_main_window.py` | `test_no_starts_nothing` |  |  | No starts nothing. |
+| `test_main_window.py` | `test_the_map_follows_the_test` |  |  | The map follows the test. |
+| `test_main_window.py` | `test_stop_and_go_on` |  |  | Stop and go on. |
+| `test_main_window.py` | `test_every_core_healthy` |  |  | Every core healthy. |
+| `test_main_window.py` | `test_a_core_that_fails` |  |  | A core that fails. |
+| `test_main_window.py` | `test_all_cores_together_fail` |  |  | All cores together fail. |
+| `test_main_window.py` | `test_the_script_stops_with_an_error` |  |  | The script stops with an error. |
+| `test_main_window.py` | `test_a_core_of_the_run_that_is_off_now` |  |  | A core of the run that is off now. |
+| `test_main_window.py` | `test_start_over_asks_and_resets` |  |  | Start over asks and resets. |
+| `test_main_window.py` | `test_report` |  |  | Report. |
 | `test_main_window.py` | `test_the_scripts_questions` |  |  | The scripts questions. |
-| `test_main_window.py` | `test_the_live_attempt` |  |  | The live attempt. |
-| `test_main_window.py` | `test_quiet_between_attempts` |  |  | Quiet between attempts. |
-| `test_main_window.py` | `test_only_a_test_blocks_sleep` |  |  | Only a test blocks sleep. |
-| `test_main_window.py` | `test_the_window_never_opens_higher_than_the_screen` |  |  | The window never opens higher than the screen. |
-| `test_main_window.py` | `test_details_and_advanced_are_pills_on_the_actions_row` |  |  | No "Other actions" label: the step's pills on the left, Details and Advanced as pills at the right end of the same row (owner, 24-11-2026). |
-| `test_main_window.py` | `test_the_window_opens_at_its_width_and_fits_its_page_once_shown` |  |  | Never at a wider saved width, and as high as its page after it shows: before that, the page doesn't know its height yet (owner, 24-11-2026: a first window cut half of it off). |
-| `test_main_window.py` | `test_all_cores_on_without_results_opens` |  |  | All 8 cores on and no results, as after Start over with the boot service installed: the window opens. |
-| `test_main_window.py` | `test_tooltips_have_rounded_corners` |  |  | The tooltips as the suite's other apps show them: a rounded box on the window's dark background. |
-| `test_main_window.py` | `test_every_step_has_one_thing_to_do` |  |  | The current step's row names one thing to do, and its pill sits on that row. |
-| `test_main_window.py` | `test_share_and_load` |  |  | No results: the share symbol is off and step 1 offers Load. |
+| `test_main_window.py` | `test_a_started_test_keeps_its_settings` |  |  | A started test keeps its settings. |
+| `test_main_window.py` | `test_advanced_reaches_the_script` |  |  | Advanced reaches the script. |
 | `test_options.py` | `test_defaults_are_the_scripts_own` |  |  | Defaults are the scripts own. |
 | `test_options.py` | `test_every_switch_reaches_the_command_line` |  |  | Every switch reaches the command line. |
 | `test_options.py` | `test_validation` |  |  | Validation. |
 | `test_options.py` | `test_load_tools` |  |  | Load tools. |
-| `test_results.py` | `test_round_trip` |  |  | Round trip. |
-| `test_results.py` | `test_older_file_with_logs_loads` |  |  | A file shared before 02-12-2026 also holds the logs. |
+| `test_progress.py` | `test_nothing_started` |  |  | Nothing started. |
+| `test_progress.py` | `test_the_controls_rounds_come_first` |  |  | The controls rounds come first. |
+| `test_progress.py` | `test_an_aborted_attempt_runs_again` |  |  | An aborted attempt runs again. |
+| `test_progress.py` | `test_a_failed_control_stops_the_test` |  |  | A failed control stops the test. |
+| `test_progress.py` | `test_the_verdicts` |  |  | The verdicts. |
+| `test_progress.py` | `test_cores_and_threads_from_sysfs` |  |  | Cores and threads from sysfs. |
+| `test_progress.py` | `test_the_windows_own_file` |  |  | The windows own file. |
+| `test_results.py` | `test_the_file` |  |  | The file. |
 | `test_results.py` | `test_boot_files_and_folders_stay_out` |  |  | Boot files and folders stay out. |
-| `test_results.py` | `test_changed_file_loads_nothing` |  |  | Changed file loads nothing. |
-| `test_results.py` | `test_path_outside_the_folder_loads_nothing` |  |  | Path outside the folder loads nothing. |
-| `test_results.py` | `test_other_file_is_refused` |  |  | Other file is refused. |
 | `test_results.py` | `test_share_widget` |  |  | Share widget. |
-| `test_resume.py` | `test_arm_and_disarm` |  |  | Arm and disarm. |
-| `test_resume.py` | `test_the_entry_opens_the_same_code_and_scripts` |  |  | Installed or from a checkout: this Python, this package's folder and the window's own scripts. |
-| `test_resume.py` | `test_restart_reports_when_it_may_not` |  |  | Restart reports when it may not. |
+| `test_script.py` | `test_nothing_of_the_unlock_is_left` |  |  | Nothing of the unlock is left. |
+| `test_script.py` | `test_the_scan_reads_only` |  |  | The scan reads only. |
+| `test_script.py` | `test_status_shows_the_plan` |  |  | Status shows the plan. |
+| `test_script.py` | `test_a_finished_run_says_so` |  |  | A finished run says so. |
+| `test_script.py` | `test_a_failed_control_stops_before_the_cores` |  |  | A failed control stops before the cores. |
+| `test_script.py` | `test_only_takes_an_item_of_the_run` |  |  | Only takes an item of the run. |
 | `test_session.py` | `test_a_session` |  |  | A session. |
 | `test_session.py` | `test_one_terminal_for_every_run` |  |  | The second run uses the same shell and terminal, so sudo, which remembers per terminal, asks only once. |
 | `test_session.py` | `test_stop_ends_the_script_and_keeps_the_terminal` |  |  | Stop ends the script and keeps the terminal. |
@@ -1311,7 +1213,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 |---|---|---|---|---|
 | `test_catalog.py` | `test_the_portal_lists_every_quickfix` |  |  | The portal lists every quickfix. |
 | `test_catalog.py` | `test_the_groups_are_board_tests_installers` |  |  | The groups are board tests installers. |
-| `test_catalog.py` | `test_mprime_goes_where_cpu_tools_looks_and_is_checked_first` |  |  | Prime95's mprime: unpacked into ~/mprime, the first place Core Unlock's bisect looks in, with a link in ~/.local/bin, where this window looks; the download is compared with a pinned SHA-256 before it is unpacked. |
+| `test_catalog.py` | `test_mprime_goes_where_cpu_tools_looks_and_is_checked_first` |  |  | Prime95's mprime: unpacked into ~/mprime, the first place the core test's script looks in, with a link in ~/.local/bin, where this window looks; the download is compared with a pinned SHA-256 before it is unpacked. |
 | `test_catalog.py` | `test_how_follows_ostree` |  |  | How follows ostree. |
 | `test_kargs.py` | `test_split_and_join_keep_the_line` |  |  | Split and join keep the line. |
 | `test_kargs.py` | `test_every_argument_of_the_ps5_lines_is_described` |  |  | Every argument of the ps5 lines is described. |
@@ -3096,7 +2998,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## dev/deps
 
-135 tests in 7 files, 2.1 s in a local run.
+139 tests in 7 files, 2.1 s in a local run.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3112,13 +3014,17 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_dependencies.py` | `test_app_has_the_standard_layout` |  |  | A Nexus app in dev/deps, its catalog per suite (owner, 07-11-2026: the suite's Dependency Checker moved here). |
 | `test_dependencies.py` | `test_catalog_matches_all_runtime_requirement_manifests` |  |  | Catalog matches all runtime requirement manifests. |
 | `test_dependencies.py` | `test_catalog_apps_match_the_portal_manifest` |  |  | Names and launchers come from portal/apps.toml (name, detect), so an installed app is found. |
+| `test_dependencies.py` | `test_development_apps_are_checkout_folders` |  |  | A development app in the catalog runs from the checkout: its folder there is a dev app, it has no launcher, and its manual page is in the wiki. |
+| `test_dependencies.py` | `test_speech_engine_is_where_nexus_tts_sets_it_up` |  |  | The catalog looks for the engine's Python and the model files where Nexus TTS puts them. |
 | `test_dependencies.py` | `test_every_tool_names_its_need_and_root` |  |  | Every tool names its need and root. |
 | `test_dependencies.py` | `test_external_tool_catalog_covers_app_specific_tools` |  |  | External tool catalog covers app specific tools. |
-| `test_dependencies.py` | `test_catalog_tools_are_used_by_the_apps_that_list_them` |  |  | Each tool is named in the code of each owner: an app's folder, or core's or the portal's at the root. |
+| `test_dependencies.py` | `test_catalog_tools_are_used_by_the_apps_that_list_them` |  |  | Each tool is named in the code of each owner: an app's folder, or core's or the portal's at the root, or a development app's in dev/ with the scripts in tools/ it runs. |
 | `test_dependencies.py` | `test_unknown_owner_and_need_are_catalog_errors` |  |  | Unknown owner and need are catalog errors. |
 | `test_dependencies.py` | `test_launcher_python_reads_the_exec_line` |  |  | Launcher python reads the exec line. |
 | `test_dependencies.py` | `test_installed_environments_follow_each_launcher` |  |  | Installed environments follow each launcher. |
 | `test_dependencies.py` | `test_core_is_installed_with_any_app` |  |  | core has no launcher: the tools it runs are needed while any app is installed, and not without one. |
+| `test_dependencies.py` | `test_development_app_is_installed_while_its_folder_is_in_the_checkout` |  |  | Development app is installed while its folder is in the checkout. |
+| `test_dependencies.py` | `test_all_paths_probe_finds_a_tool_only_when_every_location_is_there` |  |  | All paths probe finds a tool only when every location is there. |
 | `test_dependencies.py` | `test_environment_versions_read_site_packages` |  |  | Environment versions read site packages. |
 | `test_dependencies.py` | `test_environment_versions_read_lib64_too` |  |  | Fedora's Python 3.15 keeps lib64/ apart from lib/: a compiled package (PyQt6) is in lib64/, pip in lib/. |
 | `test_dependencies.py` | `test_packages_are_checked_in_each_app_environment` |  |  | A package of an app with its own venv is found there, not reported missing from the shared one. |
@@ -3128,7 +3034,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_dependencies.py` | `test_satisfies` | 10 |  | Satisfies. |
 | `test_dependencies.py` | `test_tool_check_reports_path` |  |  | Tool check reports path. |
 | `test_dependencies.py` | `test_tools_are_found_in_the_apps_extra_folders` |  |  | A launch from the menu may lack ~/.local/bin on PATH; the apps look there anyway. |
-| `test_dependencies.py` | `test_mprime_is_found_where_its_download_is_unpacked` |  |  | mprime is a tarball from mersenne.org, unpacked into ~/mprime and on no PATH: found where Core Unlock looks. |
+| `test_dependencies.py` | `test_mprime_is_found_where_its_download_is_unpacked` |  |  | mprime is a tarball from mersenne.org, unpacked into ~/mprime and on no PATH: found where the core test's script looks. |
 | `test_dependencies.py` | `test_either_speed_test_will_do` |  |  | Either speed test will do. |
 | `test_dependencies.py` | `test_flashrom_check_requires_internal_programmer` | 2 |  | Flashrom check requires internal programmer. |
 | `test_dependencies.py` | `test_latest_pypi_version_uses_project_json` |  |  | Latest pypi version uses project json. |

@@ -537,8 +537,10 @@ class MainWindow(QMainWindow):
             before = self.settings.get("power/button_action")
             self.run(["kwriteconfig6", *POWERDEVIL, before] if before else ["kwriteconfig6", *POWERDEVIL, "--delete"])
             self.settings.set("power/button_action", "")
-        self.run(["qdbus6", "org.kde.Solid.PowerManagement", "/org/kde/Solid/PowerManagement",
-                  "org.kde.Solid.PowerManagement.reparseConfiguration"])
+        # gdbus, part of GLib: Bazzite has no qdbus6, only qdbus-qt6 (measured on the PS5, 13-12-2026).
+        self.run(["gdbus", "call", "--session", "--dest", "org.kde.Solid.PowerManagement",
+                  "--object-path", "/org/kde/Solid/PowerManagement",
+                  "--method", "org.kde.Solid.PowerManagement.reparseConfiguration"])
 
     def set_jobs(self, jobs: set[str]) -> None:
         result = service.set_jobs(self.run, self.config_dir, sys.executable, ROOT, jobs)

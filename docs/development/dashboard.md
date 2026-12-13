@@ -300,7 +300,9 @@ it shows whether a Bazzite update waits for you and every update the machine has
 Homebrew, Rust, the development venv, Prime95's mprime when it is in `~/mprime` and Xtreme Download Manager when it
 is in `~/.local/opt/xdm-app`. It also shows when Nexus Flight Recorder's installed service is not this checkout's. It runs from the checkout, like every development app; its catalog of the
 suite is `dev/deps/nexus_deps/catalogs/ps5-bazzite.toml`. The catalog lists the programs that the portal, the
-apps and core run. Every app carries core, so core's programs count while any app is installed.
+apps and core run. Every app carries core, so core's programs count while any app is installed. The catalog also
+lists what Nexus Release Tool needs, such as Nexus TTS's speech engine for the Portal Tour's voice. A development
+app runs from the checkout, so its programs count while its folder is there.
 
 ```bash
 dev/deps/run.sh                             # open it

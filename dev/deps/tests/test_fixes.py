@@ -121,10 +121,10 @@ def test_every_tool_names_at_most_one_formula_and_package():
     for tool in load_tools(CATALOG):
         assert " " not in tool.brew and " " not in tool.rpm, tool.name
     named = {name for name, tool in tools().items() if tool.rpm}
-    # FFmpeg comes inside Remote Play; the others are part of Bazzite. CU Unlock, Core Unlock and GPU Manager name
+    # FFmpeg comes inside Remote Play; the others are part of Bazzite. CU Unlock, Cores and Threads and GPU Manager name
     # their packages as in the twin (owner, 20-11-2026 and 24-11-2026), and so do the tools that came from the twin's
     # catalog for Board Test, the GPU Manager's loads, Remote Play and the emulator managers (28-11-2026).
-    assert named == {"busctl", "cec-ctl", "glmark2", "journalctl", "lspci", "radeontop", "ras-mc-ctl", "setpci",
+    assert named == {"busctl", "cec-ctl", "glmark2", "journalctl", "lspci", "radeontop", "ras-mc-ctl",
                      "stress-ng", "sudo", "taskset", "umr", "vkmark",
                      "stress", "glmark2-wayland", "vkcube", "glxgears", "sensors", "vulkaninfo", "glxinfo", "vainfo",
                      "mangohud", "nvme", "smartctl", "fio", "speedtest", "podman", "SDL3", "libva", "FUSE 2",

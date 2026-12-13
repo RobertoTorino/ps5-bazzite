@@ -47,8 +47,9 @@ board down cleanly at a critical temperature.
 <div class="home-card" markdown>
 #### :material-lock-open-variant: Unlocks
 
-[PS5 CU Unlock](apps/compute.md) and [PS5 Core Unlock](apps/cores.md) tell bad CUs and cores apart from an unstable
-unlock, and keep a tested unlock.
+[PS5 Compute Units](apps/compute.md) shows which compute units of the GPU run and which are locked.
+[GPU CU Unlock](apps/quickfix.md#gpu-cu-unlock) in PS5 Quickfix turns the locked ones on from the next boot.
+[PS5 Cores and Threads](apps/cores.md) shows the CPU's cores and threads, and tests each core under load.
 </div>
 <div class="home-card" markdown>
 #### :material-expansion-card: Graphics
@@ -123,11 +124,19 @@ open, update and remove every other app of the suite. You never download an app 
 
 ### Do the apps change my board?
 
-Only the apps marked **changes the board**: Fan Controller's thermal guard, Webcam Manager's camera access, the SSH
-server that SFTP Manager starts, the unlocks of CU Unlock and Core Unlock, CEC Manager's standby service and four of Quickfix's
-fixes. They are software-only and can be undone, and the portal says what the app changes and asks
-before it installs or opens it. Each of their chapters opens with a **Changes the board** box with the same text:
-what the app touches, what stays after a reboot and how the change is undone. Board Test only reads.
+Only the apps marked **changes the board** change it:
+
+- Fan Controller's thermal guard
+- Webcam Manager's camera access
+- the SSH server that SFTP Manager starts
+- GPU Manager
+- CEC Manager's standby service
+- Memory Manager
+- six of Quickfix's fixes, GPU CU Unlock among them
+
+They are software-only and can be undone. The portal says what the app changes and asks before it installs or opens
+it. Each of their chapters opens with a **Changes the board** box with the same text. It
+says what the app touches, what stays after a reboot and how the change is undone. Board Test only reads.
 
 ### How do I undo a change?
 

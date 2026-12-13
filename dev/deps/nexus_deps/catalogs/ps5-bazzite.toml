@@ -70,12 +70,12 @@ name = "PS5 System Overlay"
 launchers = ["~/.local/bin/ps5-system-overlay"]
 
 [app.compute]
-name = "PS5 CU Unlock"
-launchers = ["~/.local/bin/ps5-bisect-gui"]
+name = "PS5 Compute Units"
+launchers = ["~/.local/bin/ps5-compute-units", "~/.local/bin/ps5-bisect-gui"]
 
 [app.cores]
-name = "PS5 Core Unlock"
-launchers = ["~/.local/bin/ps5-cores-bisect-gui"]
+name = "PS5 Cores and Threads"
+launchers = ["~/.local/bin/ps5-cores-threads", "~/.local/bin/ps5-cores-bisect-gui"]
 
 [app.gpu]
 name = "PS5 GPU Manager"
@@ -113,17 +113,24 @@ launchers = ["~/.local/bin/ps5-memory-manager"]
 name = "PS5 PlayStation Quiz"
 launchers = ["~/.local/bin/ps5-playstation-quiz"]
 
+# A development app: it runs from the checkout, so it counts while its folder is there.
+[app.nrt]
+name = "Nexus Release Tool"
+launchers = []
+checkout = "dev/nrt"
+manual = "development/releases/"
+
 [[tool]]
 name = "umr"
 rpm = "umr"
-description = "AMD's user-mode register debugger: reads and writes the GPU's registers directly. The suite uses it to see which compute units are switched on and, in CU Bisect, to switch them."
+description = "AMD's user-mode register debugger: reads and writes the GPU's registers directly. The suite uses it to see which compute units are switched on."
 executables = ["umr"]
 root = true
 
 [[tool.source]]
 owner = "compute"
-need = "required"
-usage = "Read and change the GPU compute-unit registers."
+need = "optional"
+usage = "Read which compute units are locked, with Read."
 anchor = "requirements"
 
 [[tool.source]]
@@ -135,12 +142,6 @@ usage = "Read live GPU registers for the active compute-unit count."
 name = "memtest_vulkan"
 description = "A GPU memory tester that runs through Vulkan. Besides finding memory errors it puts a steady, verifiable load on the GPU, which the stress and bisect tests use."
 executables = ["memtest_vulkan"]
-
-[[tool.source]]
-owner = "compute"
-need = "optional"
-usage = "Recommended: verify GPU load results during CU testing."
-anchor = "requirements"
 
 [[tool.source]]
 owner = "gpu"
@@ -177,11 +178,6 @@ description = "A Vulkan benchmark that measures the GPU's peak compute throughpu
 executables = ["vkpeak"]
 
 [[tool.source]]
-owner = "compute"
-need = "optional"
-usage = "Fallback GPU load during CU testing."
-
-[[tool.source]]
 owner = "gpu"
 need = "optional"
 usage = "Fallback GPU load during the GPU sweep."
@@ -196,11 +192,6 @@ name = "vkmark"
 rpm = "vkmark"
 description = "A Vulkan graphics benchmark with several scenes. Used as a GPU load when memtest_vulkan and vkpeak are missing."
 executables = ["vkmark"]
-
-[[tool.source]]
-owner = "compute"
-need = "optional"
-usage = "Fallback GPU load during CU testing."
 
 [[tool.source]]
 owner = "gpu"
@@ -219,11 +210,6 @@ description = "An OpenGL graphics benchmark (X11). Used as a GPU load when the V
 executables = ["glmark2"]
 
 [[tool.source]]
-owner = "compute"
-need = "optional"
-usage = "Fallback GPU load during CU testing."
-
-[[tool.source]]
 owner = "gpu"
 need = "optional"
 usage = "GPU load generator for safe-point tests."
@@ -234,29 +220,10 @@ need = "optional"
 usage = "Fallback GPU load during stress tests."
 
 [[tool]]
-name = "setpci"
-rpm = "pciutils"
-description = "Reads and writes PCI configuration registers (pciutils). Core Unlock reaches the PS5's SMU through them to switch CPU cores."
-executables = ["setpci"]
-root = true
-
-[[tool.source]]
-owner = "cores"
-need = "required"
-usage = "Access PS5 SMN/SMU through PCI configuration space."
-anchor = "requirements"
-
-[[tool]]
 name = "lspci"
 rpm = "pciutils"
-description = "Lists the PCI devices (pciutils). Core Unlock uses it to make sure the board is a PS5 before it touches the SMU."
+description = "Lists the PCI devices (pciutils)."
 executables = ["lspci"]
-
-[[tool.source]]
-owner = "cores"
-need = "required"
-usage = "Used with setpci to access PS5 PCI configuration space."
-anchor = "requirements"
 
 [[tool.source]]
 owner = "gpu"
@@ -308,13 +275,13 @@ executables = ["sudo"]
 
 [[tool.source]]
 owner = "compute"
-need = "required"
-usage = "Privilege for GPU register access and kernel log checks."
+need = "optional"
+usage = "Root for umr when Read reads the GPU registers."
 
 [[tool.source]]
 owner = "cores"
-need = "required"
-usage = "Privilege for PCI access and kernel log checks."
+need = "optional"
+usage = "Reads the kernel log where your user cannot, and the hardware log."
 
 [[tool.source]]
 owner = "gpu"
@@ -346,7 +313,7 @@ usage = "Check machine-check and kernel errors during testing."
 [[tool.source]]
 owner = "compute"
 need = "required"
-usage = "Check GPU kernel errors during testing."
+usage = "Read the GPU driver's compute-unit count from the kernel log."
 
 [[tool.source]]
 owner = "gpu"
@@ -799,8 +766,8 @@ need = "required"
 
 [[tool.source]]
 owner = "cores"
-need = "required"
-usage = "Install, remove and inspect the persistent core-unlock service."
+need = "optional"
+usage = "Checks that rasdaemon runs, for the hardware log."
 
 [[tool.source]]
 owner = "gpu"
@@ -813,14 +780,21 @@ need = "optional"
 usage = "Ethernet First turns its timer on and off."
 
 [[tool.source]]
-owner = "compute"
-need = "required"
-usage = "Install and remove the CU unlock's boot service, and restart between CU tests."
-
-[[tool.source]]
 owner = "vram"
 need = "required"
 usage = "Turn the recording service on and off, restart systemd-oomd for the memory guard, and turn on the swap file's unit."
+
+[[tool.source]]
+owner = "controller"
+need = "required"
+usage = "Enable your user's service that switches an unused controller on Bluetooth off."
+anchor = "the-idle-off-service"
+
+[[tool.source]]
+owner = "webcam"
+need = "required"
+usage = "Tell your user's systemd about the load service, which sends the camera's firmware when it is plugged in."
+anchor = "loading-by-itself"
 
 [[tool]]
 name = "firewall-cmd"
@@ -909,6 +883,12 @@ need = "required"
 owner = "board"
 need = "optional"
 usage = "Reports whether Bluetooth is on."
+
+[[tool.source]]
+owner = "controller"
+need = "optional"
+usage = "Use the cable disconnects a controller that stayed on Bluetooth while plugged in; Turn Bluetooth off and the idle service switch a controller off."
+anchor = "on-the-cable-and-over-bluetooth"
 
 [[tool]]
 name = "dbus-python"
@@ -1144,11 +1124,6 @@ usage = "The diagnostics report shows the memory."
 name = "systemd-inhibit"
 description = "Holds off sleep or idle while a command runs (systemd)."
 executables = ["systemd-inhibit"]
-
-[[tool.source]]
-owner = "compute"
-need = "optional"
-usage = "Blocks sleep while a CU test runs."
 
 [[tool.source]]
 owner = "cores"
@@ -1415,6 +1390,11 @@ owner = "board"
 need = "optional"
 usage = "Counts the distrobox containers."
 
+[[tool.source]]
+owner = "nrt"
+need = "optional"
+usage = "The CI test from the checkout (tools/ci-local.sh) runs CI's jobs in a container; docker works too."
+
 [[tool]]
 name = "kdeconnect-cli"
 description = "KDE Connect's command line. It sends files to a paired phone."
@@ -1636,6 +1616,12 @@ owner = "core"
 need = "optional"
 usage = "Shows a saved file selected in the file manager."
 
+[[tool.source]]
+owner = "cec"
+need = "optional"
+usage = "Power button: the desktop reads its new action at once, not at the next login."
+anchor = "power-button"
+
 [[tool]]
 name = "pactl"
 description = "PulseAudio's command line for sound streams and devices."
@@ -1665,3 +1651,144 @@ executables = ["systemsettings", "kcmshell6", "gnome-control-center"]
 owner = "portal"
 need = "optional"
 usage = "The Bluetooth, network, sound and display shortcuts."
+
+[[tool]]
+name = "Nexus TTS's speech engine"
+description = "The speech engine of Nexus TTS (dev/text): a venv of its own with the Kokoro model files, in ~/.local/share/nexus-text-to-speech/. It reads the captions of the Portal Tour out. Found when its Python and both model files are there."
+executables = []
+locations = ["~/.local/share/nexus-text-to-speech/venv/bin/python", "~/.local/share/nexus-text-to-speech/models/kokoro-v1.0.fp16.onnx", "~/.local/share/nexus-text-to-speech/models/voices-v1.0.bin"]
+probe = "all-paths"
+
+[[tool.source]]
+owner = "nrt"
+need = "required"
+usage = "Record new video now: the voice of the Portal Tour. Set it up once in Nexus TTS with Set up the speech engine."
+
+[[tool]]
+name = "cecd"
+description = "Valve's CEC daemon, part of Bazzite. Bazzite's native CEC mode runs it as a user service: it turns the TV on and off with the board and makes the remote a keyboard."
+executables = ["cecd"]
+
+[[tool.source]]
+owner = "cec"
+need = "optional"
+usage = "Valve's CEC daemon (Bazzite's native CEC mode), for the TV with the board's sleep and the remote."
+anchor = "automatic-valves-cec-daemon"
+
+[[tool.source]]
+owner = "board"
+need = "optional"
+usage = "Reports whether Valve's CEC daemon runs for the TV."
+
+[[tool]]
+name = "ujust"
+description = "Bazzite's command runner for its own setup tasks. Part of Bazzite."
+executables = ["ujust"]
+
+[[tool.source]]
+owner = "cec"
+need = "optional"
+usage = "Switch Bazzite's CEC mode to native (ujust cec-mode native)."
+anchor = "automatic-valves-cec-daemon"
+
+[[tool]]
+name = "curl"
+description = "Transfers data over HTTP and other protocols. Part of Bazzite."
+executables = ["curl"]
+
+[[tool.source]]
+owner = "board"
+need = "optional"
+usage = "Checks the internet connection."
+
+[[tool]]
+name = "ps5_control"
+description = "The CPU boost (ps5boost, 3.5 GHz) and the firmware fan pattern (ps5fan), from ps5-linux-tools. The PS5 image puts it in /usr/local/sbin."
+executables = ["ps5_control"]
+locations = ["/usr/local/sbin/ps5_control"]
+
+[[tool.source]]
+owner = "cec"
+need = "optional"
+usage = "The standby look turns the CPU boost off while the board sleeps, and on again when it wakes."
+
+[[tool.source]]
+owner = "board"
+need = "optional"
+usage = "Reports the CPU boost and the firmware fan pattern."
+
+[[tool]]
+name = "FFmpeg (system)"
+description = "Bazzite's own ffmpeg command, with libx264. It records a game's window and sound, and it makes the Portal Tour's video. Part of Bazzite."
+executables = ["ffmpeg"]
+
+[[tool.source]]
+owner = "core"
+need = "optional"
+usage = "Start and Stop recording a game in the emulator managers."
+
+[[tool.source]]
+owner = "nrt"
+need = "required"
+usage = "Record new video now: the Portal Tour's video (tools/record-tour.sh)."
+
+[[tool]]
+name = "xwininfo"
+description = "Lists the X11 windows. Part of Bazzite."
+executables = ["xwininfo"]
+
+[[tool.source]]
+owner = "core"
+need = "optional"
+usage = "Finds the game's window to record it, in the emulator managers."
+
+[[tool]]
+name = "xrandr"
+description = "Reads and sets the X11 display modes. Part of Bazzite."
+executables = ["xrandr"]
+
+[[tool.source]]
+owner = "core"
+need = "optional"
+usage = "The game log names the display's mode."
+
+[[tool]]
+name = "systemd-run"
+description = "Starts a program in a systemd unit or scope of its own. Part of Bazzite."
+executables = ["systemd-run"]
+
+[[tool.source]]
+owner = "core"
+need = "optional"
+usage = "Starts a game or Steam in a scope of its own; without it, in a session of its own."
+
+[[tool]]
+name = "xdg-user-dir"
+description = "Names the user's folders, such as the Desktop, which may be translated or moved. Part of Bazzite."
+executables = ["xdg-user-dir"]
+
+[[tool.source]]
+owner = "portal"
+need = "optional"
+usage = "Finds the Desktop folder for the Desktop icons; else ~/Desktop."
+
+[[tool]]
+name = "GitHub CLI"
+brew = "gh"
+description = "GitHub's command line. Nexus Release Tool signs in with it and follows and publishes the release's runs."
+executables = ["gh"]
+
+[[tool.source]]
+owner = "nrt"
+need = "required"
+usage = "Signs in to GitHub, follows the release's runs, and stops, reruns or withdraws them."
+
+[[tool]]
+name = "git"
+description = "Version control. Part of Bazzite."
+executables = ["git"]
+
+[[tool.source]]
+owner = "nrt"
+need = "required"
+usage = "Reads the tags and commits, to find what needs a release."

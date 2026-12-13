@@ -10,7 +10,7 @@ import sys
 import pytest
 from PyQt6.QtCore import QEventLoop, QTimer
 
-from cores_bisect.session import ScriptSession
+from cores_threads.session import ScriptSession
 
 pytestmark = pytest.mark.skipif(sys.platform == "win32", reason="needs a pseudo-terminal and bash")
 
@@ -96,7 +96,7 @@ def test_stop_ends_the_script_and_keeps_the_terminal(qapp, tmp_path):
 
 def test_a_test_run_blocks_sleep_until_it_ends(qapp, tmp_path, monkeypatch):
     """With block_sleep the script runs under systemd-inhibit; its exit code comes through."""
-    from cores_bisect import session as session_module
+    from cores_threads import session as session_module
     fake = tmp_path / "bin"
     fake.mkdir()
     (fake / "systemd-inhibit").write_text('#!/bin/sh\necho "inhibit: $1 $2"\nshift 4\nexec "$@"\n')

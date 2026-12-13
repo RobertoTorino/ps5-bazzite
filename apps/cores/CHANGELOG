@@ -1,3 +1,25 @@
+Changelog: 13-12-2026 23:01:36
+
+Breaking. The app's files carry its new name, not bisect (owner, 13-12-2026). The package is cores_threads, the script
+ps5-cores.sh, the launcher ps5-cores-threads and the pictures ps5-cores*. The packaging scripts are install-app.sh,
+uninstall-app.sh and uninstall-unlock-window.sh. The results are in ~/.local/share/ps5-cores, the settings in
+~/.config/ps5-cores, the /opt copy is /opt/ps5-cores and the venv ~/.local/share/ps5-cores-app. The shared file is
+ps5-cores-results-<computer name>.json. An install or an update removes the app under its name before, its /opt
+copies included, and moves its results and settings to the new names, unless the new ones exist already.
+
+Changelog: 13-12-2026 22:23:26
+
+Breaking. The app is PS5 Cores and Threads now, before PS5 Core Unlock (owner, 13-12-2026). The PS5 runs all its cores
+from the start, so the core unlock is gone: ps5-cores-unlock.sh, its boot service, the SMU write, the scan of the
+presence mask and the steps Unlock and Install. The window shows the cores and threads the system reports, without a
+password, with the map of the cores, and runs the test. ps5-cores-bisect.sh tests all cores together first
+(control), then each core on its own, in one boot. It no longer asks for the GPU 1002:13fe, and it needs sudo only
+where your user can't read the kernel log, or for --rasdaemon. Its options --same-boot and --auto are gone, with
+the autostart unit's example and the window's going on after a restart. The items post-control and combined are
+gone. A failed control stops the test before the cores. The window no longer loads a results file, and its Help page
+is gone: the info symbol links to the wiki. The app is no longer marked as changing the board. The wiki chapter is
+written anew: it said the PS5 ships with 6 of its 8 cores, which was the BC-250's text.
+
 Changelog: 11-12-2026 17:11:02
 
 Release 3.0.0.

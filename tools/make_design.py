@@ -94,14 +94,14 @@ def blocks(rows):
 
 THEMES = [
     ("Gunmetal (dark, the default)",
-     [("#c0c0c0", "Text on every surface, silver as in CU Unlock, in the apps and the portal."),
+     [("#c0c0c0", "Text on every surface, silver as in Compute Units, in the apps and the portal."),
       ("#606060", "Muted text: hints, placeholders and disabled buttons. It mixes the text and window colors."),
       ("#ffffff", "Text on the accent (selected rows and items)."),
       ("#7e97ad", "Links.")],
-     [("#000000", "Window and dialog background, and the selected tab. It is black, as in CU Unlock."),
+     [("#000000", "Window and dialog background, and the selected tab. It is black, as in Compute Units."),
       ("#22262a", "Text fields, lists, tables, tooltips, progress bars and scroll bars."),
       ("#292d32", "Every other row of a list or table."),
-      ("#1a1a1a", "The apps' pills and buttons, top of their sheen, as in CU Unlock. Scroll bar handles use it too."),
+      ("#1a1a1a", "The apps' pills and buttons, top of their sheen, as in Compute Units. Scroll bar handles use it too."),
       ("#0a0a0a", "The apps' pills and buttons, bottom of their sheen."),
       ("#4a5058", "The portal's pills and buttons, top of their sheen."),
       ("#3b4048", "The portal's pills and buttons, bottom of their sheen."),
@@ -128,14 +128,14 @@ THEMES = [
       ("#7d8389", "Silver outline, darker on the light theme: the border under the mouse, with the focus and of "
                   "the chosen tab or item.")]),
     ("Warm (dark)",
-     [("#c0c0c0", "Text on every surface, silver as in CU Unlock, in the apps and the portal."),
+     [("#c0c0c0", "Text on every surface, silver as in Compute Units, in the apps and the portal."),
       ("#606060", "Muted text: hints, placeholders and disabled buttons."),
       ("#1b1a18", "Text on the accent."),
       ("#b59a6e", "Links.")],
-     [("#000000", "Window and dialog background, and the selected tab. It is black, as in CU Unlock."),
+     [("#000000", "Window and dialog background, and the selected tab. It is black, as in Compute Units."),
       ("#292826", "Text fields, lists, tables, tooltips, progress bars and scroll bars."),
       ("#302e2b", "Every other row of a list or table."),
-      ("#1a1a1a", "The apps' pills and buttons, top of their sheen, as in CU Unlock. Scroll bar handles use it too."),
+      ("#1a1a1a", "The apps' pills and buttons, top of their sheen, as in Compute Units. Scroll bar handles use it too."),
       ("#0a0a0a", "The apps' pills and buttons, bottom of their sheen."),
       ("#57534d", "The portal's pills and buttons, top of their sheen."),
       ("#45423d", "The portal's pills and buttons, bottom of their sheen."),
@@ -291,7 +291,7 @@ FAMILIES = [
         ("#f57c00", "family", "Those buttons pressed or under the pointer."),
         ("#fdd835", "family", "Running."),
         ("#ffb74d", "tint", "Orange text on a dark surface. The check app uses it for warnings and errors, the log, "
-                            "in-game checks, history and scores. CU Unlock and Core Unlock use it for error "
+                            "in-game checks, history and scores. Compute Units and Cores and Threads use it for error "
                             "labels. SFTP Tools uses it for password advice not followed."),
         ("#ffd166", "brand", "DatStation's PS News symbol."),
         ("#ffd700", "brand", "PS5 PlayStation Quiz's gold: trophies and stars; `#c0c0c0` silver, `#cd7f32` bronze."),
@@ -421,7 +421,7 @@ QUIZ_TEXT = [
 QUIZ_BLOCKS = [
     ("#000000", "The window's background and the menu."),
     ("#111418", "Tiles and cards."),
-    ("#1a1a1a", "The top of a button's gradient, as CU Unlock's pills."),
+    ("#1a1a1a", "The top of a button's gradient, as Compute Units' pills."),
     ("#0a0a0a", "The bottom of a button's gradient."),
     ("#262b33", "The edge of tiles and cards."),
     ("#0b0d10", "Lists, tables and a pressed button."),

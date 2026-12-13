@@ -69,7 +69,8 @@ def _app_name(owner: str, apps: dict[str, App]) -> str:
 
 def _manual_link(source: ToolSource, apps: dict[str, App]) -> str:
     label = escape(_app_name(source.owner, apps))
-    url = DOCS_URL.format(app=quote(source.owner, safe="-"))
+    manual = apps[source.owner].manual if source.owner in apps else ""
+    url = SUITE_MANUAL_URL + manual if manual else DOCS_URL.format(app=quote(source.owner, safe="-"))
     if source.anchor:
         url += f"#{quote(source.anchor, safe='-')}"
     return f"<a href='{escape(url, quote=True)}'>{label}</a>"
@@ -803,7 +804,8 @@ class DependencyWindow(QMainWindow):
         self.system_parts: list[tuple[Source, ...] | None] = []     # per job; None until it is done
         self.system_cards: dict[str, SystemCard] = {}
         self.apps = apps
-        self._check = check or (lambda: check_all(_catalog(dependencies), tools, apps, INFO.user_agent))
+        self._check = check or (lambda: check_all(_catalog(dependencies), tools, apps, INFO.user_agent,
+                                                          CHECKOUT))
         self.cards: dict[str, DependencyCard] = {}
         self.tool_cards: dict[str, ExternalToolCard] = {}
 

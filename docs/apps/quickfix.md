@@ -45,7 +45,7 @@ listed in [PS5 Board Test](board.md#requirements). The RPM packages are installe
 layered with `rpm-ostree` and are active after a reboot (`systemctl reboot`); until then the tools of that group
 still show as missing. The tooltip of a group's pill says which one this board uses.
 
-The group **Prime95** is `mprime`, which no test uses: [PS5 Core Unlock](cores.md#longer-burn-in-mprime--rasdaemon)
+The group **Prime95** is `mprime`, which no test uses: [PS5 Cores and Threads](cores.md#longer-burn-in-mprime--rasdaemon)
 runs its torture test for a longer burn-in. The pill installs the release that mersenne.org's download page lists
 at that moment, compared with the SHA-256 listed there, into `~/mprime`, with a link in `~/.local/bin`. A newer
 release later shows in Nexus Dependencies as **Prime95 (mprime)**, and its **Update** installs it over the old one.
@@ -184,7 +184,7 @@ FAT, so any computer can open the USB drive.
     off works only on an argument this quickfix added. It puts back what was there, with a new backup. Both need a
     restart, which the quickfix advises and never does.
 
-**Bluetooth ERTM On** lets the board send files over Bluetooth, for example from the share window of PS5 CU Unlock.
+**Bluetooth ERTM On** lets the board send files over Bluetooth, for example from the share window of PS5 Cores and Threads.
 Sending a file needs ERTM, a Bluetooth mode. The kernel argument `bluetooth.disable_ertm=1` turns ERTM off. Sending then
 fails with "Unable to find service record".
 

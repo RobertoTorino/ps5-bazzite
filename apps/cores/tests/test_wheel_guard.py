@@ -8,7 +8,7 @@ from PyQt6.QtGui import QWheelEvent
 from PyQt6.QtWidgets import (QApplication, QComboBox, QPushButton, QScrollBar, QSlider, QSpinBox, QVBoxLayout,
                              QWidget)
 
-from cores_bisect.widgets import WheelGuard
+from cores_threads.widgets import WheelGuard
 
 
 def turn(widget: QWidget) -> bool:

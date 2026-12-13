@@ -50,7 +50,7 @@ GROUPS: tuple[Group, ...] = (
         Tool("vkmark", "vkmark", "41 (GPU load, when memtest_vulkan and vkpeak are missing)"),
         Tool("nvme", "nvme-cli", "10 (SMART health)"),
         Tool("fio", "fio", "43 (random 4K read)"),
-        Tool("umr", "umr", "21 (live CU masks), and PS5 CU Unlock needs it"),
+        Tool("umr", "umr", "21 (live CU masks), and PS5 Compute Units reads with it"),
     )),
     Group("--bins", "Binaries", "The latest releases from their GitHub projects, into ~/.local/bin.", (
         Tool("memtest_vulkan", "memtest_vulkan", "41 (GPU load and a VRAM error check)"),
@@ -61,7 +61,7 @@ GROUPS: tuple[Group, ...] = (
         Tool("speedtest", "Ookla speedtest", "44 (Internet Speed; speedtest-cli works too)"),
     )),
     Group("--mprime", "Prime95", "The latest mprime from mersenne.org, into ~/mprime, with a link in ~/.local/bin.", (
-        Tool("mprime", "mprime", "no test: PS5 Core Unlock's longer burn-in (load tool mprime)"),
+        Tool("mprime", "mprime", "no test: PS5 Cores and Threads' longer burn-in (load tool mprime)"),
     )),
     Group("--dev", "Development extras", LAYERED, (
         Tool("sqlite3", "sqlite", "no test: the app's history database, during development"),

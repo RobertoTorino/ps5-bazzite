@@ -97,7 +97,7 @@ Every tint of each hue in the PS5 Bazzite Suite, and why it is there. *The famil
 | ![#ef6c00](design/colors/block-ef6c00.svg) | `#ef6c00` | the family | Warn and bad: failed, an error or a problem. The buttons that delete use it too, and a toggle button while its state is on. |
 | ![#f57c00](design/colors/block-f57c00.svg) | `#f57c00` | the family | Those buttons pressed or under the pointer. |
 | ![#fdd835](design/colors/block-fdd835.svg) | `#fdd835` | the family | Running. |
-| ![#ffb74d](design/colors/block-ffb74d.svg) | `#ffb74d` | text tint | Orange text on a dark surface. The check app uses it for warnings and errors, the log, in-game checks, history and scores. CU Unlock and Core Unlock use it for error labels. SFTP Tools uses it for password advice not followed. |
+| ![#ffb74d](design/colors/block-ffb74d.svg) | `#ffb74d` | text tint | Orange text on a dark surface. The check app uses it for warnings and errors, the log, in-game checks, history and scores. Compute Units and Cores and Threads use it for error labels. SFTP Tools uses it for password advice not followed. |
 | ![#ffd166](design/colors/block-ffd166.svg) | `#ffd166` | brand or icon | DatStation's PS News symbol. |
 | ![#ffd700](design/colors/block-ffd700.svg) | `#ffd700` | brand or icon | PS5 PlayStation Quiz's gold: trophies and stars; `#c0c0c0` silver, `#cd7f32` bronze. |
 | ![#ffff00](design/colors/block-ffff00.svg) | `#ffff00` | hardware | The color wheel's yellow. |
@@ -149,7 +149,7 @@ Gunmetal, Silver and Warm.
 
 Text colors:
 
-- `#c0c0c0` Text on every surface, silver as in CU Unlock, in the apps and the portal.
+- `#c0c0c0` Text on every surface, silver as in Compute Units, in the apps and the portal.
 
   ![Sample text in #c0c0c0](design/colors/text-c0c0c0.svg)
 
@@ -169,10 +169,10 @@ Background colors:
 
 | Color | Hex | Used for |
 | --- | --- | --- |
-| ![#000000](design/colors/block-000000.svg) | `#000000` | Window and dialog background, and the selected tab. It is black, as in CU Unlock. |
+| ![#000000](design/colors/block-000000.svg) | `#000000` | Window and dialog background, and the selected tab. It is black, as in Compute Units. |
 | ![#22262a](design/colors/block-22262a.svg) | `#22262a` | Text fields, lists, tables, tooltips, progress bars and scroll bars. |
 | ![#292d32](design/colors/block-292d32.svg) | `#292d32` | Every other row of a list or table. |
-| ![#1a1a1a](design/colors/block-1a1a1a.svg) | `#1a1a1a` | The apps' pills and buttons, top of their sheen, as in CU Unlock. Scroll bar handles use it too. |
+| ![#1a1a1a](design/colors/block-1a1a1a.svg) | `#1a1a1a` | The apps' pills and buttons, top of their sheen, as in Compute Units. Scroll bar handles use it too. |
 | ![#0a0a0a](design/colors/block-0a0a0a.svg) | `#0a0a0a` | The apps' pills and buttons, bottom of their sheen. |
 | ![#4a5058](design/colors/block-4a5058.svg) | `#4a5058` | The portal's pills and buttons, top of their sheen. |
 | ![#3b4048](design/colors/block-3b4048.svg) | `#3b4048` | The portal's pills and buttons, bottom of their sheen. |
@@ -221,7 +221,7 @@ Background colors:
 
 Text colors:
 
-- `#c0c0c0` Text on every surface, silver as in CU Unlock, in the apps and the portal.
+- `#c0c0c0` Text on every surface, silver as in Compute Units, in the apps and the portal.
 
   ![Sample text in #c0c0c0](design/colors/text-c0c0c0.svg)
 
@@ -241,10 +241,10 @@ Background colors:
 
 | Color | Hex | Used for |
 | --- | --- | --- |
-| ![#000000](design/colors/block-000000.svg) | `#000000` | Window and dialog background, and the selected tab. It is black, as in CU Unlock. |
+| ![#000000](design/colors/block-000000.svg) | `#000000` | Window and dialog background, and the selected tab. It is black, as in Compute Units. |
 | ![#292826](design/colors/block-292826.svg) | `#292826` | Text fields, lists, tables, tooltips, progress bars and scroll bars. |
 | ![#302e2b](design/colors/block-302e2b.svg) | `#302e2b` | Every other row of a list or table. |
-| ![#1a1a1a](design/colors/block-1a1a1a.svg) | `#1a1a1a` | The apps' pills and buttons, top of their sheen, as in CU Unlock. Scroll bar handles use it too. |
+| ![#1a1a1a](design/colors/block-1a1a1a.svg) | `#1a1a1a` | The apps' pills and buttons, top of their sheen, as in Compute Units. Scroll bar handles use it too. |
 | ![#0a0a0a](design/colors/block-0a0a0a.svg) | `#0a0a0a` | The apps' pills and buttons, bottom of their sheen. |
 | ![#57534d](design/colors/block-57534d.svg) | `#57534d` | The portal's pills and buttons, top of their sheen. |
 | ![#45423d](design/colors/block-45423d.svg) | `#45423d` | The portal's pills and buttons, bottom of their sheen. |
@@ -514,7 +514,7 @@ Background colors:
 | --- | --- | --- |
 | ![#000000](design/colors/block-000000.svg) | `#000000` | The window's background and the menu. |
 | ![#111418](design/colors/block-111418.svg) | `#111418` | Tiles and cards. |
-| ![#1a1a1a](design/colors/block-1a1a1a.svg) | `#1a1a1a` | The top of a button's gradient, as CU Unlock's pills. |
+| ![#1a1a1a](design/colors/block-1a1a1a.svg) | `#1a1a1a` | The top of a button's gradient, as Compute Units' pills. |
 | ![#0a0a0a](design/colors/block-0a0a0a.svg) | `#0a0a0a` | The bottom of a button's gradient. |
 | ![#262b33](design/colors/block-262b33.svg) | `#262b33` | The edge of tiles and cards. |
 | ![#0b0d10](design/colors/block-0b0d10.svg) | `#0b0d10` | Lists, tables and a pressed button. |
@@ -861,7 +861,7 @@ Every app has the icon of its category. `icons/categories.toml` assigns them, an
 | <img src="icons/gaming/gaming-128.png" width="64" alt=""> | Gaming | PS5 DatStation (`datstation`)<br>PS5 KytyPS5 Manager (`kytyps5`)<br>PS5 PCSX2 Manager (`pcsx2`)<br>PS5 PPSSPP Manager (`ppsspp`)<br>PS5 PlayStation Quiz (`quiz`)<br>PS5 RPCS3 Manager (`rpcs3`)<br>PS5 Vita3K Manager (`vita3k`)<br>PS5 Xenia Manager (`xenia`)<br>PS5 shadPS4 Manager (`shadps4`)<br>Remote Play (`remoteplay`)<br>XBOX Remote Play (`clb`) |
 | <img src="icons/graphics/graphics-128.png" width="64" alt=""> | Graphics | PS5 Upscaler Manager (`upscaler`) |
 | <img src="icons/management/management-128.png" width="64" alt=""> | Management | PS5 Bluetooth Manager (`bluetooth`)<br>PS5 CEC Manager (`cec`)<br>PS5 Controller Manager (`controller`)<br>PS5 Password Manager (`password`)<br>PS5 SFTP Manager (`sftp`)<br>PS5 Screen Manager (`turing`)<br>PS5 Webcam Manager (`webcam`) |
-| <img src="icons/sustainable/sustainable-128.png" width="64" alt=""> | Sustainable | PS5 Board Test (`board`)<br>PS5 CU Unlock (`compute`)<br>PS5 Core Unlock (`cores`)<br>PS5 Fan Controller (`fan`)<br>PS5 GPU Manager (`gpu`)<br>PS5 Memory Manager (`vram`)<br>PS5 SSD Check (`ssd`)<br>PS5 System Overlay (`overlay`) |
+| <img src="icons/sustainable/sustainable-128.png" width="64" alt=""> | Sustainable | PS5 Board Test (`board`)<br>PS5 Compute Units (`compute`)<br>PS5 Cores and Threads (`cores`)<br>PS5 Fan Controller (`fan`)<br>PS5 GPU Manager (`gpu`)<br>PS5 Memory Manager (`vram`)<br>PS5 SSD Check (`ssd`)<br>PS5 System Overlay (`overlay`) |
 | <img src="icons/system/system-128.png" width="64" alt=""> | System | PS5 Quickfix (`quickfix`) |
 
 ### The portal's symbols
@@ -953,9 +953,9 @@ Characters of the font that the apps use as icons in labels and buttons.
 | Nexus Installer Tests | ✓ ✗ |
 | Nexus Release Tool | ● ↓ ↑ |
 | PS5 Board Test | ✔ ✖ ✕ ⚠ ▶ ■ ↓ ↑ › 💡 🎮 |
-| PS5 CU Unlock | ■ |
+| PS5 Compute Units | ■ ● |
 | PS5 Controller Manager | ✓ ✕ › △ ○ □ |
-| PS5 Core Unlock | ✔ ✖ ▶ ■ |
+| PS5 Cores and Threads | ■ |
 | PS5 DatStation | ← ○ □ ◇ ◆ |
 | PS5 GPU Manager | ✔ ✖ ⚠ ▶ ● |
 | PS5 Memory Manager | ✔ ✖ ▶ ■ ● |

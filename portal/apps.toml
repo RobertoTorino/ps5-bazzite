@@ -252,48 +252,30 @@ detect = ["~/.local/bin/ps5-fan-controller"]
 launch = [["Open", "~/.local/bin/ps5-fan-controller"]]
 
 [apps.compute]
-name = "PS5 CU Unlock"
-summary = "See which CUs of the GPU run and which are locked. The unlock test is not adapted to the PS5 yet."
+name = "PS5 Compute Units"
+summary = "See which compute units of the GPU run and which are locked."
 tag = "ps5-compute-v3.0.1"
 sha256 = "1decb098bcb5ee002cd6ad547f866a7e5a983a0a3927afe00f7a03aa4ba3f7d8"
 required = false
-changes_board = true
-board_change = """
-On a PS5 this version only reads. The scan reads three GPU registers with umr, as root. umr's database does not
-know the PS5's GPU, so root makes a corrected copy of it in /run/ps5-cu-umr-db. That folder is gone after a restart.
-No GPU register is written. The test and the unlock write GPU registers, and they are not adapted to the PS5 yet,
-so the app does not run them and installs no service. Nothing is written to the firmware, the loader's files or the
-kernel's arguments.
-"""
+changes_board = false
 category = "sustainable"
-install = ["bash packaging/bazzite/install-bisect-gui.sh"]
-uninstall = ["bash packaging/bazzite/uninstall-bisect-gui.sh", "bash packaging/bazzite/uninstall-gui.sh"]
-detect = ["~/.local/bin/ps5-bisect-gui"]
-launch = [["Open", "~/.local/bin/ps5-bisect-gui"]]
+install = ["bash packaging/bazzite/install-app.sh"]
+uninstall = ["bash packaging/bazzite/uninstall-app.sh", "bash packaging/bazzite/uninstall-unlock-window.sh"]
+detect = ["~/.local/bin/ps5-compute-units", "~/.local/bin/ps5-bisect-gui"]
+launch = [["Open", "~/.local/bin/ps5-compute-units"]]
 
 [apps.cores]
-name = "PS5 Core Unlock"
-summary = "Tell bad CPU cores apart from an unstable core unlock, before you persist the 8C/16T unlock."
+name = "PS5 Cores and Threads"
+summary = "See the CPU's cores and threads, and test each core under load."
 tag = "ps5-cores-v3.0.0"
 sha256 = "0a570b925853b681df7b8327b71d9ebd0d1bf03c42e3558d0085ab2df0e33bcc"
 required = false
-changes_board = true
-board_change = """
-The app sends the SoC's SMU one mailbox message over PCI configuration space with setpci. The message sets the core
-presence mask to 0xFF in the SMU's own memory. The governor's service shares the mailbox, so the app stops it around
-the message and starts it again. The mask takes effect on the next warm reboot and survives warm reboots. A full
-power off reverts it to the stock 6 cores. The 8 cores stay across power offs only through the root service that
-Core Unlock installs, ps5-cores-unlock.service. After a cold boot the service sends the message again and
-warm-reboots once. A guard keeps it from reboot loops. Nothing is written to the BIOS, the firmware, the CMOS or the
-kernel's arguments. Uninstall in Core Unlock disables the service and removes its files. The cores stay on until the
-next full power off, and after it the board is stock. Core Unlock restarts the board after the core unlock, and
-between its rounds when Same boot is off. It counts down 15 seconds first, and Pause stops it.
-"""
+changes_board = false
 category = "sustainable"
 install = ["bash install.sh"]
 uninstall = ["bash install.sh --uninstall"]
-detect = ["~/.local/bin/ps5-cores-bisect-gui"]
-launch = [["Open", "~/.local/bin/ps5-cores-bisect-gui"]]
+detect = ["~/.local/bin/ps5-cores-threads", "~/.local/bin/ps5-cores-bisect-gui"]
+launch = [["Open", "~/.local/bin/ps5-cores-threads"]]
 
 [apps.gpu]
 name = "PS5 GPU Manager"
