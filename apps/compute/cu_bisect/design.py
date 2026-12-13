@@ -21,6 +21,7 @@ BLACK = Theme("Black", True, window=share.WINDOW, base="#050505", alt="#0c0c0c",
               outline=share.TEXT, menu=share.WINDOW)        # a black menu, a right-click one too
 
 ACCENT = BLACK.accent
+SYMBOL, SYMBOL_TEXT, SYMBOL_EDGE = share.WINDOW, share.TEXT, share.EDGE    # the round symbols (InfoButton and others)
 OUTLINE = theme.outline(BLACK)
 HOVER_STYLESHEET = (
     "QPushButton:hover, QCheckBox:hover, QComboBox:hover, QSpinBox:hover, QLineEdit:hover {"

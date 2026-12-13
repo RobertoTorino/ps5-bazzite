@@ -438,7 +438,7 @@ number of lines it covers.
 | 23 | IOMMU                     | Counts IOMMU groups. By default leave the IOMMU off. If it is on and you experience an unstable system, turn it off again with `amd_iommu=off` in `cmdline.txt` ([Boot Command Line](quickfix.md#boot-command-line) quickfix). |
 | 24 | CPU Mitigations           | Whether `mitigations=off` is on the kernel command line (the ps5-linux default, for speed; a choice, not a fault) and what the CPU reports per vulnerability; the [Boot Command Line](quickfix.md#boot-command-line) quickfix edits `cmdline.txt`. |
 | 25 | CPU Core and Thread Count | Reports cores and threads: the PS5's CPU has 8 cores and 16 threads.            |
-| 26 | CPU Power Management      | The PS5 has no cpufreq: the CPU clock now, and the boost of ps5-linux-tools (`ps5boost.service`, 3.5 GHz) when installed. |
+| 26 | CPU Power Management      | The kernel's cpufreq driver when it has one (`ps5-cpufreq`), the CPU clock now, and the boost of ps5-linux-tools (`ps5boost.service`, 3.5 GHz) when installed. |
 
 ### Stability and thermals
 
@@ -446,7 +446,7 @@ number of lines it covers.
 |----|-------------------------------|-------------------------------------------------------------------------------|
 | 22 | Hardware Sensors              | `ps5_fan` (the SoC and mainboard temperatures, the fan's duty, mode and curve), `k10temp` (CPU), the GPU (ps5-linux kernel 7.3.1 and later) and NVMe. The SoC from 85 °C and the CPU from 85 °C are a warning. |
 | 27 | Handheld Daemon               | Confirms `hhd.service` is masked: the PS5 has no handheld controls and it can cause micro-stuttering. |
-| 28 | Suspend Targets               | Whether the kernel can suspend (s2idle), whether systemd may, the sleep hooks and the suspends since boot. |
+| 28 | Suspend Targets               | Whether the kernel can suspend (s2idle), whether systemd may, the sleep hooks and the suspends since boot. Warns when a suspend failed. |
 | 40 | Power Delivery and Throttling | The GPU's clock ceiling and temperature limit, and the kernel's throttle and power messages. The PS5 gives no GPU power reading. |
 
 The fan's control, with a thermal guard, is [PS5 Fan Controller](fan.md).

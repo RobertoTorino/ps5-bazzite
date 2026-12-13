@@ -5,16 +5,20 @@
 # PS5 CU Unlock
 
 !!! warning "Changes the board"
-    For the CU unlock, the app writes the GPU's shader array and WGP mask registers with umr. It does so as root, while
-    the driver runs. The registers are volatile. Any reboot puts the stock 24 CUs back, and nothing is burned into the
-    chip. The unlock stays across reboots and power offs only through the root service that CU Unlock installs. That
-    service is ps5-cu-unlock.service, with the masks in /etc/ps5-cu-bisect. It writes the registers again early at
-    every boot. Nothing is written to the BIOS, the firmware, the CMOS or the kernel's arguments. Uninstall in CU Unlock
-    disables the service and removes its files. The unlock then lasts until the next reboot, and after it the board is
-    stock. CU Unlock runs every attempt of a test in one boot by default, and writes the board's own masks back between
-    attempts. With Same boot off, it asks once and then restarts the board by itself after each attempt. While such a
-    test runs, an autostart entry opens the window again after each login. The entry goes when the test ends, is paused
-    or is removed with the app.
+    On a PS5 this version only reads. The scan reads three GPU registers with umr, as root. umr's database does not
+    know the PS5's GPU, so root makes a corrected copy of it in /run/ps5-cu-umr-db. That folder is gone after a restart.
+    No GPU register is written. The test and the unlock write GPU registers, and they are not adapted to the PS5 yet,
+    so the app does not run them and installs no service. Nothing is written to the firmware, the loader's files or the
+    kernel's arguments.
+
+!!! note "On a PS5, for now"
+    This version does one thing on a PS5: the **scan**. It shows which WGPs of your GPU run and which are locked, and
+    it writes nothing. On the PS5 it was made on, a CFI-1100A, 36 of the 40 CUs run and two WGPs are locked (read on
+    13-12-2026). The scan cannot tell whether the CUs that run are sound. A load test tells that.
+
+    The rest of this chapter describes the test and the unlock as bc250-bazzite has them, with that board's 24 stock
+    CUs and its GPU governor. They are not adapted to the PS5 yet and not tried on one, so the app stops after the
+    scan and its window offers no test. `umr` comes with `sudo dnf install umr` on an image without `rpm-ostree`.
 
 PS5 CU Unlock tells **bad CUs** apart from an **unstable CU unlock** on the AMD PS5 (Cyan Skillfish, gfx1013).
 A CU is a compute unit of the GPU. CUs come in pairs, and a pair is a WGP.

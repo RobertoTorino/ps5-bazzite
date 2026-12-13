@@ -1,3 +1,8 @@
+Changelog: 13-12-2026 13:53:00
+
+Changed. copy.md's line of CU Unlock says what the app does on a PS5 now: it shows which compute units run and which
+are locked, and the unlock test is on its way (owner, 13-12-2026).
+
 Changelog: 13-12-2026 06:34:43
 
 Fixed. install.sh makes the checkout's dev venv when there is none (tools/dev-venv.sh), so the installed app

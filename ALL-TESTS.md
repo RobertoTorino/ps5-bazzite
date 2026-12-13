@@ -4,17 +4,17 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-3807 test functions (4177 cases counting the parametrized ones) in 43 test folders, and 44 installer tests.
+3819 test functions (4189 cases counting the parametrized ones) in 43 test folders, and 44 installer tests.
 
 ## Summary
 
 | Test folder | Files | Tests | Time |
 |---|---|---|---|
 | [apps/bluetooth](#appsbluetooth) | 3 | 35 | 0.4 s |
-| [apps/board](#appsboard) | 4 | 35 | 1.8 s |
+| [apps/board](#appsboard) | 5 | 41 | 1.8 s |
 | [apps/cec](#appscec) | 8 | 68 | 0.7 s |
 | [apps/clb](#appsclb) | 13 | 92 | 2.8 s |
-| [apps/compute](#appscompute) | 12 | 104 |  |
+| [apps/compute](#appscompute) | 13 | 110 |  |
 | [apps/controller](#appscontroller) | 13 | 165 | 5.8 s |
 | [apps/cores](#appscores) | 9 | 64 |  |
 | [apps/datstation](#appsdatstation) | 5 | 25 | 2.1 s |
@@ -53,7 +53,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/website](#devwebsite) | 2 | 31 |  |
 | [portal](#portal) | 20 | 257 | 30.2 s |
 | [tools](#tools) | 47 | 273 | 10.2 s |
-| **All** | | **3807** | **153 s** |
+| **All** | | **3819** | **153 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a container, Python 3.12 and the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the shell checks (shellcheck), the native build (FFmpeg) and the wiki. A push runs the jobs of what it changed, not all of them.
 
@@ -152,7 +152,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/board
 
-35 tests in 4 files, 1.8 s in a local run.
+41 tests in 5 files, 1.8 s in a local run.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -167,6 +167,12 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_log_advice.py` | `test_a_line_counts_for_the_first_pattern_only` |  | 0.1 s | A line counts for the first pattern only. |
 | `test_log_advice.py` | `test_failed_unit_gets_its_own_commands` |  | 0.1 s | Failed unit gets its own commands. |
 | `test_log_advice.py` | `test_unknown_lines_are_grouped_by_program` |  | 0.1 s | Unknown lines are grouped by program. |
+| `test_monitor_gpu.py` | `test_a_full_load_reads_as_a_full_load` |  |  | A full load reads as a full load. |
+| `test_monitor_gpu.py` | `test_one_snapshot_between_two_frames_does_not_make_it_zero` |  |  | One snapshot between two frames does not make it zero. |
+| `test_monitor_gpu.py` | `test_idle` |  |  | Idle. |
+| `test_monitor_gpu.py` | `test_an_unpatched_value_or_another_layout_falls_back` |  |  | An unpatched value or another layout falls back. |
+| `test_monitor_gpu.py` | `test_the_kernels_own_sensor_comes_first` |  |  | The kernels own sensor comes first. |
+| `test_monitor_gpu.py` | `test_without_the_governors_mount_the_file_is_not_trusted` |  |  | Without the governors mount the file is not trusted. |
 | `test_smoke.py` | `test_constants_come_from_core` |  |  | Constants come from core. |
 | `test_smoke.py` | `test_settings_file_unchanged` |  | 0.1 s | Settings file unchanged. |
 | `test_smoke.py` | `test_main_window_builds` |  | 0.7 s | Main window builds. |
@@ -368,7 +374,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/compute
 
-104 tests in 12 files.
+110 tests in 13 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -377,6 +383,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_busy.py` | `test_the_busier_engine_counts_and_load_stops_at_100` |  |  | Also where the locale writes EPOCHREALTIME with a comma (24-11-2026: the result was 0 at random there). |
 | `test_design.py` | `test_black_and_silver` |  |  | Black and silver. |
 | `test_design.py` | `test_share_window_takes_the_colors` |  |  | Share window takes the colors. |
+| `test_design.py` | `test_the_symbols_take_the_background_silver_and_a_thin_line` |  |  | The symbols take the background silver and a thin line. |
 | `test_gate.py` | `test_cu_counts_and_levels` |  |  | Cu counts and levels. |
 | `test_gate.py` | `test_no_results` |  |  | No results. |
 | `test_gate.py` | `test_a_fully_retested_mask_is_accepted` |  |  | A fully retested mask is accepted. |
@@ -387,6 +394,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_help_page.py` | `test_text_is_escaped_and_an_empty_help_says_so` |  |  | Text is escaped and an empty help says so. |
 | `test_main_window.py` | `test_the_suite_header` |  |  | The suite header. |
 | `test_main_window.py` | `test_a_new_window_starts_at_the_scan` |  |  | A new window starts at the scan. |
+| `test_main_window.py` | `test_a_scan_that_says_the_tests_are_not_ready_offers_no_test` |  |  | A scan that says the tests are not ready offers no test. |
 | `test_main_window.py` | `test_a_scan_shows_the_board_and_offers_the_test` |  |  | A scan shows the board and offers the test. |
 | `test_main_window.py` | `test_what_blocks_the_test` |  |  | What blocks the test. |
 | `test_main_window.py` | `test_start_asks_once_then_runs_the_safety_check` |  |  | Start asks once then runs the safety check. |
@@ -450,6 +458,10 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_progress.py` | `test_the_unlock_is_on_only_when_saved_before_this_boot` |  |  | The unlock is on only when saved before this boot. |
 | `test_progress.py` | `test_the_speed_of_a_mask_follows_the_measured_scores` |  |  | 4 CUs for each WGP in the smaller shader engine: within 1 % of what the board scored. |
 | `test_progress.py` | `test_every_count_above_the_highest_level_is_offered_with_its_best_rows` |  |  | Every count above the highest level is offered with its best rows. |
+| `test_ps5_scan.py` | `test_the_bisect_script_stops_after_the_scan_before_any_write` |  |  | The bisect script stops after the scan before any write. |
+| `test_ps5_scan.py` | `test_the_bisect_script_looks_for_the_ps5_gpu_not_the_bc250s` |  |  | The bisect script looks for the ps5 gpu not the bc250s. |
+| `test_ps5_scan.py` | `test_the_live_masks_leave_out_the_wgps_that_cc_marks_inactive` |  |  | Read on a PS5, 13-12-2026: SPI is 0xffff on every row, CC is 0xffe00000 on SH0 and 0xfff00000 on SH1. |
+| `test_ps5_scan.py` | `test_the_unlock_script_writes_and_installs_nothing_on_a_ps5` |  |  | The unlock script writes and installs nothing on a ps5. |
 | `test_results.py` | `test_round_trip` |  |  | Round trip. |
 | `test_results.py` | `test_older_file_with_logs_loads` |  |  | A file shared before 02-12-2026 also holds the logs. |
 | `test_results.py` | `test_boot_files_and_folders_stay_out` |  |  | Boot files and folders stay out. |

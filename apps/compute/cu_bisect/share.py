@@ -47,9 +47,9 @@ function hold(w) {
 workspace.windowList().forEach(hold);
 workspace.windowAdded.connect(hold);
 """
-# The trial design's colors (owner, 02-12-2026: black, silver text), here so the share window needs no Qt import.
-# design.py builds the window's theme from them.
-WINDOW, TEXT, EDGE, BUTTON, BUTTON_DOWN = "#000000", "#c0c0c0", "#3a3a3a", "#1a1a1a", "#0a0a0a"
+# The trial design's colors (owner, 02-12-2026: black, silver text; 03-12-2026: lines #333333), here so the share
+# window needs no Qt import. design.py builds the window's theme from them.
+WINDOW, TEXT, EDGE, BUTTON, BUTTON_DOWN = "#000000", "#c0c0c0", "#333333", "#1a1a1a", "#0a0a0a"
 
 MAIN_QML = """\
 // SPDX-License-Identifier: GPL-3.0-or-later

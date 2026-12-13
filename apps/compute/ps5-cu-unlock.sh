@@ -42,6 +42,10 @@ INSTALL_PATH=/usr/local/sbin/ps5-cu-unlock.sh
 UNIT_NAME=ps5-cu-unlock.service
 UNIT_PATH="/etc/systemd/system/$UNIT_NAME"
 ASIC="${UMR_ASIC:-cyan_skillfish.gfx1013}"
+# The writes below are bc250-bazzite's, made for the BC-250 (GPU 1002:13fe). On a PS5 (1002:13fb) umr needs a
+# corrected copy of its database and the locked WGPs are marked in another register (read on a PS5, 13-12-2026).
+# Until the writes are adapted and tried on a PS5, this script writes nothing there and installs no boot unlock.
+NOT_ADAPTED="the CU unlock is not adapted to the PS5 yet. No register was written and nothing was installed. The scan in CU Unlock reads the live masks."
 REG_CC="mmCC_GC_SHADER_ARRAY_CONFIG"
 REG_SPI="mmSPI_PG_ENABLE_STATIC_WGP_MASK"
 REG_RLC="mmRLC_PG_ALWAYS_ON_WGP_MASK"
@@ -92,6 +96,7 @@ umr_failed() { grep -Eqi '(\[ERROR\]|error|failed|invalid|unknown|cannot|no such
 
 # ----------------------------------------------------------------- apply ---
 apply_masks() { # masks (must run as root)
+  die "$NOT_ADAPTED"
   (( EUID == 0 )) || die "writing GPU registers needs root. Run with sudo."
   [[ $1 =~ $MASK_RE ]] || die "masks must look like 0x0f,0x0f,0x0f,0x0f, with 3, 4 or 5 WGPs on every row."
   validate_mask "$1"
@@ -139,6 +144,7 @@ apply_masks() { # masks (must run as root)
 
 # --------------------------------------------------------- install/remove --
 install_service() { # masks
+  die "$NOT_ADAPTED"
   (( EUID == 0 )) || die "--install needs root: sudo $0 --install $1"
   [[ $1 =~ $MASK_RE ]] || die "masks must look like 0x0f,0x0f,0x0f,0x0f, with 3, 4 or 5 WGPs on every row."
   validate_mask "$1"
@@ -199,6 +205,8 @@ status() {
     active=$(systemctl is-active "$UNIT_NAME" 2>/dev/null); [[ -n $active ]] || active="inactive"
     say "Service: $enabled, $active"
   fi
+  say "Live masks: the scan in CU Unlock reads them (ps5-cu-bisect.sh --scan). This script cannot read a PS5's GPU yet."
+  return 0
   local UMR; UMR=$(find_umr) || return 0
   local UMR_I=() BDF INST i v out=() AS_ROOT=()
   if (( EUID == 0 )); then

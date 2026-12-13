@@ -13,7 +13,7 @@ from PyQt6.QtWidgets import QLabel, QMessageBox
 from cu_bisect import __version__ as BISECT_VERSION
 from cu_bisect import gate, main_window, progress, resume
 from cu_bisect.session import ScriptSession
-from cu_bisect.widgets import Pill, RoundedToolTip
+from cu_bisect.widgets import Pill, RoundedToolTip, RoundSymbol
 
 SCRIPT = "/opt/test/ps5-cu-bisect.sh"
 UNLOCK = "/opt/test/ps5-cu-unlock.sh"
@@ -100,7 +100,7 @@ def test_the_suite_header(qapp, results):
     assert any(label.text() == "PS5 CU Unlock" for label in labels)        # no version in the title
     assert f"Version {BISECT_VERSION}" in w.info.text_                      # it is in the info symbol
     assert [b.caption.text() for b in w.boxes] == ["Active now", "Boot unlock", "Attempts done", "Test"]
-    assert "background" in w.info.styleSheet()                  # the filled info symbol
+    assert isinstance(w.info, RoundSymbol)                      # the round info symbol
     assert w.refresh_button.text() == "\u21bb" and w.refresh_button.width() == w.info.width()
     assert [b.title.text() for b in w.step_boxes][1:] == ["Step 2 · Safety check", "Step 3 · Test each WGP",
                                                          "Step 4 · Choose and install"]
@@ -113,6 +113,20 @@ def test_a_new_window_starts_at_the_scan(qapp, results, runs):
     assert pills(w) == [("Scan", True), ("Help", True), ("Load", True)]
     w.pill("Scan").click()
     assert runs == [["--scan"]]
+
+
+def test_a_scan_that_says_the_tests_are_not_ready_offers_no_test(qapp, results, runs):
+    w = window()
+    w.job = "scan"
+    for name, value in {**SCAN, "live": "0x1f,0x0f,0x1f,0x0f", "clock-max": "2230", "tests": "no"}.items():
+        w._on_notice(["scan", name, value])
+    w._on_finished(0)
+    text = w.text.text()
+    assert w.active_box.value.text() == "36 CUs"
+    assert "runs 36 of 40 CUs. 18 WGPs are on and 2 are locked" in text
+    assert "not adapted to the PS5 yet" in text and "2230 MHz" in text
+    assert pills(w)[0] == ("Start test", False)
+    assert "the scan is as far as CU Unlock goes for now" in w.todo.text()
 
 
 def test_a_scan_shows_the_board_and_offers_the_test(qapp, results, runs):

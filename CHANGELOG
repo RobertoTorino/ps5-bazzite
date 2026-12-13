@@ -1,3 +1,11 @@
+Changelog: 13-12-2026 13:53:00
+
+Changed. The wiki's chapter of PS5 CU Unlock opens with what the app does on a PS5 now: the scan, which only reads
+(owner, 13-12-2026). Its box is the new board_change text of apps.toml, and a note says that the rest of the chapter
+describes the test and the unlock of bc250-bazzite, which the app does not run on a PS5 yet. The README, the wiki's
+apps list and IMPROVEMENTS.md carry the app's new summary. The chapter of PS5 Board Test has the new texts of tests
+26 and 28. ALL-TESTS.md lists the new tests of both apps.
+
 Changelog: 13-12-2026 06:34:43
 
 Added. tools/dev-venv.sh makes the checkout's dev venv, .venv-linux with everything in requirements-dev.txt (owner,

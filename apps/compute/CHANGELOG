@@ -1,3 +1,23 @@
+Changelog: 13-12-2026 13:47:26
+
+Changed. On a PS5 the scan reads the GPU, and nothing after the scan runs (owner, 13-12-2026, from the comparison with
+bc250-bazzite). ps5-cu-bisect.sh looks for the PS5's GPU, 1002:13fb, where it asked for the BC-250's. umr 1.0.11 does
+not know that GPU and names a file its database lacks, so the script gives umr a corrected copy of the database in
+/run, made by root. The live masks are the SPI masks without the WGPs that CC_GC_SHADER_ARRAY_CONFIG marks inactive:
+a PS5 marks its locked WGPs only there. The scan shows the ceiling of the GPU clock from ps5-gpufreq, and says dnf
+for umr on an image without rpm-ostree. The steps after the scan write registers and are bc250-bazzite's, not tried
+on a PS5: the script stops before them, ps5-cu-unlock.sh writes and installs nothing, and the window says so and
+offers no test. With tests of all of this. The scan ran on a PS5 on 13-12-2026, from a terminal: 36 CUs, masks
+0x1f,0x0f,0x1f,0x0f, read with the corrected copy. The window is seen in a picture made without a screen, with
+those masks, not in the installed app.
+
+Changelog: 13-12-2026 13:34:38
+
+Changed. The design of BC-250 CU Unlock of 03-12-2026 (owner, 13-12-2026, from the comparison with bc250-bazzite).
+The info, refresh and share symbols are three equal round symbols of 28 px, black with a silver sign and a thin
+line, drawn by RoundSymbol. The lines in the window and in the share window are #333333, where they were #3a3a3a.
+With the tests of the symbols. Seen in a picture made without a screen, not in the installed app.
+
 Changelog: 11-12-2026 17:11:01
 
 Release 3.0.0.

@@ -21,7 +21,7 @@
 | 16 | PS5 SSD Check | Inspect drive health and information exposed by Bazzite; run an optional filesystem speed test. | | |
 | 17 | PS5 System Overlay | A small always-on-top window with the PS5's live CPU, GPU, memory, fan and temperature values. | | |
 | 18 | PS5 Fan Controller | The PS5's temperatures and fan, and a thermal guard that warns, cools and shuts down cleanly at a critical temperature. | | |
-| 19 | PS5 CU Unlock | Tell bad CUs apart from an unstable CU unlock, and apply a tested unlock. | | |
+| 19 | PS5 CU Unlock | See which CUs of the GPU run and which are locked. The unlock test is not adapted to the PS5 yet. | | |
 | 20 | PS5 Core Unlock | Tell bad CPU cores apart from an unstable core unlock, before you persist the 8C/16T unlock. | | |
 | 21 | PS5 GPU Manager | Manage the cyan-skillfish GPU governor, with tuning, safe points, profiles and backups. | | |
 | 22 | PS5 CEC Manager | Turn the TV on and off with the PS5, switch its input and use its remote, over HDMI-CEC. | | |

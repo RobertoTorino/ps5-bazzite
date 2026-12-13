@@ -175,8 +175,8 @@ class SystemTelemetry:
 
     Heat and memory pressure are what spoil long sessions, and neither showed up in the game logs before: the CPU
     temperature and the fan live in hwmons of their own, so every hwmon is scanned once at start-up. On the PS5 the
-    fan (ps5_fan) reports its duty, not RPM, together with the SoC temperature, and there is no cpufreq: the CPU
-    clock comes from /proc/cpuinfo."""
+    fan (ps5_fan) reports its duty, not RPM, together with the SoC temperature. The CPU clock comes from /proc/cpuinfo,
+    with or without a cpufreq driver."""
 
     CPU_HWMON = ("k10temp", "zenpower", "coretemp")
 

@@ -86,7 +86,7 @@ asks before it installs or opens them. Every change is software-only, and you ca
 | ssd | Know how your drives are doing. Their health and details, with an optional speed test. |
 | overlay | Your vitals, always in sight. CPU, GPU, memory, fan and temperatures in a window on top. |
 | fan | Stay cool under load. A thermal guard warns, cools and shuts down cleanly at a critical temperature. |
-| compute | Unlock more compute units with confidence. It tells bad CUs apart from an unstable unlock. |
+| compute | See which compute units of your GPU run and which are locked. The unlock test is on its way to the PS5. |
 | cores | Go for 8 cores and 16 threads. It finds bad cores before you make the unlock stick. |
 | gpu | Take control of the GPU governor. Tune it, find safe points, and keep profiles and backups. |
 | vram | Memory set for your games. It shows what the board runs, sets the VRAM split, GTT and swap, and learns from your games. |

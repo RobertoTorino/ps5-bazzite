@@ -126,12 +126,18 @@ mkdir -p "$LOGS" && chmod 700 "$STATE_DIR" "$LOGS" 2>/dev/null
 touch "$RUNS"
 BOOT_ID=$(cat /proc/sys/kernel/random/boot_id 2>/dev/null || echo unknown)
 
-ASIC="${UMR_ASIC:-cyan_skillfish.gfx1013}"
+# The PS5's GPU. umr's database (1.0.11) lists only the BC-250's IDs for cyan_skillfish, has no file for 1002:13fb
+# and names a display register file it does not ship, so umr_setup below gives umr a corrected copy. With that copy
+# the GPU block is gfx1010; a umr that knows the PS5 by itself may call it gfx1013 (read on a PS5, 13-12-2026).
+GPU_ID="1002:13fb"
+ASIC="${UMR_ASIC:-}"
+UMR_DB_SRC="/usr/share/umr/database"
+UMR_DB_COPY="/run/ps5-cu-umr-db"
+GPUFREQ="/sys/class/devfreq/ps5-gpufreq"
 REG_CC="mmCC_GC_SHADER_ARRAY_CONFIG"
 REG_SPI="mmSPI_PG_ENABLE_STATIC_WGP_MASK"
 REG_RLC="mmRLC_PG_ALWAYS_ON_WGP_MASK"
 ROWS=(SE0.SH0 SE0.SH1 SE1.SH0 SE1.SH1)        # row i = SE i/2, SH i%2
-GOV_CONF="/etc/cyan-skillfish-governor-smu/config.toml"
 FAULT_RE='ring .* timeout|GPU reset|amdgpu.*(fault|hang)|gfxhub|VM_L2|page fault|soft lockup|hard lockup|Oops|BUG:|general protection fault'
 # Outcomes that count as a failed attempt. DRIFT and MISMATCH are about the unlock itself.
 FAIL_RE='^(CRASH-APPLY|CRASH-LOAD|FAULT|ERRORS|LOAD-FAIL|DRIFT|MISMATCH)$'
@@ -368,16 +374,19 @@ fi
 
 # ------------------------------------------------------------ preflight ----
 (( EUID != 0 )) || die "run this as your normal desktop user, not as root. It uses sudo only for umr."
-lspci -nn 2>/dev/null | grep -qi '1002:13fe' || die "no PS5 GPU (1002:13fe) found. Refusing to write GPU registers."
+lspci -nn 2>/dev/null | grep -qi "$GPU_ID" || die "no PS5 GPU ($GPU_ID) found. Nothing was read or written."
 
 UMR=""
 for p in /usr/bin/umr /usr/sbin/umr /usr/local/bin/umr; do [[ -x $p ]] && { UMR=$p; break; }; done
-[[ -n $UMR ]] || die "umr not found. Install it: sudo rpm-ostree install umr, then restart."
+if [[ -z $UMR ]]; then
+  if [[ -e /run/ostree-booted ]]; then die "umr not found. Install it: sudo rpm-ostree install umr, then restart."
+  else die "umr not found. Install it: sudo dnf install umr"; fi
+fi
 root_safe "$UMR" || die "$UMR is not owned by root, or others can write to it. It would run as root."
 
 GPU_DEV=""
 for d in /sys/class/drm/card*/device; do
-  [[ $(cat "$d/vendor" 2>/dev/null) == 0x1002 && $(cat "$d/device" 2>/dev/null) == 0x13fe ]] && { GPU_DEV=$d; break; }
+  [[ $(cat "$d/vendor" 2>/dev/null) == 0x1002 && $(cat "$d/device" 2>/dev/null) == 0x${GPU_ID#*:} ]] && { GPU_DEV=$d; break; }
 done
 
 LOAD="" LOAD_BIN=""
@@ -398,7 +407,7 @@ KEEPALIVE=$!
 UMR_I=()
 if [[ -n ${UMR_INSTANCE:-} ]]; then UMR_I=(-i "$UMR_INSTANCE")
 else
-  BDF=$(lspci -Dn -d 1002:13fe 2>/dev/null | awk 'NR==1{print $1}')
+  BDF=$(lspci -Dn -d "$GPU_ID" 2>/dev/null | awk 'NR==1{print $1}')
   INST=$(sudo -n sh -c 'grep -l -s -F "$1" /sys/kernel/debug/dri/[0-9]*/name' _ "$BDF" 2>/dev/null | head -1 | awk -F/ '{print $(NF-1)}')
   [[ $INST =~ ^[0-9]+$ ]] && UMR_I=(-i "$INST")
 fi
@@ -421,7 +430,19 @@ reg_write() { # reg value [se sh]
   else out=$(sudo -n "$UMR" "${UMR_I[@]}" -w "$ASIC.$1" "$2" 2>&1); fi
   ! umr_failed "$out"
 }
-read_spi_all() { local i v out=(); for i in 0 1 2 3; do v=$(reg_read "$REG_SPI" $((i / 2)) $((i % 2))) || return 1; out+=("$(hex2 "$v")"); done; (IFS=,; echo "${out[*]}"); }
+# The live masks: per row, the WGPs that run. A WGP runs when its SPI bit is set and CC does not mark it inactive
+# (bits 16 to 20). On a PS5 SPI is 0xffff on every row, also where a WGP is locked, and only CC marks the locked ones
+# (read on a PS5, 13-12-2026: CC 0xffe00000 on SH0, 0xfff00000 on SH1). SPI alone would say 40 CUs.
+read_spi_all() {
+  local i v c out=()
+  for i in 0 1 2 3; do
+    v=$(reg_read "$REG_SPI" $((i / 2)) $((i % 2))) || return 1
+    c=$(reg_read "$REG_CC" $((i / 2)) $((i % 2))) || return 1
+    out+=("$(hex2 $(( v & ~(c >> 16) )))")
+  done
+  (IFS=,; echo "${out[*]}")
+}
+read_spi_raw() { local i v out=(); for i in 0 1 2 3; do v=$(reg_read "$REG_SPI" $((i / 2)) $((i % 2))) || return 1; out+=("$v"); done; echo "${out[*]}"; }
 read_cc_all()  { local i v out=(); for i in 0 1 2 3; do v=$(reg_read "$REG_CC" $((i / 2)) $((i % 2))) || return 1; out+=("$v"); done; echo "${out[*]}"; }
 
 # Runtime unlock sequence: clear CC, write SPI per row, RLC = union of the rows. This is the write every boot
@@ -491,10 +512,50 @@ gpu_sclk() {
   local f; for f in "$GPU_DEV"/hwmon/hwmon*/freq1_input; do [[ -r $f ]] && { echo $(( $(cat "$f") / 1000000 )); return; }; done
   sed -n 's/.*: *\([0-9]*\)[Mm][Hh]z *\*.*/\1/p' "$GPU_DEV/pp_dpm_sclk" 2>/dev/null | head -1 || echo 0
 }
-gov_max() { grep -oE "max[_a-z]*\s*=\s*[0-9]+" "$GOV_CONF" 2>/dev/null | grep -oE "[0-9]+" | sort -rn | head -1; }
+gov_max() { local v; v=$(cat "$GPUFREQ/max_freq" 2>/dev/null) && [[ $v =~ ^[0-9]+$ ]] && echo $(( v / 1000000 )); }   # ps5-gpufreq's ceiling, MHz
 faults_since() { sudo -n journalctl -k --since "$1" --no-pager 2>/dev/null | grep -E "$FAULT_RE"; }
 
+# Finds the way umr reads this GPU: as it is, or with a corrected copy of its database, and the GPU block's name.
+# Reads only. The copy is made by root in /run, so nobody else can change what umr, which runs as root, reads.
+umr_db_copy() {
+  [[ -d $UMR_DB_SRC ]] || return 1
+  sudo -n sh -c '
+    src=$1; dst=$2; id=$3
+    rm -rf "$dst" && mkdir -m 755 "$dst" || exit 1
+    for e in "$src"/*; do
+      case $(basename "$e") in pci.did|cyan_skillfish.asic) ;; *) ln -s "$e" "$dst/" ;; esac
+    done
+    { cat "$src/pci.did"; echo "0x$id cyan_skillfish.asic"; } > "$dst/pci.did"
+    while read -r line; do
+      f=$(echo "$line" | awk "{print \$4}")
+      case $f in ip/*.reg)
+        if [ ! -f "$src/$f" ]; then
+          near=$(ls "$src"/"${f%_*}"_*.reg 2>/dev/null | head -1)
+          [ -n "$near" ] && line=$(echo "$line" | sed "s|$f|ip/$(basename "$near")|")
+        fi ;;
+      esac
+      echo "$line"
+    done < "$src/cyan_skillfish.asic" > "$dst/cyan_skillfish.asic"
+  ' _ "$UMR_DB_SRC" "$UMR_DB_COPY" "$(tr a-f A-F <<<"${GPU_ID#*:}")"
+}
+umr_setup() {
+  local base=("${UMR_I[@]}") way asic names=(cyan_skillfish.gfx1010 cyan_skillfish.gfx1013)
+  [[ -n $ASIC ]] && names=("$ASIC")
+  for way in plain copy; do
+    UMR_I=("${base[@]}")
+    if [[ $way == copy ]]; then umr_db_copy || continue; UMR_I+=(-dbp "$UMR_DB_COPY"); fi
+    for asic in "${names[@]}"; do
+      ASIC=$asic
+      [[ -n $(reg_read "$REG_SPI" 0 0) ]] && { UMR_WAY=$way; return 0; }
+    done
+  done
+  return 1
+}
+UMR_WAY=""
+umr_setup || die "umr could not read the GPU's registers, also not with a corrected copy of its database. Nothing was written. Set UMR_ASIC or UMR_INSTANCE if your setup differs."
+
 SPI_NOW=$(read_spi_all) || die "umr could not read $ASIC.$REG_SPI. Set UMR_ASIC or UMR_INSTANCE if your setup differs."
+SPI_RAW=$(read_spi_raw) || SPI_RAW=""
 CC_NOW=$(read_cc_all) || CC_NOW=""
 RLC_NOW=$(reg_read "$REG_RLC") || RLC_NOW=""
 
@@ -504,18 +565,26 @@ if [[ $MODE == scan ]]; then
   SERVICE=$(systemctl is-enabled ps5-cu-unlock.service 2>/dev/null); SERVICE=${SERVICE:-not-found}
   GOV_MAX=$(gov_max)
   hdr "Scan (reads only, writes no register)"
-  say "Live masks: $SPI_NOW ($(cu_count "$SPI_NOW") CUs)   CC: ${CC_NOW:-?}   RLC: ${RLC_NOW:-?}"
+  say "Live masks: $SPI_NOW ($(cu_count "$SPI_NOW") CUs)   SPI: ${SPI_RAW:-?}   CC: ${CC_NOW:-?}   RLC: ${RLC_NOW:-?}"
+  say "umr reads the GPU $([[ $UMR_WAY == copy ]] && echo "with a corrected copy of its database ($UMR_DB_COPY)" || echo "as it is"), block $ASIC"
   say "CU unlock active since boot: $AT_BOOT   ps5-cu-unlock.service: $SERVICE"
-  say "Load tool: ${LOAD:-none}   GPU governor ceiling: ${GOV_MAX:-not set} MHz"
+  say "Load tool: ${LOAD:-none}   GPU clock ceiling (ps5-gpufreq): ${GOV_MAX:-not read} MHz"
+  say "The test steps are not adapted to the PS5 yet. Only the scan works."
   ev scan live "$SPI_NOW"
   ev scan at-boot "$AT_BOOT"
   ev scan service "$SERVICE"
   ev scan load "${LOAD:--}"
-  ev scan gov-max "${GOV_MAX:--}"
+  ev scan gov-max -
+  ev scan clock-max "${GOV_MAX:--}"
+  ev scan tests no
   ev scan sysfs "$([[ -n $GPU_DEV ]] && echo yes || echo no)"
   kill "$KEEPALIVE" 2>/dev/null
   exit 0
 fi
+
+# The steps after the scan write GPU registers. They are bc250-bazzite's, made for the BC-250's masks, and are not
+# adapted to the PS5 or tried on one (13-12-2026). Until they are, the script stops here.
+die "the test steps are not adapted to the PS5 yet. Only --scan, --status and --reset work. No register was written."
 
 # -------------------------------------------------- crash from last boot ----
 if [[ -s $PENDING ]]; then
@@ -613,7 +682,7 @@ fi
 [[ $SPI_NOW != "$BASE" && $SAME_BOOT == 0 && $(cfg_get BASE_FROM) == live ]] && WARNINGS+=("The live masks ($SPI_NOW) differ from the baseline ($BASE).")
 GOV_MAX=$(gov_max)
 [[ -n $GOV_MAX ]] && (( GOV_MAX > 1500 )) &&
-  WARNINGS+=("The governor may run the GPU up to ${GOV_MAX} MHz. For this test cap it at 1500 MHz in $GOV_CONF, so power and heat don't hide the result.")
+  WARNINGS+=("The governor may run the GPU up to ${GOV_MAX} MHz. For this test cap it at 1500 MHz in $GPUFREQ/max_freq, so power and heat don't hide the result.")
 [[ $LOAD != memtest_vulkan ]] &&
   WARNINGS+=("$LOAD only shows crashes. memtest_vulkan also finds wrong results. Put it in ~/.local/bin.")
 [[ -z $GPU_DEV ]] && WARNINGS+=("GPU sysfs node not found, so there is no idle check, temperature or clock.")

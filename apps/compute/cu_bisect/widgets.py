@@ -9,8 +9,8 @@ from __future__ import annotations
 import subprocess
 
 from PyQt6 import sip
-from PyQt6.QtCore import QEvent, QObject, QPoint, QPointF, QRect, QSize, Qt, pyqtSignal
-from PyQt6.QtGui import QColor, QPainter, QPen
+from PyQt6.QtCore import QEvent, QObject, QPoint, QPointF, QRect, QRectF, QSize, Qt, pyqtSignal
+from PyQt6.QtGui import QColor, QFont, QPainter, QPainterPath, QPen
 from PyQt6.QtWidgets import (
     QAbstractItemView, QAbstractSpinBox, QApplication, QComboBox, QDialog, QDialogButtonBox, QFrame, QLabel, QLineEdit,
     QScrollBar, QSizePolicy, QSlider, QTextBrowser, QToolButton, QVBoxLayout, QWidget,
@@ -18,7 +18,8 @@ from PyQt6.QtWidgets import (
 
 from . import window_title
 from .help_page import WINDOW, help_html, page_style
-from .design import ACCENT, BLUE, GREY, OUTLINE, header_font, muted, surface_style
+from .design import (ACCENT, BLUE, GREY, OUTLINE, SYMBOL, SYMBOL_EDGE, SYMBOL_TEXT, header_font, muted,
+                     surface_style)
 
 
 class HelpDialog(QDialog):
@@ -214,26 +215,61 @@ class TogglePill(Pill):
             self.setChecked(not self.checked)
 
 
-class InfoButton(QToolButton):
+class RoundSymbol(QToolButton):
+    """A round symbol of the title row: a thin ring and a sign in the middle (owner, 03-12-2026). Each sign is drawn
+    to the same square in the ring's center, so a letter, an arrow and a drawing are one size and centered alike.
+    The ring is silver under the mouse and with the focus, the sign gray while the symbol is off."""
+
+    SIZE = 28                   # 22 in core, a quarter bigger here (owner, 03-12-2026)
+    SIGN = 0.5                  # the sign's square, as a part of SIZE
+
+    def __init__(self, tooltip: str, parent: QWidget | None = None):
+        super().__init__(parent)
+        self.setToolTip(tooltip)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setFixedSize(self.SIZE, self.SIZE)
+
+    def paintEvent(self, event) -> None:  # noqa: N802 (Qt override)
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setPen(QPen(QColor(OUTLINE if self.hasFocus() or self.underMouse() else SYMBOL_EDGE), 1))
+        painter.setBrush(QColor(SYMBOL))
+        painter.drawEllipse(QRectF(0.5, 0.5, self.SIZE - 1, self.SIZE - 1))
+        self.draw_sign(painter, QPointF(self.SIZE / 2, self.SIZE / 2), self.SIZE * self.SIGN,
+                       QColor(SYMBOL_TEXT if self.isEnabled() else muted()))
+
+    def draw_sign(self, painter: QPainter, center: QPointF, side: float, colour: QColor) -> None:
+        """The button's text as a shape, scaled to fit *side* and centered on *center*."""
+        font = QFont(self.font())
+        font.setWeight(QFont.Weight.ExtraBold)
+        path = QPainterPath()
+        path.addText(0, 0, font, self.text())
+        box = path.boundingRect()
+        scale = side / max(box.width(), box.height())
+        painter.translate(center)
+        painter.scale(scale, scale)
+        painter.translate(-box.center())
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(colour)
+        painter.drawPath(path)
+
+
+class InfoButton(RoundSymbol):
     """A small round "i" that opens an explanation below it on a click, where a line of text would take the room
     (owner, 01-11-2026); its tooltip says what it explains. A copy of core's InfoButton: this app is not on core.
     The text is rich text with its links clickable; a click outside it or Escape closes it."""
 
-    SIZE = 22
     MAX_WIDTH = 380
 
     def __init__(self, text: str, tooltip: str = "What this does", parent: QWidget | None = None):
-        super().__init__(parent)
+        super().__init__(tooltip, parent)
         self.text_ = text
         self.popup: QWidget | None = None
         self.setText("i")
-        self.setToolTip(tooltip)
-        self.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.setFixedSize(self.SIZE, self.SIZE)
-        self.setStyleSheet(
-            f"QToolButton {{ border:1px solid {ACCENT}; border-radius:{self.SIZE // 2}px; color:{ACCENT}; "
-            "background:transparent; font-weight:800; font-family:Georgia, serif; font-style:italic; padding:0; }"
-            f"QToolButton:hover, QToolButton:focus {{ background:{ACCENT}; color:white; }}")
+        font = QFont("Georgia")                     # the italic serif "i"
+        font.setStyleHint(QFont.StyleHint.Serif)
+        font.setItalic(True)
+        self.setFont(font)
         self.clicked.connect(self.show_text)
 
     def show_text(self) -> None:
@@ -258,54 +294,32 @@ class InfoButton(QToolButton):
         self.popup.show()
 
 
-class RefreshButton(QToolButton):
+class RefreshButton(RoundSymbol):
     """A small round refresh symbol, of the InfoButton's size and look, for the right end of the title row (owner,
     21-11-2026: no pill stands alone in the title row). A copy of core's RefreshButton: this app is not on core."""
 
-    SIZE = InfoButton.SIZE
-
     def __init__(self, tooltip: str = "Read again", parent: QWidget | None = None):
-        super().__init__(parent)
+        super().__init__(tooltip, parent)
         self.setText("\u21bb")
-        self.setToolTip(tooltip)
-        self.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.setFixedSize(self.SIZE, self.SIZE)
-        self.setStyleSheet(
-            f"QToolButton {{ border:1px solid {ACCENT}; border-radius:{self.SIZE // 2}px; color:white; "
-            f"background:{ACCENT}; font-weight:800; padding:0 0 2px 0; }}"
-            "QToolButton:hover, QToolButton:focus { border-color:white; }"
-            f"QToolButton:disabled {{ background:{muted()}; border-color:{muted()}; }}")
 
 
-class ShareButton(QToolButton):
+class ShareButton(RoundSymbol):
     """A small round share symbol, of the RefreshButton's size and look, three dots joined by two lines as on a phone
-    (owner, 29-11-2026). No font has the symbol, so it is drawn. Off, it is gray."""
-
-    SIZE = InfoButton.SIZE
+    (owner, 29-11-2026). No font has the symbol, so it is drawn. Off, its dots are gray."""
 
     def __init__(self, tooltip: str = "Share", parent: QWidget | None = None):
-        super().__init__(parent)
-        self.setToolTip(tooltip)
-        self.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.setFixedSize(self.SIZE, self.SIZE)
+        super().__init__(tooltip, parent)
 
-    def paintEvent(self, event) -> None:  # noqa: N802 (Qt override)
-        painter = QPainter(self)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        size = self.SIZE
-        painter.setPen(QPen(QColor("white" if self.hasFocus() or self.underMouse() else
-                                   ACCENT if self.isEnabled() else muted()), 1))
-        painter.setBrush(QColor(ACCENT if self.isEnabled() else muted()))
-        painter.drawEllipse(self.rect().adjusted(0, 0, -1, -1))
-        top, middle, bottom = (QPointF(size * 0.64, size * 0.30), QPointF(size * 0.34, size * 0.50),
-                               QPointF(size * 0.64, size * 0.70))
-        painter.setPen(QPen(QColor("white"), max(1.5, size / 14)))
+    def draw_sign(self, painter: QPainter, center: QPointF, side: float, colour: QColor) -> None:
+        top, middle, bottom = (center + QPointF(side * 0.30, -side * 0.32), center + QPointF(-side * 0.30, 0),
+                               center + QPointF(side * 0.30, side * 0.32))
+        painter.setPen(QPen(colour, max(1.5, self.SIZE / 14)))
         painter.drawLine(top, middle)
         painter.drawLine(middle, bottom)
         painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(QColor("white"))
+        painter.setBrush(colour)
         for point in (top, middle, bottom):
-            painter.drawEllipse(point, size * 0.11, size * 0.11)
+            painter.drawEllipse(point, side * 0.18, side * 0.18)
 
 
 class RoundedToolTip(QObject):

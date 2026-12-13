@@ -710,6 +710,8 @@ class MainWindow(QWidget):
                     levels[-1])
         if "Restart" in enabled:
             return words["Restart"], "Restart"
+        if "Scan again" in enabled and (self.scan or {}).get("tests") == "no":
+            return "On a PS5 the scan is as far as CU Unlock goes for now. It reads the GPU and writes nothing.", "Scan again"
         if "Scan again" in enabled:
             return "Fix what the text above names, then click <b>Scan again</b>.", "Scan again"
         if self._phase() == "stock":
@@ -831,12 +833,17 @@ class MainWindow(QWidget):
             blockers.append("No GPU load tool was found. Put memtest_vulkan in ~/.local/bin, then scan again.")
         if locked == 0:
             blockers.append("Every WGP is on already, so there is nothing to test.")
+        if self.scan.get("tests") == "no":
+            blockers.append("The test steps are not adapted to the PS5 yet. This scan only reads, nothing was written.")
         if blockers:
             lines += blockers
         else:
             lines.append(f"The test checks each locked WGP. That is {attempts} attempts, "
                          f"{_minutes(attempts, opts.time_secs, opts.same_boot)}"
                          f"{'' if opts.same_boot else ' with the restarts'}.")
+        clock = self.scan.get("clock-max", "-")
+        if clock.isdigit():
+            lines.append(f"The GPU clock may go up to {clock} MHz.")
         gov = self.scan.get("gov-max", "-")
         if gov.isdigit() and int(gov) > 1500:
             lines.append(f"The GPU may clock up to {gov} MHz. Cap it at 1500 MHz, so heat doesn't hide the result.")

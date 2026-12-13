@@ -110,7 +110,8 @@ CATEGORIES: list[Category] = [
         TestDef("25", "CPU Core and Thread Count",
                 "Reports cores and threads: the PS5 CPU has 8 cores and 16 threads."),
         TestDef("26", "CPU Power Management",
-                "The PS5 has no cpufreq: the CPU clock now, and ps5-linux-tools' boost (3.5 GHz) when installed."),
+                "The kernel's cpufreq driver when it has one (ps5-cpufreq), the CPU clock now, and ps5-linux-tools' boost "
+                "(3.5 GHz) when installed."),
     ]),
     Category("stability", "Stability and thermals", [
         TestDef("22", "Hardware Sensors",
@@ -118,7 +119,8 @@ CATEGORIES: list[Category] = [
         TestDef("27", "Handheld Daemon",
                 "Confirms hhd.service is masked: the PS5 has no handheld controls and it can cause micro-stuttering."),
         TestDef("28", "Suspend Targets",
-                "Whether the kernel can suspend (s2idle), whether systemd may, the sleep hooks and the suspends since boot."),
+                "Whether the kernel can suspend (s2idle), whether systemd may, the sleep hooks and the suspends since boot. "
+                "Warns when a suspend failed."),
         TestDef("40", "Power Delivery and Throttling",
                 "The GPU's clock ceiling and temperature limit, and the kernel's throttle messages."),
     ]),

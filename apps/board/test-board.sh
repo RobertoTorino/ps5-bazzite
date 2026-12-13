@@ -1438,11 +1438,11 @@ echo
 fi  # TEST 25
 if want 26; then
 log_result "[TEST 26] CPU Power Management Test"
-log_result "The PS5 has no cpufreq or cpuidle driver: the clock is set by the firmware, 3.5 GHz with ps5_control --boost on"
+log_result "The CPU clock: the kernel's cpufreq driver when it has one (ps5-cpufreq), else the firmware sets it, 3.5 GHz with ps5_control --boost on"
 if [ -d /sys/devices/system/cpu/cpu0/cpufreq ]; then
     log_result "INFO: cpufreq is there: driver $(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_driver 2>/dev/null), governor $(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor 2>/dev/null)."
 else
-    log_result "INFO: No cpufreq (expected on the PS5)."
+    log_result "INFO: No cpufreq: this kernel has no ps5-cpufreq, so the firmware sets the clock."
 fi
 CPU_MHZ=$(awk -F: '/^cpu MHz/ {s+=$2; n++} END {if (n) printf "%d", s/n}' /proc/cpuinfo)
 log_result "INFO: CPU clock now (average of /proc/cpuinfo): ${CPU_MHZ:-unknown} MHz"
@@ -1482,7 +1482,12 @@ if grep -qw freeze <<<"$SLEEP_STATES"; then
         log_result "INFO: Sleep hooks: $(ls /usr/lib/systemd/system-sleep/ | tr '\n' ' ')"
     fi
     LAST_FAIL=$(cat /sys/power/suspend_stats/last_failed_dev 2>/dev/null)
-    log_result "INFO: Suspends since boot: $(cat /sys/power/suspend_stats/success 2>/dev/null || echo ?) good, $(cat /sys/power/suspend_stats/fail 2>/dev/null || echo ?) failed${LAST_FAIL:+ (last failed device: $LAST_FAIL)}"
+    SUSPEND_FAILS=$(cat /sys/power/suspend_stats/fail 2>/dev/null)
+    log_result "INFO: Suspends since boot: $(cat /sys/power/suspend_stats/success 2>/dev/null || echo ?) good, ${SUSPEND_FAILS:-?} failed${LAST_FAIL:+ (last failed device: $LAST_FAIL)}"
+    if [ "${SUSPEND_FAILS:-0}" -gt 0 ] 2>/dev/null; then
+        log_result "WARNING: A suspend attempt failed since boot. See journalctl -k -b -g 'PM: '"
+        WARN_FOUND=true
+    fi
 else
     log_result "INFO: This kernel cannot suspend (no 'freeze' in /sys/power/state)."
     if [ "$SUSPEND_UNIT" != masked ]; then
@@ -1881,7 +1886,7 @@ echo
 fi  # TEST 36
 if want 37; then
 log_result "[TEST 37] Unified Memory and VRAM Pressure Test"
-log_result "The PS5 shares one 16 GB GDDR6 pool between CPU and GPU, so exhaustion freezes the board"
+log_result "The PS5 shares one 16 GB GDDR6 pool between CPU and GPU, so exhaustion freezes the PS5"
 for card in /sys/class/drm/card*/device; do
     [ -r "$card/mem_info_vram_total" ] || continue
     VRAM_T=$(cat "$card/mem_info_vram_total" 2>/dev/null)
@@ -1906,7 +1911,7 @@ if [ -n "$OOM" ]; then
 else
     log_result "SUCCESS: No out-of-memory kills in the retained boots."
 fi
-log_result "Check for scanout framebuffer pin failures (the 512MB-split killer)"
+log_result "Check for scanout framebuffer pin failures (what a small VRAM split in vram.txt leads to)"
 # Scatter-gather display is disabled on Cyan Skillfish, so every framebuffer the
 # compositor shows must be pinned inside the *minimum* VRAM carve. If a game fills
 # that carve the next flip cannot be pinned and the session dies. There is no GPU
