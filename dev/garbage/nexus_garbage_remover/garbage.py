@@ -2,7 +2,8 @@
 """What can go from this machine: the places that fill up with files nobody needs again, their size, and the
 command that empties each one. Our own tools' leftovers (old CI venvs, pytest and scratch folders in /tmp, unnamed
 container images) are not here: tools/clean_caches.py removes those before every local CI run (owner, 22-11-2026:
-"handled by that app only", the rest in this app).
+"handled by that app only", the rest in this app). The local CI's whole cache is a place here (owner, 13-12-2026):
+emptying it takes the venvs still in use too, and the next run builds them again.
 
 Only the standard library here: the hourly check (--remind) runs without a window."""
 
@@ -31,7 +32,8 @@ ALWAYS_SHOWN = ("trash",)               # but these show whenever they hold a fi
 @dataclass
 class Garbage:
     """One place that can be emptied. *command* empties it; *root*: it runs through pkexec, which asks for the
-    password. *kept*: the folders in it that the command leaves, not measured."""
+    password. *kept*: the folders in it that the command leaves, not measured. *level*: how many folders below
+    *where* the kept ones are."""
     key: str
     what: str
     where: Path
@@ -39,6 +41,7 @@ class Garbage:
     command: list[str]
     root: bool = False
     kept: tuple[str, ...] = ()
+    level: int = 0
     size: int = 0
     files: int = 0
     errors: list[str] = field(default_factory=list)
@@ -48,12 +51,12 @@ class Garbage:
         return shlex.join(["sudo", *self.command] if self.root else self.command)
 
 
-def measure(path: Path, kept: tuple[str, ...] = ()) -> tuple[int, int]:
-    """The bytes and files under *path*, without its folders named in *kept*; what cannot be read counts as nothing.
-    Links are not followed."""
+def measure(path: Path, kept: tuple[str, ...] = (), level: int = 0) -> tuple[int, int]:
+    """The bytes and files under *path*, without the folders named in *kept* that are *level* folders below it; what
+    cannot be read counts as nothing. Links are not followed."""
     size = files = 0
     for folder, dirs, names in os.walk(path, onerror=lambda _error: None):
-        if folder == str(path):
+        if kept and folder[len(str(path)):].count(os.sep) == level:
             dirs[:] = [name for name in dirs if name not in kept]
         for name in names:
             try:
@@ -95,6 +98,27 @@ def places(home: Path | None = None, steam: Path | None = None, dumps: Path = DU
     pip = home / ".cache" / "pip"
     found.append(Garbage("pip", "pip's download cache", pip, "Python packages pip downloaded once. pip downloads "
                          "them again when you install them once more.", _empty(pip)))
+    uv = home / ".cache" / "uv"
+    found.append(Garbage("uv", "uv's download cache", uv, "Python packages uv downloaded and built once. uv gets "
+                         "them again when it needs them.", _empty(uv)))
+    dnf = home / ".cache" / "libdnf5"
+    found.append(Garbage("dnf", "dnf's cache", dnf, "What dnf downloaded when you ran it without sudo. dnf "
+                         "downloads it again when it needs it.", _empty(dnf)))
+    vsix = home / ".config" / "Code" / "CachedExtensionVSIXs"
+    found.append(Garbage("vscode-extensions", "VS Code's extension downloads", vsix, "The installers of the "
+                         "extensions VS Code installed. The extensions stay, and VS Code downloads an installer "
+                         "again when it needs it.", _empty(vsix)))
+    for ci in sorted((home / ".cache").glob("*-ci-local")):
+        found.append(Garbage(f"ci-{ci.name}", f"The local CI's cache ({ci.name})", ci, "The venvs and the downloads "
+                             "the local CI keeps between runs. The next run builds them again, which takes a "
+                             "while. Leave it while a run is going.", _empty(ci)))
+    claude = home / ".claude" / "projects"
+    found.append(Garbage("claude", "Claude Code's conversations", claude, "The history of the conversations with "
+                         "Claude Code. Without it an old conversation cannot be continued. Claude's memory stays. "
+                         "Leave it while a conversation is open.",
+                         ["find", str(claude), "-mindepth", "2", "-not", "-path", str(claude / "*" / "memory"),
+                          "-not", "-path", str(claude / "*" / "memory" / "*"), "-delete"],
+                         kept=("memory",), level=1))
     brew_cache = home / ".cache" / "Homebrew"
     if which("brew"):
         # brew cleanup keeps Homebrew's package index (api) and its compiled Ruby (bootsnap): they would come back
@@ -110,7 +134,7 @@ def find(home: Path | None = None, steam: Path | None = None, dumps: Path = DUMP
     """The places that hold garbage now, measured, the largest first."""
     found = []
     for place in places(home, steam, dumps, which):
-        place.size, place.files = measure(place.where, place.kept)
+        place.size, place.files = measure(place.where, place.kept, place.level)
         if place.size >= SHOWN_FROM or (place.key in ALWAYS_SHOWN and place.files):
             found.append(place)
     return sorted(found, key=lambda place: place.size, reverse=True)

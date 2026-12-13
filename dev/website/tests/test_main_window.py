@@ -82,7 +82,7 @@ def test_the_globe_is_on_with_a_website(tmp_path):
     window.settings.setValue(window.key("website_folder"), str(site))
     window.refresh()
     assert window.globe_button.isEnabled()
-    assert "robertotorino.github.io/ps5-suite/" in window.globe_button.toolTip()
+    assert "robertotorino.github.io/ps5-bazzite-suite/" in window.globe_button.toolTip()
     window.close()
 
 
@@ -90,10 +90,10 @@ def test_only_this_suites_website_and_its_own_settings(tmp_path, monkeypatch):
     """The twin publishes only to its own suite's website, and keeps its folders under its own name in the settings
     file both twins share (owner, 26-11-2026: the PS5 article was pushed to the BC-250 website)."""
     from nexus_website import main_window
-    assert WEBSITE_REPO == "RobertoTorino/ps5-suite"
+    assert WEBSITE_REPO == "RobertoTorino/ps5-bazzite-suite"
     window = MainWindow(stills=lambda: True)
     assert window.key("website_folder") == f"{main_window.suite_slug()}/website_folder"
-    other = checkout(tmp_path / "other", "RobertoTorino/bc250-suite")
+    other = checkout(tmp_path / "other", "RobertoTorino/bc250-bazzite-suite")
     window.settings.setValue(window.key("website_folder"), str(other))
     window.settings.setValue("website_folder", str(other))          # the shared key of before is not read
     window.refresh()

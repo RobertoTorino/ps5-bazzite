@@ -550,8 +550,8 @@ service.
 ## Garbage Remover
 
 **Nexus Garbage Remover** (`dev/garbage/`) shows the garbage on this machine and deletes what you check. Garbage is
-files nobody needs again, which fill up a disk over time. Our tools' own leftovers are not in it:
-`tools/clean_caches.py` removes those before every local CI run.
+files nobody needs again, which fill up a disk over time. `tools/clean_caches.py` removes our tools' old leftovers
+before every local CI run.
 
 The table lists each place that holds 1 MB of garbage or more, the largest first. The Trash shows whenever it holds
 a file, however small:
@@ -564,9 +564,22 @@ a file, however small:
 | **Picture previews** | `~/.cache/thumbnails` | `find ~/.cache/thumbnails -mindepth 1 -delete` |
 | **pip's download cache** | `~/.cache/pip` | `find ~/.cache/pip -mindepth 1 -delete` |
 | **Homebrew's downloads** | `~/.cache/Homebrew` | `brew cleanup --prune=all` |
+| **uv's download cache** | `~/.cache/uv` | `find ~/.cache/uv -mindepth 1 -delete` |
+| **dnf's cache** | `~/.cache/libdnf5` | `find ~/.cache/libdnf5 -mindepth 1 -delete` |
+| **VS Code's extension downloads** | `~/.config/Code/CachedExtensionVSIXs` | `find ~/.config/Code/CachedExtensionVSIXs -mindepth 1 -delete` |
+| **The local CI's cache** | each `~/.cache/*-ci-local` folder | `find <that folder> -mindepth 1 -delete` |
+| **Claude Code's conversations** | `~/.claude/projects` | `find ~/.claude/projects -mindepth 2 -not -path '~/.claude/projects/*/memory' -not -path '~/.claude/projects/*/memory/*' -delete` |
 
 The size of Homebrew's row leaves out the folders `api`, `bootsnap` and `tool-selection`. `brew cleanup` keeps
 them, because Homebrew needs them to run.
+
+The local CI's cache has a row for each suite, such as `ps5-bazzite-ci-local`. It holds the venvs and the downloads the
+local CI keeps between runs. `tools/clean_caches.py` only removes a venv that no run used for a week. This row
+removes all of it, and the next run builds it again. Leave the row unchecked while a run is going.
+
+Claude Code's conversations are the history of each conversation. Without it an old conversation cannot be
+continued. The `memory` folder of each project stays and is not counted. Leave the row unchecked while a
+conversation is open.
 
 Each row shows its size, and its tooltip says what the files are. Every row is checked at first. Uncheck a row to
 keep that place. **Can be removed** shows the total, and **Checked** shows what **Delete** would remove. **Delete**
@@ -628,7 +641,7 @@ The pills:
 - **Publish** sends the article to the website. Its caption counts the files that GitHub doesn't have yet,
   or says **Up to date**. These are files that differ from the website's folder. Files written there but not
   committed or pushed yet count too. The first click asks for the website's folder, the checkout of its repository. The app
-  takes only a checkout of `RobertoTorino/ps5-suite`, this suite's website, and remembers it.
+  takes only a checkout of `RobertoTorino/ps5-bazzite-suite`, this suite's website, and remembers it.
   Then Publish asks first. It writes the article into the folder and removes the pictures it no
   longer has. It commits only the article's files as "see the changelog" and pushes to GitHub. When the
   commit is there already, it only pushes. The website shows

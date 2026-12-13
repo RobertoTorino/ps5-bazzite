@@ -1,3 +1,9 @@
+Changelog: 13-12-2026 00:03:53
+
+Added. Five more places are in the list (owner, 13-12-2026): uv's download cache, dnf's cache, VS Code's extension
+downloads, the local CI's cache of each suite and Claude Code's conversations. Claude's memory folders stay and are
+not counted. The wiki names them.
+
 Changelog: 11-12-2026 15:52:32
 
 Fixed. The suite's name is PS5 Bazzite Suite and its repository's is ps5-bazzite (owner, 11-12-2026). The app imports

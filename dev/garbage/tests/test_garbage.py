@@ -73,6 +73,40 @@ def test_homebrews_own_cache_is_not_garbage(tmp_path):
     found = garbage.find(tmp_path, None, tmp_path / "dumps", which=lambda name: "/bin/" + name)
     assert [(place.key, place.size) for place in found] == [("homebrew", 2 << 20)]
 
+
+def test_the_development_caches_are_places(tmp_path):
+    """uv's and dnf's caches, VS Code's extension installers and each local CI's cache (owner, 13-12-2026)."""
+    home = tmp_path / "home"
+    fill(home / ".cache" / "uv" / "wheels", 2 << 20)
+    fill(home / ".cache" / "libdnf5", 3 << 20)
+    fill(home / ".config" / "Code" / "CachedExtensionVSIXs", 4 << 20)
+    fill(home / ".cache" / "bc250-ci-local" / "venvs" / "one", 6 << 20)
+    fill(home / ".cache" / "ps5-bazzite-ci-local" / "pip", 5 << 20)
+    found = garbage.find(home, None, tmp_path / "dumps", which=lambda _name: None)
+    assert [place.key for place in found] == ["ci-bc250-ci-local", "ci-ps5-bazzite-ci-local", "vscode-extensions",
+                                              "dnf", "uv"]
+    assert found[0].what == "The local CI's cache (bc250-ci-local)" and not any(place.root for place in found)
+    assert garbage.remove(found) == []
+    assert garbage.find(home, None, tmp_path / "dumps", which=lambda _name: None) == []
+    assert (home / ".cache" / "bc250-ci-local").is_dir() and (home / ".config" / "Code").is_dir()
+
+
+def test_claudes_conversations_go_and_its_memory_stays(tmp_path):
+    """A project's memory folder is not garbage: it is not measured, and Delete leaves it with its files."""
+    home = tmp_path / "home"
+    projects = home / ".claude" / "projects"
+    fill(projects / "one" / "memory", 5 << 20, "MEMORY.md")
+    assert garbage.find(home, None, tmp_path / "dumps", which=lambda _name: None) == []
+    fill(projects / "one", 2 << 20, "session.jsonl")
+    fill(projects / "one" / "session" / "tool-results", 1 << 20)
+    fill(projects / "two", 1 << 20, "session.jsonl")
+    [place] = garbage.find(home, None, tmp_path / "dumps", which=lambda _name: None)
+    assert (place.key, place.size, place.files) == ("claude", 4 << 20, 3)
+    assert garbage.remove([place]) == []
+    assert sorted(str(path.relative_to(projects)) for path in projects.rglob("*")) == [
+        "one", "one/memory", "one/memory/MEMORY.md", "two"]
+
+
 def test_it_tells_from_a_gigabyte_once_a_day():
     gb = garbage.NOTIFY_FROM
     assert not garbage.should_notify(gb - 1, 1000.0, {})

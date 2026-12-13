@@ -46,7 +46,7 @@ from . import article
 
 # The repository of this suite's website: Publish takes no other (owner, 26-11-2026: the PS5 article went to the
 # BC-250 website, as both twins shared one settings file)
-WEBSITE_REPO = "RobertoTorino/ps5-suite"
+WEBSITE_REPO = "RobertoTorino/ps5-bazzite-suite"
 WIKI = "https://robertotorino.github.io/ps5-bazzite/development/dashboard/#website"
 PREVIEW = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / APP_ID / "preview"
 SHOTS_TOOL = CHECKOUT / "tools" / "portal_shots.py"
