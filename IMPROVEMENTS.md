@@ -39,7 +39,7 @@
 | 34 | PS5 KytyPS5 Manager | PS5 games with the KytyPS5-Native emulator. It sets up a tested KytyPS5-Native release, checks what the emulator needs from the board, finds your games and adds them to Steam. | | |
 | 35 | PS5 Memory Manager | The VRAM split in the loader's vram.txt, with the GTT, TTM limit and swap layout that go with it. | | |
 | 36 | Nexus Dashboard for PS5 | One door to the tools for working on the suite. Its tiles start the development apps of the checkout. | | |
-| 37 | Nexus Dashboard for PS5: Portal video tour | Records the portal's video tour from the checkout. It runs about three minutes, with a voice and music, at 1080p or 4K. | | |
+| 37 | Nexus Dashboard for PS5: Portal video tour | Records the portal's video tour from the checkout. It runs about three minutes, with a voice and music, at 1080p or 4K. | Only save the video for the portal,  not a second one in the home folder. | |
 | 38 | Nexus Dashboard for PS5: Apps video tour | Records a short video tour of each app you check, from the checkout. Each runs about 40 seconds, with music, at 1080p or 4K. | | |
 | 39 | Nexus Dashboard for PS5: Convert icons | Makes a category's icons from new images, and their copies in the suite's apps. | | |
 | 40 | Nexus Dashboard for PS5: Close issues | Shows the open issues on GitHub and closes the ones you check. | | |
@@ -53,4 +53,4 @@
 | 48 | Nexus Remix Studio | Mixes a voice with a synthesized background and saves the result as a sound file. | | |
 | 49 | Nexus TTS | Speaks an English text in a natural voice and saves the speech as a sound file. | | |
 | 50 | Nexus Text Check for PS5 | Shows what the suite's text check finds, with the files worst first and their problems per check. | | |
-| 51 | Nexus Website for PS5 | Writes an article that presents the portal and every app in it. | | |
+| 51 | Nexus Website for PS5 | Writes an article that presents the portal and every app in it. | Better design similar to bc250-bazzite | |

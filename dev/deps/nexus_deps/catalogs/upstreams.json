@@ -21,8 +21,8 @@
             "version": "VERSION"
           },
           "repo": "superkeka/KytyPS5-Native",
-          "pin": "2026-12-02",
-          "version": "2026-12-02-9782895",
+          "pin": "2026-12-06",
+          "version": "2026-12-06-3c09c3f",
           "name": "PS5 KytyPS5 Manager",
           "launcher": "~/.local/bin/ps5-kytyps5"
         }
@@ -49,8 +49,8 @@
             "version": "VERSION"
           },
           "repo": "PCSX2/pcsx2",
-          "pin": "2.9.217",
-          "version": "2.9.217",
+          "pin": "2.9.226",
+          "version": "2.9.226",
           "name": "PS5 PCSX2 Manager",
           "launcher": "~/.local/bin/ps5-pcsx2-manager"
         }
@@ -72,8 +72,8 @@
             "version": "VERSION"
           },
           "repo": "hrydgard/ppsspp",
-          "pin": "1.20.4",
-          "version": "1.20.4",
+          "pin": "2.0",
+          "version": "2.0",
           "name": "PS5 PPSSPP Manager",
           "launcher": "~/.local/bin/ps5-ppsspp-manager"
         }
@@ -130,8 +130,8 @@
             "version": "VERSION"
           },
           "repo": "shadps4-emu/shadPS4",
-          "pin": "2026-12-05",
-          "version": "2026-12-05-9c7b738",
+          "pin": "2026-12-09",
+          "version": "2026-12-09-547a7f5",
           "name": "PS5 shadPS4 Manager",
           "launcher": "~/.local/bin/ps5-shadps4-manager"
         }
@@ -153,8 +153,8 @@
             "version": "VERSION"
           },
           "repo": "Vita3K/Vita3K-builds",
-          "pin": "4527",
-          "version": "4527",
+          "pin": "4594",
+          "version": "4594",
           "name": "PS5 Vita3K Manager",
           "launcher": "~/.local/bin/ps5-vita3k-manager"
         }
@@ -177,8 +177,8 @@
             "version": "VERSION"
           },
           "repo": "xenia-canary/xenia-canary",
-          "pin": "2026-12-06T02:16:35Z",
-          "version": "886f7ec",
+          "pin": "2026-12-06T23:01:44Z",
+          "version": "47c5fe5",
           "name": "PS5 Xenia Manager",
           "launcher": "~/.local/bin/ps5-xenia-manager"
         }

@@ -14,8 +14,8 @@
 # the system's libva.so.2: Bazzite has the libraries but no headers.
 set -euo pipefail
 
-FFMPEG_VERSION=7.1.5
-FFMPEG_SHA256=de668509caf9e35e3cd162473441fdb29538c6d96ed080292b3cf9e6fc5d558f     # signature checked 20-11-2026
+FFMPEG_VERSION=7.1.6
+FFMPEG_SHA256=d1406dea139dba8b99409d78222272fe25fe30cc5dad7e11c70874f45e4ed17f     # signature checked 13-12-2026
 LIBVA_VERSION=2.24.1
 LIBVA_API=1.24.0
 LIBVA_SHA256=0b4a3649ee8d683b9cce2ef094df4fb039d276c0cef7e49337c43d3b297b9f42

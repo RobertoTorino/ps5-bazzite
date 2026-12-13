@@ -1,3 +1,7 @@
+Changelog: 13-12-2026 11:56:59
+
+Added. Install puts in Xenia Canary build 47c5fe5, where it put in build 886f7ec. Not tried on a board yet.
+
 Changelog: 11-12-2026 17:11:02
 
 Release 5.0.0.
