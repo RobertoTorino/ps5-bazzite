@@ -40,7 +40,7 @@ TOOLS = {"pkexec", "udevadm", "systemctl", "firewall-cmd", "notify-send", "papla
          "stress", "glmark2-wayland", "vkcube", "glxgears", "sensors", "vulkaninfo", "glxinfo", "vainfo", "mangohud",
          "nvme", "smartctl", "fio", "speedtest", "podman", "SDL3", "libva", "Steam", "FUSE 2", "fusermount", "Rust",
          # Nexus Release Tool records the Portal Tour with it (owner, 13-12-2026: in the catalog, so NRT never fails on it)
-         "Nexus TTS's speech engine", "FFmpeg (system)", "GitHub CLI", "git",
+         "Nexus TTS's speech engine", "FFmpeg (system)", "GitHub CLI", "git", "uv",
          # Cross-checked with the twin's catalog and the code (owner, 13-12-2026: add what we forgot)
          "cecd", "ujust", "curl", "ps5_control", "xwininfo", "xrandr", "systemd-run", "xdg-user-dir"}
 # A tool of the kind this suite's catalog has none of, for the check every catalog may ask for: a flashrom that must

@@ -1,3 +1,8 @@
+Changelog: 13-12-2026 23:54:57
+
+Added. The catalog knows Nexus TTS as a development app, and lists uv as required for it: Set up the speech engine
+makes the engine's venv with it. Without uv, or a Python from 3.10 to 3.13, the setup cannot start.
+
 Changelog: 13-12-2026 23:47:19
 
 Fixed. The catalog lists CEC Manager under gdbus, which Power button now uses.

@@ -120,6 +120,12 @@ launchers = []
 checkout = "dev/nrt"
 manual = "development/releases/"
 
+[app.text]
+name = "Nexus TTS"
+launchers = []
+checkout = "dev/text"
+manual = "development/dashboard/"
+
 [[tool]]
 name = "umr"
 rpm = "umr"
@@ -1792,3 +1798,15 @@ executables = ["git"]
 owner = "nrt"
 need = "required"
 usage = "Reads the tags and commits, to find what needs a release."
+
+[[tool]]
+name = "uv"
+brew = "uv"
+description = "A Python package and project manager. It brings its own Python, so Nexus TTS can make the speech engine's venv on a Python that onnxruntime has wheels for."
+executables = ["uv"]
+
+[[tool.source]]
+owner = "text"
+need = "required"
+usage = "Set up the speech engine: the engine's venv and its packages. A Python from 3.10 to 3.13 on the PATH works too."
+anchor = "the-speech-engine"
