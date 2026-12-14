@@ -125,8 +125,8 @@ launch = [["Open", "~/.local/bin/ps5-ppsspp-manager"]]
 [apps.pcsx2]
 name = "PS5 PCSX2 Manager"
 summary = "Install PCSX2 for PS2 games, manage BIOS and game libraries, and add games to Game Mode."
-tag = "ps5-pcsx2-v5.1.0"
-sha256 = "0aae0e169cbb19a6eb4b2128f26671e018f27d2320c1cd85616c1d1db783583f"
+tag = "ps5-pcsx2-v5.2.0"
+sha256 = ""
 required = false
 changes_board = false
 category = "gaming"
@@ -138,8 +138,8 @@ launch = [["Open", "~/.local/bin/ps5-pcsx2-manager"]]
 [apps.vita3k]
 name = "PS5 Vita3K Manager"
 summary = "Install Vita3K for PS Vita games and add installed titles to Game Mode."
-tag = "ps5-vita3k-v5.1.0"
-sha256 = "3996f8637ce5f44329b56afb459e584ed81e6528b596643bbbd7a5fcdbe23b21"
+tag = "ps5-vita3k-v5.2.0"
+sha256 = ""
 required = false
 changes_board = false
 category = "gaming"
@@ -151,8 +151,8 @@ launch = [["Open", "~/.local/bin/ps5-vita3k-manager"]]
 [apps.xenia]
 name = "PS5 Xenia Manager"
 summary = "Install Xenia Canary for XBOX 360 games and add games to Game Mode."
-tag = "ps5-xenia-v5.1.0"
-sha256 = "6201bc93ebcb1bc191d22164dbef32cacc6e1f49cffa4c5911494365152d270e"
+tag = "ps5-xenia-v5.2.0"
+sha256 = ""
 required = false
 changes_board = false
 category = "gaming"
