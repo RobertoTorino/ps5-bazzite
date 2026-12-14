@@ -1,3 +1,7 @@
+Changelog: 15-12-2026 00:11:29
+
+Release 13.4.0. Pins ps5-board-v2.1.0, ps5-quickfix-v2.2.0, ps5-upscaler-v2.1.0, ps5-rpcs3-v4.1.0, ps5-remoteplay-v3.1.0, ps5-clb-v3.1.0, ps5-shadps4-v5.2.0, ps5-datstation-v4.1.0, ps5-quiz-v2.1.0, ps5-ppsspp-v5.2.0, ps5-pcsx2-v5.4.0, ps5-vita3k-v5.3.0, ps5-xenia-v5.3.0, ps5-sftp-v3.1.0, ps5-webcam-v3.1.0, ps5-controller-v3.1.0, ps5-ssd-v3.1.0, ps5-overlay-v3.1.0, ps5-fan-v5.1.0, ps5-compute-v4.1.0, ps5-cores-v4.1.0, ps5-gpu-v2.1.0, ps5-cec-v5.1.0, ps5-bluetooth-v2.1.0, ps5-password-v2.1.0, ps5-turing-v2.1.0, ps5-kytyps5-v2.2.0, ps5-vram-v2.2.0.
+
 Changelog: 14-12-2026 19:20:25
 
 Added. A Particles pill on the Settings page, after Wallpaper, as in bc250-bazzite (owner, 14-12-2026). With it

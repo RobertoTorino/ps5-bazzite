@@ -6,7 +6,7 @@ github.com/RobertoTorino/DatStation, built the way the PS5 Bazzite Suite builds 
 
 APP_NAME = "PS5 DatStation"
 APP_ID = "ps5-datstation"
-__version__ = "4.0.0"
+__version__ = "4.1.0"
 
 from pathlib import Path  # noqa: E402  (constants first, as the suite's apps do)
 

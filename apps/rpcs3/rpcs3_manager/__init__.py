@@ -4,7 +4,7 @@ RPCS3 and the chosen folders and adds them to Steam, where a game is started."""
 
 APP_NAME = "PS5 RPCS3 Manager"
 APP_ID = "ps5-rpcs3-manager"
-__version__ = "4.0.0"
+__version__ = "4.1.0"
 
 from pathlib import Path
 

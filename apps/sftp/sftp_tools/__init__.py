@@ -4,7 +4,7 @@ Bazzite host from another computer."""
 
 APP_NAME = "PS5 SFTP Manager"
 APP_ID = "ps5-sftp-tools"
-__version__ = "3.0.0"
+__version__ = "3.1.0"
 
 from pathlib import Path
 

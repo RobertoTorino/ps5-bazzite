@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ps5-bazzite-core"
-version = "6.0.0"                     # = VERSION; tools/check_versions.py keeps them equal
+version = "6.1.0"                     # = VERSION; tools/check_versions.py keeps them equal
 description = "Shared code of the PS5 Bazzite Suite apps"
 license = "GPL-3.0-or-later"
 requires-python = ">=3.11"

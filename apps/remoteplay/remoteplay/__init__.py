@@ -9,7 +9,7 @@ steam_env.settle()                      # before Qt loads: started by Steam, the
 
 APP_NAME = "Remote Play"
 APP_ID = "ps5-remoteplay"
-__version__ = "3.0.1"
+__version__ = "3.1.0"
 
 from pathlib import Path
 
