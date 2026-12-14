@@ -61,7 +61,7 @@ def test_install_and_remove(tmp_path, pinned):
     image = emulator.appimage(home)
     assert image.read_bytes().startswith(b"#!/bin/sh") and image.stat().st_mode & 0o777 == 0o755
     assert (home / "current").is_symlink() and emulator.installed_version(home) == emulator.VERSION
-    assert sorted(p.name for p in home.iterdir()) == [emulator.VERSION, "current"]  # no download left behind
+    assert sorted(p.name for p in home.iterdir()) == sorted([emulator.VERSION, "current"])  # no download left behind
     emulator.remove(home)
     assert not home.exists() and emulator.installed_version(home) == ""
 

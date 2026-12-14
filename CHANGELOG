@@ -1,3 +1,8 @@
+Changelog: 14-12-2026 01:10:08
+
+Fixed. The install test of the six emulator apps no longer depends on how the pinned build sorts against "current".
+It failed for Xenia once the pin moved to build ff7fc3b, which sorts after "current".
+
 Changelog: 13-12-2026 23:01:36
 
 Fixed. The wiki, the icons map and the installer tests follow the new file names of PS5 Cores and Threads and PS5
