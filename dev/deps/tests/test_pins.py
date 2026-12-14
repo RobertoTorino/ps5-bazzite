@@ -118,20 +118,19 @@ def ffmpeg(tags: list[str], libva: str):
 
 
 def test_ffmpeg_and_libva():
-    """A point release on the pinned branch, a newer branch and a newer libva are each a row; a development tag
-    (n8.1-dev) is no release."""
+    """A point release on the pinned branch and a newer libva are each a row; a newer branch is in the "i" alone. A
+    development tag (n8.1-dev) is no release."""
     report = pins.check_ffmpeg("7.1.2", "2.22.0", ffmpeg(["n7.1.2", "n7.1.5", "n8.1-dev", "n9.0.2"], "2.24.1"))
     assert report.latest == "FFmpeg 9.0.2 (7.1.x: 7.1.5), libva 2.24.1"
     assert [line.split(":")[0] for line in report.drift] == [
         "FFmpeg 7.1.5 is out, on the pinned 7.1 branch", "FFmpeg 9.0.2 is a newer branch than 7.1",
         "libva 2.24.1 is out"]
-    assert rows(report) == [("FFmpeg", "7.1.2", "7.1.5"), ("FFmpeg's newest branch", "7.1", "9.0.2"),
-                            ("libva", "2.22.0", "2.24.1")]
+    assert rows(report) == [("FFmpeg", "7.1.2", "7.1.5"), ("libva", "2.22.0", "2.24.1")]
     still = pins.check_ffmpeg("7.1.2", "2.22.0", ffmpeg(["n7.0.3", "n7.1.2"], "2.22.0"))
     assert still.drift == [] and still.fine == ["no FFmpeg release newer than 7.1.2", "no libva release newer than 2.22.0"]
     assert report.move == "FFmpeg 7.1.5" and still.move == ""                  # Move pin: on the branch alone
     branch = pins.check_ffmpeg("7.1.5", "2.24.1", ffmpeg(["n7.1.5", "n9.0.2"], "2.24.1"))
-    assert branch.rows and branch.move == ""
+    assert branch.rows == [] and branch.move == "" and branch.drift[0].startswith("FFmpeg 9.0.2 is a newer branch")
 
 
 def test_the_ffmpeg_card_has_move_pin_for_a_release_on_its_branch():
@@ -147,6 +146,8 @@ def test_the_ffmpeg_card_has_move_pin_for_a_release_on_its_branch():
     branch = pins.check_ffmpeg("7.1.6", "2.24.1", ffmpeg(["n7.1.6", "n9.1"], "2.24.1"))
     source = pins.card(pin("ffmpeg"), check=lambda path, checkout: branch)
     assert source.move is None and "Nothing is installed or changed from here." in source.about
+    assert not source.outdated and source.note == ""                       # not orange: nothing to move
+    assert "FFmpeg 9.1 is a newer branch than 7.1" in source.about
 
 
 def test_webcam_firmware():

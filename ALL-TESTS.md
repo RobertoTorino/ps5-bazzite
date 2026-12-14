@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-3729 test functions (4099 cases counting the parametrized ones) in 43 test folders, and 44 installer tests.
+3732 test functions (4102 cases counting the parametrized ones) in 43 test folders, and 44 installer tests.
 
 ## Summary
 
@@ -51,9 +51,9 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/text](#devtext) | 5 | 44 |  |
 | [dev/textcheck](#devtextcheck) | 2 | 19 |  |
 | [dev/website](#devwebsite) | 2 | 31 |  |
-| [portal](#portal) | 20 | 257 | 30.2 s |
+| [portal](#portal) | 21 | 260 | 30.2 s |
 | [tools](#tools) | 47 | 273 | 10.2 s |
-| **All** | | **3729** | **153 s** |
+| **All** | | **3732** | **153 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a container, Python 3.12 and the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the shell checks (shellcheck), the native build (FFmpeg) and the wiki. A push runs the jobs of what it changed, not all of them.
 
@@ -3071,7 +3071,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_pins.py` | `test_the_fallback_the_notes_name` |  |  | The fallback the notes name. |
 | `test_pins.py` | `test_a_fallback_without_its_zip` |  |  | A fallback without its zip. |
 | `test_pins.py` | `test_the_pins_are_read_from_the_apps` |  |  | The pins are read from the apps. |
-| `test_pins.py` | `test_ffmpeg_and_libva` |  |  | A point release on the pinned branch, a newer branch and a newer libva are each a row; a development tag (n8.1-dev) is no release. |
+| `test_pins.py` | `test_ffmpeg_and_libva` |  |  | A point release on the pinned branch and a newer libva are each a row; a newer branch is in the "i" alone. |
 | `test_pins.py` | `test_the_ffmpeg_card_has_move_pin_for_a_release_on_its_branch` |  |  | Move pin runs tools/move_pin.py ffmpeg; Fix never does, and a newer branch alone has no Move pin. |
 | `test_pins.py` | `test_webcam_firmware` |  |  | The file at the pinned commit, and the same file on the default branch: changed or gone there is a row. |
 | `test_pins.py` | `test_speedtest` |  |  | Speedtest. |
@@ -3596,10 +3596,13 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## portal
 
-257 tests in 20 files, 30.2 s in a local run.
+260 tests in 21 files, 30.2 s in a local run.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
+| `test_autostart.py` | `test_on_and_off` |  |  | On and off. |
+| `test_autostart.py` | `test_an_entry_the_desktop_hid_is_off` |  |  | The desktop's own autostart settings may keep the file and mark it Hidden=true, as Steam's entry is. |
+| `test_autostart.py` | `test_the_pill_writes_and_removes_the_entry` |  |  | The pill writes and removes the entry. |
 | `test_batteries.py` | `test_read_gives_each_device_with_a_battery_and_leaves_out_the_supply_and_line_power` |  |  | Read gives each device with a battery and leaves out the supply and line power. |
 | `test_batteries.py` | `test_read_without_upower_gives_nothing` |  |  | Read without upower gives nothing. |
 | `test_batteries.py` | `test_device_reads_the_kind_from_upowers_type` |  |  | Device reads the kind from upowers type. |
@@ -3632,7 +3635,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_bigpicture.py` | `test_a_symbols_badge_and_its_disabled_look` |  | 0.2 s | The badge holds a short figure; a disabled symbol draws its glyph muted, an enabled one in the theme's text. |
 | `test_bigpicture.py` | `test_the_symbols_and_the_pills_work_as_before` |  | 0.2 s | The symbols and the pills work as before. |
 | `test_bigpicture.py` | `test_the_focus_reaches_the_symbols_and_back_with_the_controller` |  | 0.2 s | The focus reaches the symbols and back with the controller. |
-| `test_bigpicture.py` | `test_the_settings_page_holds_the_settings` |  | 0.2 s | The Settings page behind ☰ (owner, 04-11-2026, as the earlier implementation's portal): the ☰ pill or the controller's ☰ button shows it in place of the category strip and the tiles, under the same header; its pills (Desktop icons, Sound, the music and its track, the theme, the wallpaper, the clock, the weather and the touchpad, owner 05-11-2026 and 14-11-2026), in rows of five, work as before; B, Escape or ☰ again go back to the tiles. |
+| `test_bigpicture.py` | `test_the_settings_page_holds_the_settings` |  | 0.2 s | The Settings page behind ☰ (owner, 04-11-2026, as the earlier implementation's portal): the ☰ pill or the controller's ☰ button shows it in place of the category strip and the tiles, under the same header; its pills (Desktop icons, Sound, the music and its track, the theme, the wallpaper, the clock, the weather and the touchpad, owner 05-11-2026 and 14-11-2026; Start at login, owner 14-12-2026), in rows of five, work as before; B, Escape or ☰ again go back to the tiles. |
 | `test_bigpicture.py` | `test_the_arrow_keys_move_from_a_symbol_and_enter_presses_a_button` |  | 0.2 s | The arrow keys move from a symbol and enter presses a button. |
 | `test_bigpicture.py` | `test_the_local_build_banner_is_in_the_view` |  | 0.3 s | The local build banner is in the view. |
 | `test_bigpicture.py` | `test_arrow_keys_move_between_tiles_and_enter_opens` |  | 0.2 s | Arrow keys move between tiles and enter opens. |

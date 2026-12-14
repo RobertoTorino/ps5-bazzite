@@ -29,6 +29,7 @@ The portal runs fullscreen. It works as well on a TV with a controller as on a m
 - Any app on your Desktop with a right click
 - Live CPU and GPU temperatures, time and weather
 - Three themes, your own wallpaper and your own music
+- Opens by itself when you log in, if you turn that on
 - Every download checked against its checksum
 
 ## And more

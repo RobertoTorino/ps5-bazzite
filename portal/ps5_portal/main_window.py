@@ -18,7 +18,7 @@ second) and, with a place chosen, the weather (weather.py, from Open-Meteo every
 place's name, the temperature and the sky; a click opens its forecast at yr.no in Brave Browser. ☰ opens the Settings page (owner, 04-11-2026, as the earlier implementation's portal;
 the ☰ button on the controller too, B back): the Desktop icons (Yes or No; a click switches), Sound, the theme (a
 click goes to the next one), the wallpaper, the clock (12 or 24 hours, the seconds, the system's time zone, CET or
-UTC), the weather's place and the touchpad's speed, each pill with a short line. Then a category strip (the category of the apps' icons, apps.toml) with the notice of updates beside it, and the tiles of
+UTC), the weather's place, the touchpad's speed and Start at login (autostart.py), each pill with a short line. Then a category strip (the category of the apps' icons, apps.toml) with the notice of updates beside it, and the tiles of
 the open category; check is the first tile on Sustainable (owner, 20-10-2026). The portal always opens on the
 first category (owner, 20-10-2026). Everything is reached with the keyboard, the mouse or a controller
 (gamepad.py).
@@ -108,7 +108,7 @@ from ps5_core.app import switch_theme
 from ps5_core.widgets import Pill, current_theme
 
 from . import audio, batteries, desktop_icons, glyphs, keyboard, kwin, music, pointer, shortcuts, status, sysinfo, tour
-from . import changelog, wallpaper, weather
+from . import autostart, changelog, wallpaper, weather
 from .bigpicture import INTRO_BANNER, UPDATE_BANNER, BigPicture, HeaderPill, Intro, SymbolButton
 from .design import RESTART_FONT, SECTION_GAP, VALUE_PX
 from .gamepad import TOUCH_SPEED, Gamepad
@@ -651,7 +651,7 @@ class MainWindow(QMainWindow):
         self.updates_button = SymbolButton(glyphs.install_updates)
         self.updates_button.clicked.connect(self.install_all)
         self.settings_button = SymbolButton(glyphs.menu, "Settings: Desktop icons, sound, music, theme, wallpaper, clock, "
-                                            "weather and touchpad. The ☰ button on the controller opens them too.")
+                                            "weather, touchpad and start at login. The ☰ button on the controller opens them too.")
         self.settings_button.clicked.connect(self.toggle_settings)
         self.close_button = SymbolButton(glyphs.close, "Exit: close the portal. B on the controller and Escape close "
                                          "it too.")
@@ -717,6 +717,11 @@ class MainWindow(QMainWindow):
         self.weather_pill.clicked.connect(self._weather_menu)
         self.touch_pill = HeaderPill("100 %", "Touchpad")
         self.touch_pill.clicked.connect(self._next_touch_speed)
+        # Start at login (owner, 14-12-2026, as Steam's Big Picture Mode): the autostart entry itself is the setting
+        self.login_box = TogglePill(
+            "Start at login", "On: the portal opens fullscreen when you log in to the desktop. Click to switch.",
+            autostart.enabled())
+        self.login_box.toggled.connect(autostart.set_enabled)
         # The settings have a page of their own behind ☰ (owner, 04-11-2026, as the earlier implementation's portal);
         # what acts on the apps stays in the header, as big symbols (owner, 05-11-2026), ☰ at the top right, and
         # the close symbol in the corner itself (owner, 12-11-2026), minimize left of it (owner, 25-11-2026).
@@ -745,7 +750,8 @@ class MainWindow(QMainWindow):
         self.weather_job.finished.connect(self._weather_came)
         self.weather_job.failed.connect(self._weather_failed)
         self.setting_pills = [self.icons_box, self.sound_box, self.music_box, self.track_pill, self.theme_pill,
-                              self.wallpaper_pill, self.clock_pill, self.weather_pill, self.touch_pill]
+                              self.wallpaper_pill, self.clock_pill, self.weather_pill, self.touch_pill,
+                              self.login_box]
         self.big.place_settings(self.setting_pills)
 
         self._show_sound()

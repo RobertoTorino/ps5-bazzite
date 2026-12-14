@@ -287,7 +287,7 @@ Development tab's tile opens it too.
   comes back. On a desktop without a system tray, the portal goes to the taskbar instead.
 - **☰ Settings**, the symbol at the top right, or the ☰ button on the controller (Start, Options on a PlayStation
   controller): the Settings page, in place of the category strip and the tiles, under the same header. It holds
-  the nine settings below, as pills in rows of five. Hold the pointer over a pill to read what it does. On a small
+  the ten settings below, as pills in rows of five. Hold the pointer over a pill to read what it does. On a small
   screen the page scrolls, following the focus. Move between them with the arrow keys, the
   d-pad or the joystick, and press A or Enter to change one. B, Escape or ☰ again goes back to the apps.
 - **Icons on Desktop**, on the Settings page (Yes or No; click it to switch): on, every installed app has an icon on the Desktop; off, only the
@@ -347,6 +347,10 @@ Development tab's tile opens it too.
 - **Touchpad**, on the Settings page, showing the speed: how fast the touchpad of a DualShock 4 or a DualSense moves
   the mouse pointer. Click it for the next speed: 50, 75, 100 (the normal speed, at first), 125 and 150 %, then 50
   again. The new speed applies at once, and the portal remembers it.
+- **Start at login**, on the Settings page, says Yes or No. Click it to switch. When it is on, the portal opens
+  fullscreen with its intro each time you log in to the desktop. The setting is an autostart entry,
+  `~/.config/autostart/ps5-bazzite-suite.desktop`. Turning it off removes that entry. When the portal already
+  runs, a second start brings it to the front.
 - **Sys info**, a symbol at the top: a small window with what the system reports about the board: the mainboard, the
   BIOS (with UEFI and Secure Boot), the CPU (model, cores and threads online, top clock, the clock of the fastest core now, microcode), each GPU (name,
   driver, VRAM, shared memory, clock levels, VBIOS, PCIe link), the memory and whether the GPU's VRAM comes out of it,
@@ -378,7 +382,7 @@ What it installs:
 | Launcher, menu entry, Desktop icon | `~/.local/bin/ps5-bazzite-suite`, `~/.local/share/applications/`, the Desktop | The portal's icon is the one way in; the apps' own icons are optional (**Icons on Desktop**) |
 
 Uninstall: `~/.local/share/ps5-bazzite-suite/portal/install.sh --uninstall`. This removes the portal,
-Board Test and Quickfix and keeps settings and the wallpaper; add `--purge` to remove those too. First it asks about each other
+Board Test and Quickfix, and the autostart entry of **Start at login**. It keeps settings and the wallpaper; add `--purge` to remove those too. First it asks about each other
 suite app that is installed: `y` uninstalls it, `s` skips it (it stays installed), `c` cancels the whole uninstall
 before anything is removed. The list has every app this portal lists and the apps an earlier portal installed that
 this one no longer lists, each removed with its own uninstaller. Those apps keep their own settings, also with

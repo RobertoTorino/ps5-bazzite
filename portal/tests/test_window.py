@@ -1259,7 +1259,7 @@ def test_the_header_is_an_apps_header_with_symbols(window):
     assert [(p.value.text(), p.caption.text()) for p in window.setting_pills] == [
         ("No", "Icons on Desktop"), (sound, "Sound"), (sound, "Music"), ("Built-in", "Music track"),
         ("Gunmetal", "Theme switcher"), ("None", "Wallpaper"),
-        ("12 h", "Clock"), ("None", "Weather"), ("100 %", "Touchpad")]
+        ("12 h", "Clock"), ("None", "Weather"), ("100 %", "Touchpad"), ("No", "Start at login")]
     assert "verified using checksums" in window.source_text
 
 

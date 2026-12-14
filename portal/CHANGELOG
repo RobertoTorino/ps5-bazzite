@@ -1,3 +1,12 @@
+Changelog: 14-12-2026 13:38:05
+
+Added. Start at login on the Settings page (owner, 14-12-2026, as Steam's Big Picture Mode; copied from
+bc250-bazzite). When it is on, the portal opens fullscreen with its intro at each login to the desktop. The setting is
+the XDG autostart entry ~/.config/autostart/ps5-bazzite-suite.desktop, which runs the portal's launcher
+(autostart.py). Turning it off removes the entry. An entry the desktop marked Hidden=true counts as off. The pill is
+the tenth, last on the second row, so the other pills keep their places. install.sh --uninstall removes the entry
+too, and tools/installer-tests/portal.sh checks that. New tests in tests/test_autostart.py.
+
 Changelog: 14-12-2026 01:47:15
 
 Release 13.2.0. Pins ps5-pcsx2-v5.3.0.

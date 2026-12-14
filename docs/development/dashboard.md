@@ -428,14 +428,14 @@ asked at its upstream (`dev/deps/nexus_deps/pins.py`).
 | Card | Asked | What moved means |
 |---|---|---|
 | HelixSR | the latest stable release on GitHub, its notes and the fallback release | A newer release or major version, another fallback in the notes, or a fallback without its zip |
-| FFmpeg and libva | FFmpeg's release tags and libva's latest release on GitHub | A newer FFmpeg on the pinned branch, a newer branch, or a newer libva |
+| FFmpeg and libva | FFmpeg's release tags and libva's latest release on GitHub | A newer FFmpeg on the pinned branch, or a newer libva |
 | speedtest CLI | Ookla's Homebrew formula | A newer release than Board Test's development tool installs |
 
 A card that moved shows **By hand**, with a row per thing that moved, as pinned → new. Its i says what to do for
 each and where the pin is written. Nothing is installed from here. A new pin comes with a release of the app, after
 a try on a console. The FFmpeg and libva card has a **Move pin** button when FFmpeg's pinned branch has a newer
 release. It runs `tools/move_pin.py ffmpeg` after the same question as **Fix**. The tool checks the release's
-signature, then writes the new pin into this checkout. A newer branch has no Move pin. The hourly reminder names what moved once. An app that is not in the checkout has no
+signature, then writes the new pin into this checkout. A newer FFmpeg branch is no row and has no Move pin. The card's i names it. The hourly reminder names what moved once. An app that is not in the checkout has no
 card. [Upstream releases an app pins or follows](index.md#upstream-releases-an-app-pins-or-follows) describes each pin.
 
 **Python packages** are checked where each app runs: Nexus Dependencies finds every installed app by its launcher and

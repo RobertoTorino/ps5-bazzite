@@ -20,6 +20,8 @@
 #  * ~/.local/share/ps5-bazzite-suite/venv: the suite's shared venv with PyQt6 and pygame-ce (the portal's
 #    controller reader), removed with the last suite app that uses it.
 #  * ~/.local/bin/ps5-bazzite-suite, an app menu entry and a Desktop icon.
+#  * Made by the portal, removed here on --uninstall: ~/.config/autostart/ps5-bazzite-suite.desktop (Start at
+#    login on the Settings page).
 #  * PS5 Board Test and PS5 Quickfix, which the suite always includes, through their own installers (bundled in
 #    the release).
 # The other apps are installed from the portal, each with its own installer.
@@ -39,6 +41,7 @@ LAUNCHER="$HOME/.local/bin/$APP_ID"
 MENU_ENTRY="$DATA_DIR/applications/$APP_ID.desktop"
 DESKTOP_DIR=$(xdg-user-dir DESKTOP 2>/dev/null || echo "$HOME/Desktop")
 DESKTOP_ICON="$DESKTOP_DIR/$APP_ID.desktop"
+AUTOSTART="$CONFIG_DIR/autostart/$APP_ID.desktop"
 BT_KEY="board"
 BT_ID="ps5-board-test"
 QUICKFIX_KEY="quickfix"
@@ -90,7 +93,7 @@ $ALL && ! $UNINSTALL && die "--all only goes with --uninstall."
 [ "$(id -u)" -ne 0 ] || die "Run this as your own user, not with sudo: the portal, the venv and the launcher belong in your home folder."
 
 remove_menu_entries() {
-    rm -f "$LAUNCHER" "$MENU_ENTRY" "$DESKTOP_ICON"
+    rm -f "$LAUNCHER" "$MENU_ENTRY" "$DESKTOP_ICON" "$AUTOSTART"
     command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database -q "$DATA_DIR/applications" || true
 }
 
@@ -360,7 +363,7 @@ if $UNINSTALL; then
     mkdir "$STAGING/check" "$STAGING/apps" "$STAGING/left"
     # Nothing of the portal, of Board Test, of Quickfix or of another suite app: nothing to uninstall.
     found=false
-    installed_here "$LAUNCHER" "$MENU_ENTRY" "$DESKTOP_ICON" "$PORTAL_DIR" "$VENV_USERS/$APP_ID" \
+    installed_here "$LAUNCHER" "$MENU_ENTRY" "$DESKTOP_ICON" "$AUTOSTART" "$PORTAL_DIR" "$VENV_USERS/$APP_ID" \
         "$OPT_DIR/$BT_ID" "$DATA_DIR/$QUICKFIX_ID/app" && found=true
     $PURGE && installed_here "${STATE_DIR:?}" "${CONFIG_DIR:?}/$APP_ID" "${CONFIG_DIR:?}/$SHARED_ID" && found=true
     if ! $found && [ -z "$(installed_apps "$STAGING/check" 2>/dev/null)" ]; then
@@ -384,7 +387,7 @@ if $UNINSTALL; then
     # portal's list is still there; a list that cannot be read counts as some, so nothing shared is removed.
     left=$(installed_apps "$STAGING/left" 2>/dev/null | cut -f2 | paste -sd, -) || left="?"
     $PURGE || prune_state
-    info "Removing the portal's launcher and menu entry"
+    info "Removing the portal's launcher, menu entry and autostart entry"
     remove_menu_entries
     info "Removing the portal from $PORTAL_DIR"
     rm -rf "${PORTAL_DIR:?}"

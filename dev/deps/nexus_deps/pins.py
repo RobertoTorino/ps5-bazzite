@@ -232,9 +232,9 @@ def check_ffmpeg(ffmpeg: str, libva: str, fetch: Fetch = upstreams._fetch) -> Re
                      f"could build it (FFMPEG_VERSION, FFMPEG_SHA256 in {where}), after the stream is tried on the "
                      f"board.", ("FFmpeg's downloads", "https://ffmpeg.org/download.html"))
     if _version(newest)[:2] > _version(ffmpeg)[:2]:
-        report.moved("FFmpeg's newest branch", ".".join(branch), newest,
-                     f"FFmpeg {newest} is a newer branch than {'.'.join(branch)}: moving the app to it needs a look "
-                     f"at the decoder calls its native core makes, and a try on the board.")
+        # the "i" alone, no row (owner, 14-12-2026): the card is orange only where Move pin has a move to make
+        report.drift.append(f"FFmpeg {newest} is a newer branch than {'.'.join(branch)}: moving the app to it needs "
+                            f"a look at the decoder calls its native core makes, and a try on the board.")
     if not report.drift:
         report.fine.append(f"no FFmpeg release newer than {ffmpeg}")
     if latest_libva and _version(latest_libva) > _version(libva):
