@@ -30,11 +30,11 @@ from ps5_core.updates import Fetch, ReleaseInfo, github_fetch, version_tuple
 
 from . import APP_ID, __version__, catalogue
 
-VERSION = "2.9.227"                     # a nightly (owner, 28-11-2026: the nightly builds)
+VERSION = "2.9.230"                     # a nightly (owner, 28-11-2026: the nightly builds)
 TAG = f"v{VERSION}"
 ASSET = f"pcsx2-{TAG}-linux-appimage-x64-Qt.AppImage"
-SHA256 = "d337639fb84473ce4c13d54e632001c1ae4324473828d81ac292dfb494c32aca"
-SIZE = 60606968                         # bytes: how the app tells that PCSX2 replaced itself with another build
+SHA256 = "7c4ff1636a0ae8af8baabd55b887c2e87d6f165d07f5d441c54a3efa0c96a564"
+SIZE = 60602872                         # bytes: how the app tells that PCSX2 replaced itself with another build
 SIZE_MB = round(SIZE / (1 << 20))       # for the question before downloading
 MEMBER = "pcsx2.AppImage"               # the name it is installed under, the same for every version
 REPO = "PCSX2/pcsx2"

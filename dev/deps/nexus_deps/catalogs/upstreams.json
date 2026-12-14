@@ -49,8 +49,8 @@
             "version": "VERSION"
           },
           "repo": "PCSX2/pcsx2",
-          "pin": "2.9.227",
-          "version": "2.9.227",
+          "pin": "2.9.230",
+          "version": "2.9.230",
           "name": "PS5 PCSX2 Manager",
           "launcher": "~/.local/bin/ps5-pcsx2-manager"
         }

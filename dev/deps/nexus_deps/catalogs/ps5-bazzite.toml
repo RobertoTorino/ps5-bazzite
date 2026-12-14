@@ -434,17 +434,6 @@ owner = "bluetooth"
 need = "required"
 usage = "The search after boot sees with it whether a device's services are read."
 
-[[tool]]
-name = "radeontop"
-rpm = "radeontop"
-description = "Shows the load of the parts of an AMD GPU (shaders, memory, video). The GPU Manager reads the GPU load from it when the kernel's own reading is missing."
-executables = ["radeontop"]
-
-[[tool.source]]
-owner = "gpu"
-need = "optional"
-usage = "Fallback GPU load sensor."
-
 [[dependency]]
 name = "PyQt6"
 description = "The Qt widget toolkit used by every app and the portal."
@@ -1173,18 +1162,6 @@ need = "optional"
 usage = "GPU load generator for safe-point tests."
 
 [[tool]]
-name = "stress"
-brew = "stress"
-rpm = "stress"
-description = "A simple CPU and memory load generator, older than stress-ng. Board Test uses it only when stress-ng is missing."
-executables = ["stress"]
-
-[[tool.source]]
-owner = "board"
-need = "optional"
-usage = "Fallback for CPU load during stress tests, when stress-ng is missing."
-
-[[tool]]
 name = "sensors"
 rpm = "lm_sensors"
 description = "Shows the hardware monitoring chips' readings: temperatures, fan speeds and voltages (lm_sensors)."
@@ -1519,20 +1496,6 @@ probe = "path"
 owner = "remoteplay"
 need = "required"
 usage = "The native core links it (with libva-drm) to use a GPU's video decoder where there is one. The core does not load without the library."
-anchor = "install"
-
-[[tool]]
-name = "Rust"
-brew = "rust"
-rpm = "cargo"
-description = "The Rust compiler and its build tool cargo (rustup puts them in ~/.cargo/bin). Checked by cargo."
-executables = ["cargo"]
-locations = ["~/.cargo/bin/cargo"]
-
-[[tool.source]]
-owner = "remoteplay"
-need = "optional"
-usage = "Only to build the native core when the app is installed from a checkout of the repository; a release brings it built."
 anchor = "install"
 
 [[tool]]

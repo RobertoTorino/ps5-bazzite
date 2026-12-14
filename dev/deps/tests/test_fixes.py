@@ -124,11 +124,11 @@ def test_every_tool_names_at_most_one_formula_and_package():
     # FFmpeg comes inside Remote Play; the others are part of Bazzite. CU Unlock, Cores and Threads and GPU Manager name
     # their packages as in the twin (owner, 20-11-2026 and 24-11-2026), and so do the tools that came from the twin's
     # catalog for Board Test, the GPU Manager's loads, Remote Play and the emulator managers (28-11-2026).
-    assert named == {"busctl", "cec-ctl", "glmark2", "journalctl", "lspci", "radeontop", "ras-mc-ctl",
+    assert named == {"busctl", "cec-ctl", "glmark2", "journalctl", "lspci", "ras-mc-ctl",
                      "stress-ng", "sudo", "taskset", "umr", "vkmark",
-                     "stress", "glmark2-wayland", "vkcube", "glxgears", "sensors", "vulkaninfo", "glxinfo", "vainfo",
+                     "glmark2-wayland", "vkcube", "glxgears", "sensors", "vulkaninfo", "glxinfo", "vainfo",
                      "mangohud", "nvme", "smartctl", "fio", "speedtest", "podman", "SDL3", "libva", "FUSE 2",
-                     "fusermount", "Rust",
+                     "fusermount",
                      # Memory Manager's swap layout, with the packages the twin names (owner, 12-12-2026)
                      "btrfs", "fallocate", "mkswap", "selinuxenabled", "semanage", "chcon"}
 

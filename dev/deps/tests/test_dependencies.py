@@ -28,8 +28,8 @@ TOOLS = {"pkexec", "udevadm", "systemctl", "firewall-cmd", "notify-send", "papla
          "umr", "memtest_vulkan", "stress-ng", "vkpeak", "vkmark", "glmark2", "lspci", "taskset", "mprime",
          "ras-mc-ctl", "sudo", "journalctl",
          # GPU Manager, as it came from the twin (owner, 24-11-2026), without the BC-250 governor (owner, 14-12-2026:
-         # it cannot be installed on the PS5, whose amdgpu has no SMU)
-         "busctl", "radeontop",
+         # it cannot be installed on the PS5, whose amdgpu has no SMU), and without radeontop, which only its backend runs
+         "busctl",
          # The programs the apps, core and the portal run, from their code (owner, 28-11-2026: add them)
          "restorecon", "rpm", "rpm-ostree", "lscpu", "findmnt", "free", "systemd-inhibit", "runuser", "kreadconfig6",
          "sysctl", "systemd-tmpfiles", "nmcli", "tuned-adm", "usermod", "xdg-open", "xdg-email", "xdg-settings",
@@ -38,8 +38,8 @@ TOOLS = {"pkexec", "udevadm", "systemctl", "firewall-cmd", "notify-send", "papla
          # Memory Manager's swap layout, as the twin lists them (owner, 12-12-2026)
          "btrfs", "fallocate", "mkswap", "selinuxenabled", "semanage", "chcon",
          # Board Test, the GPU Manager's loads, Remote Play and the emulator managers, as the twin lists them
-         "stress", "glmark2-wayland", "vkcube", "glxgears", "sensors", "vulkaninfo", "glxinfo", "vainfo", "mangohud",
-         "nvme", "smartctl", "fio", "speedtest", "podman", "SDL3", "libva", "Steam", "FUSE 2", "fusermount", "Rust",
+         "glmark2-wayland", "vkcube", "glxgears", "sensors", "vulkaninfo", "glxinfo", "vainfo", "mangohud",
+         "nvme", "smartctl", "fio", "speedtest", "podman", "SDL3", "libva", "Steam", "FUSE 2", "fusermount",
          # Nexus Release Tool records the Portal Tour with it (owner, 13-12-2026: in the catalog, so NRT never fails on it)
          "Nexus TTS's speech engine", "FFmpeg (system)", "GitHub CLI", "git", "uv",
          # Cross-checked with the twin's catalog and the code (owner, 13-12-2026: add what we forgot)

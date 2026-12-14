@@ -1,3 +1,9 @@
+Changelog: 14-12-2026 00:59:11
+
+Fixed. The catalog drops three tools the PS5 does not need. radeontop runs only in GPU Manager's BC-250 governor
+backend. stress is Board Test's fallback when stress-ng is missing, and stress-ng is there. Rust builds Remote Play's
+native core from a checkout only: a release brings it built, and CI builds the checkout.
+
 Changelog: 14-12-2026 00:16:43
 
 Fixed. The catalog no longer lists cyan-skillfish-governor-smu, the BC-250's GPU governor. It comes from a COPR the PS5
