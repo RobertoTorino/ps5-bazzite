@@ -125,8 +125,8 @@ launch = [["Open", "~/.local/bin/ps5-ppsspp-manager"]]
 [apps.pcsx2]
 name = "PS5 PCSX2 Manager"
 summary = "Install PCSX2 for PS2 games, manage BIOS and game libraries, and add games to Game Mode."
-tag = "ps5-pcsx2-v5.2.0"
-sha256 = "7a6e3f805e8095ac5f2bd1fc94bb0f93cde54c9a259a8d3f25668300a92af699"
+tag = "ps5-pcsx2-v5.3.0"
+sha256 = ""
 required = false
 changes_board = false
 category = "gaming"
