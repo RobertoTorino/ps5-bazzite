@@ -210,12 +210,13 @@ A window carries no long lines of text. What needs more than a line goes behind 
 has the rest. An action that is applied already is not offered again. Its button is off until you pick another
 value. Secondary windows get their title from `window_title()`.
 
-Every app has the suite's theme. The theme is gunmetal (the default), silver or warm. You make one choice for all
-the apps, in the portal. The portal keeps it in `~/.config/ps5-bazzite/theme`. `create_app()` applies it.
+Every app has the suite's theme. The theme is gunmetal (the default), gunmetal-waves, silver or warm. You make one
+choice for all the apps, in the portal. The portal keeps it in `~/.config/ps5-bazzite/theme`.
+`create_app()` applies it.
 An app that makes its own application calls core's `apply_theme()`. Compute Units and the emulator managers are the
 exceptions. Compute Units' own `design.py` gives it a black theme with silver text, built on core's `theme.py`. The
 emulator managers take the same design from core's `gaming.py`. The window is black
-in gunmetal and warm. PlayStation Quiz has its own black window. It takes its muted text from the gray window
+in gunmetal, gunmetal-waves and warm. PlayStation Quiz has its own black window. It takes its muted text from the gray window
 from before, `GRAY_WINDOW` in `theme.py`. The theme gives their colors to these parts:
 
 - the window
@@ -223,10 +224,25 @@ from before, `GRAY_WINDOW` in `theme.py`. The theme gives their colors to these 
 - the tabs
 - the fields
 
-The text of gunmetal and warm is silver, `#c0c0c0`. `THEMES` holds the apps' themes. In gunmetal and warm their
+The text of the dark themes is silver, `#c0c0c0`. `THEMES` holds the apps' themes. In the dark themes their
 pills and buttons have Compute Units' black sheen, and every menu is black, a right-click menu too. `PORTAL_THEMES`
 holds the portal's themes. The portal keeps its own pills and Qt's own menus. It passes its theme to `create_app()`
 and `switch_theme()`. Nexus's development apps keep their own design, with its red and its filled symbols.
+
+Gunmetal Waves is Gunmetal with slow wave lines behind the portal's main view. The apps look as in Gunmetal. Its
+lines are `WAVES`, a `WaveLook` in `theme.py`. They hold the lines' colors, the glow, the opacity, the speed and the
+frame rate. Core's `WaveSurface` in `waves.py` draws them on one widget. The portal's view has one, and hides it
+while a wallpaper shows. It draws each line's glow once, as a strip one column wide. Each frame stamps that strip
+along the wave. That keeps a frame at about 5 ms on a 1920 x 1080 window. Frames come 10 times a second, and only
+while the portal has the focus. Otherwise the view keeps its last frame. An app without a `WaveSurface` filters and
+draws nothing.
+
+Gunmetal also has falling particles, which the portal's **Particles** pill turns on. They are `PARTICLES`, a
+`ParticleLook` in `theme.py`. They hold the colors, the glow, the tail, the size, the speed and the frame rate.
+Gunmetal Waves, Silver and Warm have none. Core's `ParticleSurface` in `particles.py` draws them on one widget.
+The portal's view has one. It shows the particles only while the pill is on and no wallpaper shows. Each particle
+is a picture drawn once, its head under a tail of soft puffs. A frame only moves the pictures and draws them.
+Frames come 20 times a second, and only while the portal has the focus. Otherwise the view keeps its last frame.
 
 Every color of the portal is in `PORTAL_THEMES`. Its own colors are `PORTAL_COLORS`, the same in each of its
 themes. They hold the white boxes, the tab strip's frame, the marks on a tile and the intro's and the tour's colors.
@@ -249,7 +265,7 @@ Some borders show only at certain times:
 - on what is chosen, such as a tab or a page in a list
 
 Each of those borders is silver. It is the theme's outline, `OUTLINE` in `theme.py`, or `outline()` in the widgets.
-The outline is light silver on gunmetal and warm. It is a darker silver on the light silver theme. A `style.py` keeps
+The outline is light silver on the dark themes. It is a darker silver on the light silver theme. A `style.py` keeps
 its own color for fills and edges that are always there. It uses `OUTLINE` for those borders too.
 
 Escape and a controller's B close every app's window. The controller also works the app. `__main__.py` calls

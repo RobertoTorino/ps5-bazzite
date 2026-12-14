@@ -112,6 +112,22 @@ THEMES = [
       ("#7e97ad", "Accent: selection, progress."),
       ("#c0c4c9", "Silver outline: the border under the mouse, with the focus and of the chosen tab or item "
                   "(owner, 05-11-2026).")]),
+    ("Gunmetal Waves (dark)", [],
+     [("#6a1b9a", "Three of the six wave lines and their glow, the logo's purple, drawn 90 % transparent."),
+      ("#aa2bf6", "The bright line in the middle of a purple wave line, the purple 60 % lighter."),
+      ("#ef6c00", "The other three wave lines and their glow, the suite's orange, drawn 90 % transparent."),
+      ("#ffb97f", "The bright line in the middle of an orange wave line, the orange 60 % lighter.")],
+     "Gunmetal's colors, with six slow wave lines behind the portal's main view (owner, 14-12-2026). The portal "
+     "shows them only without a wallpaper. The apps look as in Gunmetal. The lines and their glow are `WAVES` in "
+     "`core/ps5_core/theme.py`."),
+    ("Gunmetal's particles", [],
+     [("#ffd9b0", "The hot center of a falling particle's head."),
+      ("#ffb97f", "The head's glow around that center."),
+      ("#ef6c00", "The head's outer glow and the start of its tail, the suite's orange."),
+      ("#5a3a2a", "The end of the tail, where the smoke turns gray-brown and fades.")],
+     "The small orange particles that fall behind the portal's main view, with a tail of smoke (owner, "
+     "14-12-2026). The **Particles** pill turns them on, in Gunmetal alone and only without a wallpaper. They are "
+     "`PARTICLES` in `core/ps5_core/theme.py`."),
     ("Silver (light)",
      [("#1e2226", "Text on every surface."),
       ("#7a7d81", "Muted text: versions, hints, placeholders, disabled buttons."),
@@ -220,9 +236,9 @@ other.
 - **The identity** is the purple of the board icon and the wiki, `#5835ce` with `#8a2be2`. The logo's purple is
   `#6a1b9a`. The apps' Gunmetal theme is part of it too, steel gray with the steel-blue accent `#7e97ad`. The font
   is Inter, with heavy titles. Every app has the icon of its category.
-- **One theme for every app** comes from `core/ps5_core/theme.py`. The user chooses Gunmetal, Silver or Warm. The
-  theme gives the surfaces, text and accent below. A border that shows under the mouse, with the focus or on what is
-  chosen is silver, never the accent (owner, 05-11-2026). The thin border of every tooltip is silver too (owner,
+- **One theme for every app** comes from `core/ps5_core/theme.py`. The user chooses Gunmetal, Gunmetal Waves,
+  Silver or Warm. The theme gives the surfaces, text and accent below. A border that shows under the mouse, with
+  the focus or on what is chosen is silver, never the accent (owner, 05-11-2026). The thin border of every tooltip is silver too (owner,
   07-11-2026). An app adds no surface or text color of its own.
 - **One state family** is the same in every theme. A state is an edge or a dot on the theme's surface. The family
   has these colors:
@@ -293,6 +309,8 @@ FAMILIES = [
         ("#ffb74d", "tint", "Orange text on a dark surface. The check app uses it for warnings and errors, the log, "
                             "in-game checks, history and scores. Compute Units and Cores and Threads use it for error "
                             "labels. SFTP Tools uses it for password advice not followed."),
+        ("#ffb97f", "line", "The bright line in the middle of Gunmetal Waves' orange lines, the orange 60 % lighter."),
+        ("#ffd9b0", "line", "The hot center of the falling particles in Gunmetal."),
         ("#ffd166", "brand", "DatStation's PS News symbol."),
         ("#ffd700", "brand", "PS5 PlayStation Quiz's gold: trophies and stars; `#c0c0c0` silver, `#cd7f32` bronze."),
         ("#ffff00", "hardware", "The color wheel's yellow."),
@@ -322,6 +340,7 @@ FAMILIES = [
         ("#ce93d8", "tint", "Purple text on a dark surface: PS5 Board Test's log hints, Show in log link, in-game "
                             "accent and the overlay's frame rate and border."),
         ("#8b4fd8", "family", "The stage pill under the claim on the wiki's home page."),
+        ("#aa2bf6", "line", "The bright line in the middle of Gunmetal Waves' purple lines, the purple 60 % lighter."),
         ("#a020f0", "hardware", "The light bar's purple; `#ff00ff` the color wheel's magenta."),
     ]),
     ("Palettes of their own", [
@@ -331,14 +350,15 @@ FAMILIES = [
                              "series, each told apart from the others."),
     ]),
 ]
-KINDS = {"family": "the family", "tint": "text tint", "brand": "brand or icon", "hardware": "hardware",
-         "deviation": "deviation"}
+KINDS = {"family": "the family", "tint": "text tint", "line": "line tint", "brand": "brand or icon",
+         "hardware": "hardware", "deviation": "deviation"}
 
 
 def families() -> str:
     out = ["## Color families", "",
            "Every tint of each hue in the PS5 Bazzite Suite, and why it is there. *The family* is the suite's "
-           "state color, *text tint* its lighter tint for text on a dark surface, *brand or icon* a color that "
+           "state color, *text tint* its lighter tint for text on a dark surface, *line tint* its lighter tint for the "
+           "bright middle of a glowing line or particle, *brand or icon* a color that "
            "belongs to something else (PlayStation, a tool ported, an icon), *hardware* a color the device shows, "
            "and *deviation* a second color for a job the family already has one for: there is none (the last were "
            "unified 26-10-2026).", ""]
@@ -596,10 +616,10 @@ The page has three parts:
 
 The theme, the state colors and the style sheets are in `core/ps5_core/theme.py`. Core is bundled per app, and
 every app takes them from there. The user picks one theme, and it holds for every app. The themes are
-Gunmetal, Silver and Warm.
+Gunmetal, Gunmetal Waves, Silver and Warm.
 """]
-    for title, t, b in THEMES:
-        out.append(section(title, "", t, b))
+    for title, t, b, *intro in THEMES:
+        out.append(section(title, intro[0] if intro else "", t, b))
     out.append(section("State colors", "The same in every theme: a state shows as a colored edge or dot on the "
                        "theme's surfaces.", STATE_TEXT, STATE_BLOCKS))
     out.append("## The wiki\n\n`docs/stylesheets/suite.css`, Material's slate scheme with the suite's purple.\n")

@@ -140,7 +140,7 @@ def write(root: Path, chosen: list[Pick], base: str = "origin/main") -> tuple[li
 
 # The wiki's Portal Tour keeps up with the portal (owner, 15-11-2026): while the portal's window or tiles changed since
 # it was recorded, an orange banner offers to record it, and the release waits. The owner records it.
-RECORD_VIDEO = "tools/record-tour.sh --wiki"
+RECORD_VIDEO = "tools/record-tour.sh --wiki-only"     # the release makes one video, the wiki's (owner, 14-12-2026)
 VIDEO_STALE = ("The portal changed since the wiki's Portal Tour was recorded (its window or its tiles): record a new "
                "video before the release.")
 

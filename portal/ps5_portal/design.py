@@ -117,3 +117,7 @@ INTRO_BANNER_FONT = (0.03, 14)  # the update banner on the intro
 VALUE_PX = 300                  # a value in the Sys info window wraps beyond this width
 SECTION_GAP = 8                 # over a Sys info section's heading, but the first
 TOUR_HINT_FONT, TOUR_HINT_PAD = 16, 8     # the keys' line under the Portal Tour
+
+# The Wallpaper picker
+PREVIEW_SIZE = (640, 360)       # the preview of a picture: 16:9
+STEP_BUTTON = 56                # the width of ◀ and ▶

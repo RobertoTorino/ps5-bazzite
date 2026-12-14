@@ -6,7 +6,7 @@ welcome, then music under it that fades out over the last two seconds (tools/sou
 remix of the app tours' track, three minutes long so it does not loop within the tour; made with generative AI
 tools).
 
-    python3 tools/portal_tour.py [OUT.mp4] [--music FILE | --no-music] [--no-voice] [--wiki] [--fps 30]
+    python3 tools/portal_tour.py [OUT.mp4] [--music FILE | --no-music] [--no-voice] [--wiki | --wiki-only] [--fps 30]
                                  [--size 1080p|1440p|2160p]
     python3 tools/portal_tour.py --timeline [--pace SECONDS | --no-voice]
 
@@ -27,7 +27,8 @@ the speech engine, and tools/tests runs it so. A recording names the same faults
 (about four times the time); the wiki's copy is the same whatever the size.
 
 --wiki also writes the copy on the wiki's Portal Tour page: docs/videos/portal-tour.mp4 (1280 x 720, smaller) and its
-poster, docs/images/portal/portal-tour-poster.webp (the title card).
+poster, docs/images/portal/portal-tour-poster.webp (the title card). --wiki-only writes only those, for the release
+(owner, 14-12-2026): the full video stays in the temporary folder and goes with it, so a release makes one video.
 
 The wiki's video must keep up with the portal (owner, 14-11-2026). --wiki also writes tools/portal-tour.stamp: a
 fingerprint of what the video shows (the portal's code and pictures, core's colors and this script). --check says
@@ -254,7 +255,7 @@ class Tour(Recorder):
         self.move(self.at(w.settings_button), 0.6)
         self.click(w.toggle_settings)
         self.hold(0.6)
-        self.say("The Wallpaper pill: your own picture, the portal's example, one used before, or none.")
+        self.say("The Wallpaper pill: a picture from your wallpaper folder, the portal's example, or none.")
         self.move(self.at(w.wallpaper_pill))
         self.click(lambda: self.open_menu())
         self.hold(2.5)
@@ -620,6 +621,8 @@ def main() -> int:
     parser.add_argument("--no-voice", action="store_true",
                         help="no voice reading the captions out (it needs Nexus TTS's speech engine)")
     parser.add_argument("--wiki", action="store_true", help="also write the copy on the wiki's Portal Tour page")
+    parser.add_argument("--wiki-only", action="store_true",
+                        help="write only the wiki's copy and its poster, not OUT: the release's one video")
     parser.add_argument("--check", action="store_true",
                         help="only say whether the portal changed since the wiki's video was recorded (exit 1)")
     parser.add_argument("--stamp", action="store_true",
@@ -665,9 +668,9 @@ def main() -> int:
     if not args.no_voice and engine is None:
         print(NO_ENGINE, file=sys.stderr)
         return 1
-    out = Path(args.out).resolve()
     with tempfile.TemporaryDirectory(prefix="portal-tour-") as folder:
         home = Path(folder)
+        out = home / "portal-tour.mp4" if args.wiki_only else Path(args.out).resolve()
         speaker = tour_frames.Speaker(engine, home) if engine else None     # before the home is the tour's own
         prepare_home(home)
         silent = home / "silent.mp4"
@@ -683,12 +686,15 @@ def main() -> int:
         if code == 0:
             code = tour_frames.mix(silent, out, tour.frames / tour.fps, tour.cues, music, tour.music_at,
                                    VOICE_MUSIC if speaker is not None else 1.0, FADE)
-    if code == 0 and args.wiki:
-        code = wiki_copy(out)
-        if code == 0:
-            write_stamp()
-            print(WIKI_VIDEO.relative_to(SUITE).as_posix(), WIKI_POSTER.relative_to(SUITE).as_posix())
-    print(out if code == 0 else f"ffmpeg failed ({code})")
+        if code == 0 and (args.wiki or args.wiki_only):     # before the temporary folder goes, with --wiki-only
+            code = wiki_copy(out)
+            if code == 0:
+                write_stamp()
+                print(WIKI_VIDEO.relative_to(SUITE).as_posix(), WIKI_POSTER.relative_to(SUITE).as_posix())
+    if code:
+        print(f"ffmpeg failed ({code})")
+    elif not args.wiki_only:                        # with --wiki-only, the wiki's files above are the output
+        print(out)
     return code
 
 

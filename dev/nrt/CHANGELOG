@@ -1,3 +1,8 @@
+Changelog: 14-12-2026 16:33:28
+
+Fixed. Record new video now runs tools/record-tour.sh --wiki-only (owner, 14-12-2026). A release makes one video,
+the wiki's copy. Before, a second copy went to ~/Videos.
+
 Changelog: 13-12-2026 06:34:43
 
 Added. Remove suite has the box Also remove settings, history and results (owner, 13-12-2026). Ticked, the button runs

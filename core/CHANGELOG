@@ -1,3 +1,24 @@
+Changelog: 14-12-2026 19:20:25
+
+Added. Falling particles for the Gunmetal theme, as in bc250-bazzite (owner, 14-12-2026). theme.py has
+ParticleLook and PARTICLES, and Gunmetal carries them. Gunmetal Waves, Silver and Warm have none. The new
+particles.py has ParticleSurface. It draws small glowing orange particles with a long smoky tail on one widget, 20
+frames a second. Each particle is a picture drawn once. Frames come only while the window has the focus, and the
+widget keeps a still picture otherwise. set_shown() turns them on and off. New tests in test_particles.py, and
+test_theme.py checks that plain Gunmetal alone has them.
+
+Changelog: 14-12-2026 18:43:53
+
+Added. The Gunmetal Waves theme, as in bc250-bazzite (owner, 14-12-2026): Gunmetal with six slow wave lines in the
+logo's purple and the suite's orange, each with a wide glow, drawn 90 % transparent. Only the portal's main view
+draws them. The apps look as in Gunmetal. theme.py has WaveLook, WAVES, GUNMETAL and the theme gunmetal-waves in
+THEMES and PORTAL_THEMES, after gunmetal. GRAY_WINDOW has it with Gunmetal's gray. The new waves.py has
+WaveSurface, which draws the lines on one widget. It draws each line's glow once, as a strip one column wide, and
+stamps it along the wave each frame. A frame at 1920 x 1080 takes about 5 ms, where stroking the glow took over
+500 ms. Frames come 10 times a second, and only while the widget's window has the focus. Otherwise the widget keeps
+its last frame as a still picture. An app without a WaveSurface filters and draws nothing. New tests in
+tests/test_waves.py and tests/test_theme.py.
+
 Changelog: 11-12-2026 17:11:02
 
 Version 6.0.0.

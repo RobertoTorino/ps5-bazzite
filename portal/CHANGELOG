@@ -1,3 +1,32 @@
+Changelog: 14-12-2026 19:20:25
+
+Added. A Particles pill on the Settings page, after Wallpaper, as in bc250-bazzite (owner, 14-12-2026). With it
+on, small glowing orange particles with a smoky tail fall behind the main view. It is off at first, and the portal
+remembers it. The pill is No and grayed out in another theme than Gunmetal and while a wallpaper shows, and its
+tooltip says why. The choice comes back with Gunmetal and without a wallpaper. The particles move 20 times a
+second, only while the portal has the focus. The Settings page now holds eleven pills.
+
+Changelog: 14-12-2026 18:43:53
+
+Added. The theme switcher has Gunmetal Waves after Gunmetal, as in bc250-bazzite (owner, 14-12-2026). Its slow
+purple and orange wave lines show behind the portal's main view, only when the portal has no wallpaper.
+looks.Backdrop draws them with core's WaveSurface. They move only while the portal has the focus. The apps and the
+portal's other windows look as in Gunmetal. New test in tests/test_bigpicture.py. tests/test_window.py and
+tests/test_main_window.py go through the four themes.
+
+Changelog: 14-12-2026 16:25:52
+
+Added. The Wallpaper picker, as in bc250-bazzite (owner, 14-12-2026). Choose a wallpaper… in the Wallpaper pill's
+menu opens a window that shows the pictures of ~/Pictures/Wallpapers one at a time, with a 640 x 360 preview, the
+name and ◀ ▶. Left and right on the keyboard and the controller go to the picture before or after. A click on the
+preview, or A, asks Apply this wallpaper? A picture that breaks the rules shows why and cannot be applied. Open
+folder opens the folder in the file manager. The portal makes the folder at start with its two pictures in it, once,
+and never deletes or changes anything there. The second picture is images/wallpaper-braila-christmas.webp, the
+owner's own photo of Christmas lights in Brăila. The copy the portal keeps is now WebP at quality 85
+(wallpaper.to_webp), else the file as it is. A WebP picture is copied as it is. The menu's Choose a picture… and Used
+before are gone. The source of the copy is in wallpaper-source in the state folder. The sizes are PREVIEW_SIZE and
+STEP_BUTTON in design.py. The Portal Tour's caption names the folder.
+
 Changelog: 14-12-2026 15:20:51
 
 Release 13.3.0.

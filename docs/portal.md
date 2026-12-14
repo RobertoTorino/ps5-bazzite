@@ -287,7 +287,7 @@ Development tab's tile opens it too.
   comes back. On a desktop without a system tray, the portal goes to the taskbar instead.
 - **☰ Settings**, the symbol at the top right, or the ☰ button on the controller (Start, Options on a PlayStation
   controller): the Settings page, in place of the category strip and the tiles, under the same header. It holds
-  the ten settings below, as pills in rows of five. Hold the pointer over a pill to read what it does. On a small
+  the eleven settings below, as pills in rows of five. Hold the pointer over a pill to read what it does. On a small
   screen the page scrolls, following the focus. Move between them with the arrow keys, the
   d-pad or the joystick, and press A or Enter to change one. B, Escape or ☰ again goes back to the apps.
 - **Icons on Desktop**, on the Settings page (Yes or No; click it to switch): on, every installed app has an icon on the Desktop; off, only the
@@ -314,22 +314,49 @@ Development tab's tile opens it too.
   which plays at once, from its start; the portal refuses another file and says why. **The portal's track** brings
   the portal's own back. The portal keeps a copy of your track in `~/.local/share/ps5-bazzite-suite/state/`, so the
   original may be moved or deleted; the portal's `--purge` removes it.
-- **Theme switcher**, on the Settings page, showing the theme; click it for the next one: the look of every app in the
-  suite. **Gunmetal** (dark, cool blue-gray on a black window, the default), **Silver** (light) or **Warm** (dark warm
-  gray with a bronze accent, on a black window). Compute Units and the emulator managers keep their own black design. It is one choice for all the apps, kept in `~/.config/ps5-bazzite/theme`: the portal shows it at
-  once and stays open, and each app takes it the next time it starts.
-- **Wallpaper**, on the Settings page: a picture behind the portal, seen through the pills that are not active. The
-  portal starts without a wallpaper, on the theme's window color. Click the pill, then
-  **Choose a picture…** for your own (**Custom**), **Example wallpaper** for the portal's own again, or
-  **No wallpaper** for none; the portal remembers that choice. Your picture must be a PNG, JPEG or WebP of at least 1920 x 1080 pixels, in 16:9 (1920 x
-  1080, 2560 x 1440, 3840 x 2160); the portal refuses another and says why. It fills the window, under a veil of the
-  theme's color so the text stays readable. **Transparency**, a slider in the same menu, sets that veil from 0 to
-  90 % (60 % at first): move it up for a dark or busy picture, so the icons stand out, down to see more of the
-  picture. The window changes while you move it, and the portal remembers it. The portal keeps a copy in
-  `~/.local/share/ps5-bazzite-suite/state/`, so the original may be moved or deleted; the portal's `--purge`
-  removes it. The menu also lists the last 10 wallpapers you chose, newest first, under **Used before**: click one to
-  use it again. The portal remembers only where each picture was (in `wallpapers.json` in the same folder), so one
-  moved or deleted since shows as not found until it is back.
+- **Theme switcher**, on the Settings page, showing the theme; click it for the next one: the look of every app in
+  the suite. **Gunmetal** (dark, cool blue-gray on a black window, the default), **Silver** (light) or **Warm** (dark
+  warm gray with a bronze accent, on a black window). **Gunmetal Waves** is Gunmetal with slow purple and orange
+  lines that glow behind the portal. Compute Units and the emulator managers keep their own black design. It is one
+  choice for all the apps, kept in `~/.config/ps5-bazzite/theme`: the portal shows it at once and stays open, and
+  each app takes it the next time it starts. The lines of Gunmetal Waves show only on the portal's main view, and
+  only when it has no wallpaper. The apps look as in Gunmetal. The lines move only while the portal has the focus. A
+  game takes the focus, so they stand still while you play.
+- **Wallpaper**, on the Settings page, sets a picture behind the portal. You see it through the pills that are not
+  active. The portal starts without a wallpaper, on the theme's window color. Click the pill for these choices:
+
+    - **Choose a wallpaper…** for a picture from your wallpaper folder, shown as **Custom**
+    - **Example wallpaper** for the picture that comes with the portal
+    - **No wallpaper** for none
+
+    The portal remembers that choice. Your wallpaper folder is `~/Pictures/Wallpapers`. The portal makes it when
+    it starts, with two pictures in it. They are the example and a photo of Christmas lights in Brăila. Put your
+    own pictures there too. The portal never deletes or changes anything in that folder. If you delete a picture
+    from it, that picture stays gone.
+
+    **Choose a wallpaper…** opens the picker. It shows one picture of the folder at a time, with its name. Use
+    **◀** and **▶** to go to the picture before or after. Left and right on the keyboard or the controller do the
+    same. Click the picture, or press A, to apply it. The portal asks **Apply this wallpaper?** first. **Open
+    folder** opens the wallpaper folder in the file manager.
+
+    A wallpaper must be a PNG, JPEG or WebP of at least 1920 x 1080 pixels, in 16:9. Examples are 1920 x 1080,
+    2560 x 1440 and 3840 x 2160. The picker says why it can't use a picture that breaks these rules. The picture
+    fills the window, under a veil of the theme's color, so the text stays readable. **Transparency**, a slider in
+    the same menu, sets that veil from 0 to 90 %. It starts at 60 %. Move it up for a dark or busy picture, so the
+    icons stand out. Move it down to see more of the picture. The window changes while you move the slider, and the
+    portal remembers it.
+
+    The portal keeps a copy of your picture in `~/.local/share/ps5-bazzite-suite/state/`, so you may move or
+    delete the original. It saves that copy as WebP at quality 85 when it can, and as the file itself when it
+    can't. A WebP picture is copied as it is. The portal's `--purge` removes the copy. It leaves your wallpaper
+    folder alone.
+
+- **Particles**, on the Settings page, says Yes or No. Click it to switch. With Particles on, small orange
+  particles fall behind the portal's main view. Each one glows and pulls a tail of smoke. They move 20 times a
+  second, only while the portal has the focus. A game takes the focus, so they stand still while you play. The
+  portal remembers the choice. The pill is No and grayed out in another theme than Gunmetal. It is also grayed out
+  while a wallpaper shows. Your choice comes back with Gunmetal and without a wallpaper.
+
 - **Clock**, on the Settings page, showing **12 h** or **24 h**: how the time in the status reads. Click it for
   its menu: **12-hour clock (AM/PM)** or **24-hour clock**, **Seconds** on or off, and the time zone: **The system's
   own** (the system's, as at first), **CET** (Central European Time, CEST in summer) or **UTC**. The date follows

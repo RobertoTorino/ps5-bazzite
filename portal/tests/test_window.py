@@ -1208,7 +1208,7 @@ def test_one_theme_for_every_app(window, home):
     before = widgets.current_theme()
     seen = []
     try:
-        for _ in range(3):
+        for _ in range(4):
             pill.click()
             qapp.processEvents()                # a window not shown yet takes the palette on its next event
             name = theme.theme_name()
@@ -1225,7 +1225,8 @@ def test_one_theme_for_every_app(window, home):
             assert theme.outline(now) in window.big.info.styleSheet()      # its frame (owner, 29-11-2026)
     finally:
         switch_theme(before)                    # the session's QApplication, as the other tests found it
-    assert seen == [("silver", "Silver"), ("warm", "Warm"), ("gunmetal", "Gunmetal")]
+    assert seen == [("gunmetal-waves", "Gunmetal Waves"), ("silver", "Silver"), ("warm", "Warm"),
+                    ("gunmetal", "Gunmetal")]
     assert theme.theme_file().is_relative_to(home)
 
 
@@ -1258,7 +1259,7 @@ def test_the_header_is_an_apps_header_with_symbols(window):
     assert " | " in window.big.status.text()
     assert [(p.value.text(), p.caption.text()) for p in window.setting_pills] == [
         ("No", "Icons on Desktop"), (sound, "Sound"), (sound, "Music"), ("Built-in", "Music track"),
-        ("Gunmetal", "Theme switcher"), ("None", "Wallpaper"),
+        ("Gunmetal", "Theme switcher"), ("None", "Wallpaper"), ("No", "Particles"),
         ("12 h", "Clock"), ("None", "Weather"), ("100 %", "Touchpad"), ("No", "Start at login")]
     assert "verified using checksums" in window.source_text
 
@@ -1284,8 +1285,8 @@ def test_the_sys_info_symbol_opens_one_window_read_each_time(window, qapp, monke
 
 
 def test_the_wallpaper(window, home, tmp_path, monkeypatch):
-    """A picture of at least 1920 x 1080 in 16:9 becomes the wallpaper (a copy in the portal's state folder);
-    another is refused, with the rules (owner, 20-10-2026)."""
+    """A picture of at least 1920 x 1080 in 16:9 becomes the wallpaper (a WebP copy in the portal's state folder,
+    owner 14-12-2026); another is refused, with the rules (owner, 20-10-2026)."""
     from PyQt6.QtGui import QColor, QImage
     from ps5_portal import state_dir, wallpaper
 
@@ -1304,11 +1305,12 @@ def test_the_wallpaper(window, home, tmp_path, monkeypatch):
     assert "not a PNG" in wallpaper.problem(tmp_path / "notes.txt")
     warned = []
     monkeypatch.setattr(QMessageBox, "warning", lambda *a, **k: warned.append(a[2]))
-    for chosen in (small, good):
-        monkeypatch.setattr(mw.QFileDialog, "getOpenFileName", lambda *a, c=chosen, **k: (str(c), ""))
-        window.choose_wallpaper()
+    assert not window.apply_wallpaper(small) and window.apply_wallpaper(good)
     assert len(warned) == 1 and "smaller than" in warned[0] and wallpaper.RULES in warned[0]
-    assert wallpaper.current() == state_dir() / "wallpaper.jpg" and state_dir().is_relative_to(home)
+    # kept as WebP at quality 85 (owner, 14-12-2026), with where it came from
+    assert wallpaper.current() == state_dir() / "wallpaper.webp" and state_dir().is_relative_to(home)
+    assert QImage(str(wallpaper.current())).size() == QImage(str(good)).size()
+    assert wallpaper.source() == good and good.is_file()     # the user's own file stays as it is
     assert window.wallpaper_pill.value.text() == "Custom" and not window.big.picture.isNull()
     good.unlink()                                           # the portal keeps its own copy
     window.resize(900, 700)
@@ -1343,7 +1345,7 @@ def test_the_example_wallpaper(window):
     assert wallpaper.shown() == wallpaper.EXAMPLE and wallpaper.current() is None
     assert window.wallpaper_pill.value.text() == "Example" and not window.big.picture.isNull()
     assert menu()["Example wallpaper"] == (True, False) and menu()["No wallpaper"] == (False, True)
-    assert wallpaper.saved() == []                          # not among the pictures used before
+    assert wallpaper.source() is None                       # not a picture of the user's
     window.remove_wallpaper()
     assert wallpaper.shown() is None and window.wallpaper_pill.value.text() == "None"
     window.example_wallpaper()
@@ -1359,41 +1361,128 @@ def test_the_example_wallpaper(window):
     assert window.wallpaper_pill.value.text() == "Example"
 
 
-def test_the_wallpapers_used_before(window, tmp_path):
-    """The portal remembers where the last 10 wallpapers came from, newest first and each once, and offers them again
-    in the Wallpaper pill's menu (owner, 20-10-2026): the current one ticked, one moved or deleted grayed out."""
+def test_a_webp_wallpaper_is_copied_as_it_is(window, tmp_path):
+    """A WebP picture is copied as it is, not encoded again."""
+    from ps5_portal import state_dir, wallpaper
+
+    picture = tmp_path / "mine.webp"
+    picture.write_bytes(wallpaper.EXAMPLE.read_bytes())
+    assert window.apply_wallpaper(picture)
+    assert wallpaper.current() == state_dir() / "wallpaper.webp"
+    assert wallpaper.current().read_bytes() == picture.read_bytes()
+
+
+def test_the_wallpaper_without_webp(window, tmp_path, monkeypatch):
+    """A picture that cannot be written as WebP is copied as it is, and no half-written file stays."""
     from PyQt6.QtGui import QColor, QImage
     from ps5_portal import state_dir, wallpaper
 
-    def picture(n: int) -> Path:
-        image = QImage(1920, 1080, QImage.Format.Format_RGB32)
-        image.fill(QColor(n * 20, 0, 0))
-        path = tmp_path / f"wall{n}.png"
-        image.save(str(path))
-        return path
+    image = QImage(1920, 1080, QImage.Format.Format_RGB32)
+    image.fill(QColor("#0000ff"))
+    picture = tmp_path / "mine.png"
+    image.save(str(picture))
+    monkeypatch.setattr(wallpaper, "to_webp", lambda path, target: False)
+    assert window.apply_wallpaper(picture)
+    assert wallpaper.current() == state_dir() / "wallpaper.png"
+    assert wallpaper.current().read_bytes() == picture.read_bytes()
+    assert not list(state_dir().glob(".wallpaper-new*"))
 
-    def entries() -> list[tuple[str, bool, bool]]:
-        actions = window.wallpaper_menu().actions()
-        used = actions[[a.text() for a in actions].index("Used before") + 1:]
-        return [(a.text(), a.isChecked(), a.isEnabled()) for a in used]
 
-    assert wallpaper.saved() == [] and "Used before" not in [a.text() for a in window.wallpaper_menu().actions()]
-    pictures = [picture(n) for n in range(12)]
-    for path in pictures:
-        window.apply_wallpaper(path)
-    assert wallpaper.saved() == pictures[:1:-1]                                    # the newest 10, newest first
-    assert json.loads((state_dir() / wallpaper.HISTORY).read_text())["saved"][0] == str(pictures[11])
-    window.apply_wallpaper(pictures[5])                                         # again: first, and only once
-    assert wallpaper.saved()[:2] == [pictures[5], pictures[11]] and len(wallpaper.saved()) == 10
-    pictures[11].unlink()
-    shown = entries()
-    assert shown[0] == ("wall5.png", True, False)                               # the current one
-    assert shown[1] == ("wall11.png (not found)", False, False)
-    assert shown[2] == ("wall10.png", False, True) and len(shown) == 10
-    window.wallpaper_menu().actions()[-1].trigger()                             # the oldest, chosen again
-    assert wallpaper.saved()[0] == pictures[2] and wallpaper.current().read_bytes() == pictures[2].read_bytes()
-    window.remove_wallpaper()                                                   # none now: none ticked
-    assert not any(checked for _, checked, _ in entries()) and len(wallpaper.saved()) == 10
+def test_the_wallpapers_folder(home, tmp_path):
+    """The portal makes ~/Pictures/Wallpapers with its two pictures in it (owner, 14-12-2026), once: a folder that
+    is there already, or a picture deleted from it, stays as the user left it."""
+    from ps5_portal import wallpaper
+
+    folder = wallpaper.prepare()
+    assert folder == home / "Pictures" / "Wallpapers"
+    assert [p.name for p in wallpaper.pictures(folder)] == ["wallpaper-braila-christmas.webp",
+                                                             "wallpaper-example.webp"]
+    for picture in wallpaper.SHIPPED:                       # each one a wallpaper by the portal's own rules
+        assert wallpaper.problem(picture) == ""
+        assert (folder / picture.name).read_bytes() == picture.read_bytes()
+    for picture in wallpaper.pictures(folder):
+        picture.unlink()
+    (folder / "notes.txt").write_text("not a picture")
+    wallpaper.prepare()
+    assert wallpaper.pictures(folder) == []                 # not put back
+    for name in ("b.PNG", "a.jpg", "C.webp", "d.gif"):
+        (folder / name).write_bytes(b"")
+    assert [p.name for p in wallpaper.pictures(folder)] == ["a.jpg", "b.PNG", "C.webp"]
+    assert wallpaper.pictures(tmp_path / "missing") == []
+
+
+def test_the_wallpaper_picker(window, home, monkeypatch):
+    """The picker (owner, 14-12-2026): the folder's pictures one at a time, ◀ ▶ round the end, a picture that breaks
+    the rules says why, a click asks Apply this wallpaper? and Yes applies it, the current one is marked. The
+    controller's left and right go to the picture before and after. Open folder opens the folder."""
+    from PyQt6.QtGui import QColor, QImage
+    from PyQt6.QtWidgets import QApplication
+    from ps5_portal import wallpaper
+
+    folder = wallpaper.prepare()
+    for name, width, height in (("blue.jpg", 2560, 1440), ("small.png", 1280, 720)):
+        image = QImage(width, height, QImage.Format.Format_RGB32)
+        image.fill(QColor("#0000ff"))
+        image.save(str(folder / name))
+    menu = [a.text() for a in window.wallpaper_menu().actions()]
+    assert menu[:3] == ["Choose a wallpaper…", "Example wallpaper", "No wallpaper"] and "Used before" not in menu
+    dialog = window.wallpaper_picker()
+    assert [p.name for p in dialog.pictures] == ["blue.jpg", "small.png", "wallpaper-braila-christmas.webp",
+                                                 "wallpaper-example.webp"]
+    assert dialog.index == 0 and dialog.name.text() == "blue.jpg   1 of 4" and dialog.preview.isEnabled()
+    assert not dialog.preview.icon().isNull()
+    dialog.next_button.click()
+    assert dialog.index == 1 and not dialog.preview.isEnabled() and "smaller than" in dialog.hint.text()
+    dialog.back_button.click()
+    dialog.back_button.click()                              # round the start
+    assert dialog.index == 3 and dialog.name.text() == "wallpaper-example.webp   4 of 4"
+    answers = [QMessageBox.StandardButton.No, QMessageBox.StandardButton.Yes]
+    asked = []
+    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: (asked.append(a[2]), answers.pop(0))[1])
+    dialog.preview.click()                                  # No: nothing changes
+    assert asked[0].startswith("Apply this wallpaper?\n\nwallpaper-example.webp goes behind")
+    assert wallpaper.current() is None
+    dialog.step(-3)
+    dialog.preview.click()                                  # Yes
+    assert wallpaper.source() == folder / "blue.jpg" and window.wallpaper_pill.value.text() == "Custom"
+    assert dialog.hint.text() == "This is the wallpaper now." and not dialog.preview.isEnabled()
+    again = window.wallpaper_picker()                       # opens on the current one
+    assert again.index == 0 and again.current == folder / "blue.jpg"
+    # the controller: left and right step through the pictures, down moves the focus as in other dialogs
+    sent = []
+    with monkeypatch.context() as patch:
+        patch.setattr(QApplication, "activeWindow", staticmethod(lambda: window))
+        patch.setattr(QApplication, "activePopupWidget", staticmethod(lambda: None))
+        patch.setattr(QApplication, "activeModalWidget", staticmethod(lambda: again))
+        patch.setattr(QApplication, "sendEvent", staticmethod(lambda target, event: sent.append(event.key()) or True))
+        window._gamepad_action("right")
+        assert again.index == 1 and sent == []
+        window._gamepad_action("left")
+        window._gamepad_action("left")
+        assert again.index == 3 and sent == []
+        window._gamepad_action("down")
+    assert sent == [mw.Qt.Key.Key_Tab, mw.Qt.Key.Key_Tab]  # press and release
+    started = []
+    monkeypatch.setattr(mw.shortcuts.shutil, "which", lambda name: "/usr/bin/" + name)
+    window.launch = lambda argv: started.append(argv) or True
+    window.raiser.bring_to_front = lambda app_ids: None
+    again.folder_button.click()
+    assert started == [["xdg-open", str(folder)]]
+    again.close()
+
+
+def test_an_empty_wallpapers_folder(window, home):
+    """A wallpaper folder without pictures: the picker says where to put them, and nothing can be applied."""
+    from ps5_portal import wallpaper
+
+    folder = home / "Pictures" / "Wallpapers"
+    folder.mkdir(parents=True)
+    dialog = window.wallpaper_picker()
+    assert dialog.pictures == [] and dialog.name.text() == "No pictures"
+    assert not dialog.preview.isEnabled() and not dialog.next_button.isEnabled()
+    assert "Put PNG, JPEG or WebP pictures in" in dialog.hint.text()
+    dialog.preview.click()                                  # nothing to ask
+    assert wallpaper.current() is None
 
 
 def test_the_wallpapers_transparency(window):

@@ -3,9 +3,11 @@
 # Records the portal's video tour again from this checkout (tools/portal_tour.py), e.g. after a change to the
 # portal's window. Takes a few minutes; nothing is shown on screen and nothing outside the output file is touched.
 #
-#   tools/record-tour.sh [OUT.mp4] [--music FILE | --no-music] [--no-voice] [--wiki] [--size 1080p|1440p|2160p]
+#   tools/record-tour.sh [OUT.mp4] [--music FILE | --no-music] [--no-voice] [--wiki | --wiki-only]
+#                        [--size 1080p|1440p|2160p]
 #
 # --wiki also writes the copy on the wiki's Portal Tour page (docs/videos/portal-tour.mp4 and its poster).
+# --wiki-only writes only that copy and its poster, nothing in ~/Videos: the release's one video (Nexus Release Tool).
 # --size 2160p renders the tour at 3840 x 2160 for YouTube (about four times the time); the file is then named
 # ...-2160p.mp4 unless OUT says otherwise.
 #
@@ -16,7 +18,7 @@
 # Interpreter: $PYTHON if set, else the checkout's venv, as test.sh. Needs ffmpeg with libx264.
 set -euo pipefail
 if [[ "${1:-}" == -h || "${1:-}" == --help ]]; then
-    sed -n '3,16p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '3,18p' "$0" | sed 's/^# \{0,1\}//'
     exit 0
 fi
 SUITE=$(cd "$(dirname "$0")/.." && pwd -P)       # the suite: the repository
@@ -44,11 +46,13 @@ if [[ -z "${QT_AUDIO_BACKEND:-}" ]] && ! pgrep -x pipewire >/dev/null 2>&1; then
 fi
 
 size=""                                          # the --size in the arguments, when not the default
+wiki_only=false
 for ((i = 1; i <= $#; i++)); do
     if [[ "${!i}" == --size && $i -lt $# ]]; then
         j=$((i + 1))
         [[ "${!j}" == 1080p ]] || size=-${!j}
     fi
+    [[ "${!i}" == --wiki-only ]] && wiki_only=true
 done
 prefix=$(tr -d '[:space:]' < "$SUITE/TAG_PREFIX")
 out=$HOME/Videos/${prefix}portal-tour-v$(tr -d '[:space:]' < "$SUITE/portal/VERSION")$size.mp4
@@ -56,8 +60,16 @@ if [[ $# -gt 0 && "$1" != -* ]]; then
     out=$1
     shift
 fi
-mkdir -p "$(dirname "$out")"
-echo "Recording the portal tour into $out (a few minutes)..."
+if $wiki_only; then
+    echo "Recording the portal tour for the wiki's Portal Tour page (a few minutes)..."
+else
+    mkdir -p "$(dirname "$out")"
+    echo "Recording the portal tour into $out (a few minutes)..."
+fi
 # Qt's notes about the offscreen platform (no raise, no keyboard grab) are left out.
 "$PY" "$SUITE/tools/portal_tour.py" "$out" "$@" 2> >(grep -v -e "does not support" -e "propagateSizeHints" >&2)
-echo "Done: $out"
+if $wiki_only; then
+    echo "Done: docs/videos/portal-tour.mp4"
+else
+    echo "Done: $out"
+fi

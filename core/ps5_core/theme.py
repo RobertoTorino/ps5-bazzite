@@ -3,10 +3,10 @@
 
 These values were hard-coded in every app; they live here now and nowhere else.
 
-The theme is one choice for every app of the suite (gunmetal, silver or warm; gunmetal when none is chosen), kept
-in ~/.config/ps5-bazzite/theme and read once when this module is imported, so ACCENT and the rest are the
-chosen theme's from the start. A change shows the next time an app starts. apply_theme() puts the theme's palette
-and style sheet on the application; create_app() does that for every app on core.
+The theme is one choice for every app of the suite (gunmetal, gunmetal-waves, silver or warm; gunmetal when none is
+chosen), kept in ~/.config/ps5-bazzite/theme and read once when this module is imported, so ACCENT and the rest are
+the chosen theme's from the start. A change shows the next time an app starts. apply_theme() puts the theme's
+palette and style sheet on the application; create_app() does that for every app on core.
 
 Self-contained (PyQt6 and the standard library). Every app takes it from core; tools/tests/test_no_core_copies.py
 fails on a copy."""
@@ -48,6 +48,50 @@ class PortalColors:
 
 
 @dataclass(frozen=True)
+class WaveLook:
+    """Slow wave lines behind the portal's view (owner, 14-12-2026: Gunmetal Waves). Each line glows: a cross-section
+    of layered strokes, drawn once and stamped in columns along the wave (core's waves.py)."""
+
+    lines: tuple[tuple[str, float, float, float], ...]  # a line each: color, waves a window width, phase, height share
+    glow: tuple[tuple[float, float], ...]   # the glow's strokes, outside in: width in px and strength
+    thickness: float = 4.0                  # the glow's widths times this
+    center: float = 1.2                     # the bright line in the middle, in px before the thickness
+    center_lighter: int = 160               # its color, the line's lighter by this (QColor.lighter)
+    center_alpha: float = 0.6               # its strength
+    opacity: float = 0.10                   # the whole line, glow included: 90 % transparent
+    rise: float = 0.07                      # the wave's height, a share of the window's height
+    swell: float = 0.03                     # a second, longer wave on it, so the line does not slide stiffly
+    period: float = 40.0                    # seconds for the wave to drift one wavelength
+    fps: int = 10                           # frames a second, only while the window is active
+    column: int = 4                         # px: the width of a stamp
+    faint: int = 3                          # alpha: the cross-section's rows fainter than this are left out
+
+
+@dataclass(frozen=True)
+class ParticleLook:
+    """Small glowing particles that fall behind the portal's view, each with a smoky tail (owner, 14-12-2026: the
+    Particles pill, in Gunmetal alone). Each particle is a picture drawn once and moved each frame (core's
+    particles.py)."""
+
+    head: str = "#ef6c00"                   # the glow around a particle, the suite's orange
+    middle: str = "#ffb97f"                 # the glow's bright ring, Gunmetal Waves' orange line tint
+    core: str = "#ffd9b0"                   # the hot core of a particle
+    smoke: str = "#5a3a2a"                  # the tail's far end, where the smoke turns gray-brown
+    glow: float = 7.0                       # px: the head's glow, its radius
+    tail: tuple[float, float] = (170.0, 300.0)  # px: a tail's length, the shortest and the longest
+    tail_alpha: float = 0.42                # the tail's strength just above the head; it fades out going up
+    puff: tuple[float, float] = (1.0, 3.6)  # px: the tail's width, at the head and how much it widens to its end
+    sway: tuple[float, float] = (1.5, 4.0)  # px: how far a tail sways sideways
+    variants: int = 8                       # the pictures drawn once, each with a tail of its own
+    sizes: tuple[float, float] = (0.6, 1.0)     # a far particle's size and a near one's
+    density: int = 50_000                   # px² of the view for each particle
+    speed: tuple[float, float] = (45.0, 110.0)  # px a second: a far particle's and a near one's
+    opacity: tuple[float, float] = (0.45, 0.8)  # a far particle's and a near one's: semi transparent
+    drift: tuple[float, float] = (4.0, 14.0)    # px: how far a particle drifts sideways as it falls
+    fps: int = 20                           # frames a second, only while the portal is active
+
+
+@dataclass(frozen=True)
 class Theme:
     label: str
     dark: bool
@@ -65,6 +109,8 @@ class Theme:
     red: str = ""       # a failure's color; "" is our orange, as in the suite (owner, 05-12-2026: no red)
     round_symbols: bool = True      # the info and refresh symbols in CU Unlock's look; False: filled in the accent
     portal: PortalColors | None = None  # the portal's own colors (PORTAL_THEMES); None in a theme the portal never uses
+    waves: WaveLook | None = None       # slow wave lines behind the portal's view (core's waves.py); None: none
+    particles: ParticleLook | None = None   # the falling particles the Particles pill offers; None: not offered
 
 
 # The dark themes' window is black, as CU Unlock's (owner, 04-12-2026). The light Silver keeps its own.
@@ -74,9 +120,20 @@ BLACK_SHEEN = ("#1a1a1a", "#0a0a0a")    # a pill's sheen, top and bottom, as CU 
 # 05-12-2026). Its text is silver too. The portal passes them to create_app() and switch_theme(). Every color of the
 # portal is here (owner, 05-12-2026): its own ones in PORTAL_COLORS, the same in each theme.
 PORTAL_COLORS = PortalColors(tour_text=SILVER_TEXT)
+# The Particles pill's particles: in plain Gunmetal alone, without a wallpaper (owner, 14-12-2026).
+PARTICLES = ParticleLook()
+GUNMETAL = Theme("Gunmetal", True, "#000000", "#22262a", "#292d32", SILVER_TEXT, "#4a5058", "#3b4048", "#14171a",
+                 "#7e97ad", "#ffffff", "#c0c4c9", portal=PORTAL_COLORS, particles=PARTICLES)
+# Gunmetal Waves: Gunmetal with six slow lines in the logo's purple and the suite's orange, each with a glow (owner,
+# 14-12-2026). Only the portal's main view draws them, without a wallpaper. The apps look as in Gunmetal.
+WAVE_PURPLE, WAVE_ORANGE = "#6a1b9a", "#ef6c00"     # PURPLE and ORANGE below
+WAVES = WaveLook(
+    lines=((WAVE_PURPLE, 0.90, 0.0, 0.22), (WAVE_ORANGE, 0.70, 1.3, 0.34), (WAVE_PURPLE, 0.55, 2.4, 0.46),
+           (WAVE_ORANGE, 0.80, 3.6, 0.58), (WAVE_PURPLE, 0.65, 4.7, 0.70), (WAVE_ORANGE, 0.75, 5.5, 0.82)),
+    glow=((44, 0.03), (32, 0.05), (22, 0.08), (14, 0.12), (8, 0.2), (4, 0.4)))
 PORTAL_THEMES: dict[str, Theme] = {
-    "gunmetal": Theme("Gunmetal", True, "#000000", "#22262a", "#292d32", SILVER_TEXT, "#4a5058", "#3b4048",
-                      "#14171a", "#7e97ad", "#ffffff", "#c0c4c9", portal=PORTAL_COLORS),
+    "gunmetal": GUNMETAL,
+    "gunmetal-waves": replace(GUNMETAL, label="Gunmetal Waves", waves=WAVES, particles=None),
     "silver": Theme("Silver", False, "#d5d8dc", "#eceef0", "#e2e5e8", "#1e2226", "#eef0f2", "#c4c8cd",
                     "#8d9298", "#5f7f9c", "#ffffff", "#7d8389",      # a darker silver: light silver vanishes here
                     portal=PORTAL_COLORS),
@@ -92,7 +149,7 @@ THEMES: dict[str, Theme] = {
 }
 DEFAULT_THEME = "gunmetal"
 # The dark themes' gray window before 04-12-2026, for the apps that keep it (PlayStation Quiz).
-GRAY_WINDOW = {"gunmetal": "#2b2f34", "warm": "#35332f"}
+GRAY_WINDOW = {"gunmetal": "#2b2f34", "gunmetal-waves": "#2b2f34", "warm": "#35332f"}
 
 
 def theme_file() -> Path:

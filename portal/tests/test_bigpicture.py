@@ -570,7 +570,7 @@ def test_the_settings_page_holds_the_settings(made, monkeypatch):
     """The Settings page behind ☰ (owner, 04-11-2026, as the earlier implementation's portal): the ☰ pill or the
     controller's ☰ button shows it in place of the category strip and the tiles, under the same header; its pills
     (Desktop icons, Sound, the music and its track, the theme, the wallpaper, the clock, the weather and the touchpad,
-    owner 05-11-2026 and 14-11-2026; Start at login, owner 14-12-2026), in
+    owner 05-11-2026 and 14-11-2026; Start at login and Particles, owner 14-12-2026), in
     rows of five, work as before; B, Escape or ☰ again go back to the tiles."""
     window, pad = made()
     start(window)
@@ -578,13 +578,13 @@ def test_the_settings_page_holds_the_settings(made, monkeypatch):
     QApplication.processEvents()
     big = window.big
     assert window.setting_pills == [window.icons_box, window.sound_box, window.music_box, window.track_pill,
-                                    window.theme_pill, window.wallpaper_pill, window.clock_pill, window.weather_pill,
-                                    window.touch_pill, window.login_box]
+                                    window.theme_pill, window.wallpaper_pill, window.particles_box, window.clock_pill,
+                                    window.weather_pill, window.touch_pill, window.login_box]
     assert not any(p in window.header_buttons for p in window.setting_pills)
     assert all(big.settings_page.isAncestorOf(p) for p in window.setting_pills)
     # Rows of five from the left, no line beside them (owner, 04-12-2026): what each does is in its tooltip
     places = [big.settings_grid.getItemPosition(big.settings_grid.indexOf(p))[:2] for p in window.setting_pills]
-    assert places == [(n // 5, n % 5) for n in range(10)]
+    assert places == [(n // 5, n % 5) for n in range(11)]
     assert all(any(p.isAncestorOf(label) for p in window.setting_pills) for label in big.settings_page.findChildren(QLabel))
     assert not big.in_settings() and big.keys.text() == bigpicture.LEGEND
     window.settings_button.click()
@@ -603,7 +603,7 @@ def test_the_settings_page_holds_the_settings(made, monkeypatch):
     assert window.sound_box.isChecked() is (not before)        # A changes the focused setting
     pad.queue = [("button", "dpad_down", True), ("button", "dpad_down", False)]
     window.gamepad.poll()
-    assert window.focusWidget() is window.clock_pill            # the pill below it, on the second row
+    assert window.focusWidget() is window.particles_box         # the pill below it, on the second row
     category = big.bar.currentIndex()
     pad.queue = [("button", "rightshoulder", True), ("button", "rightshoulder", False)]
     window.gamepad.poll()
@@ -860,6 +860,43 @@ def test_wallpaper_and_veil_reach_the_view(made):
     assert not window.big.picture.isNull()
 
 
+def test_the_waves_only_without_a_wallpaper(made):
+    """A theme with waves draws them behind the portal's main view, only without a wallpaper (owner, 14-12-2026)."""
+    window, _ = made()
+    assert window.big.picture.isNull() and window.big.waves.shown
+    window.apply_wallpaper(Path(mw.wallpaper.EXAMPLE))
+    assert not window.big.waves.shown
+    window.remove_wallpaper()
+    assert window.big.waves.shown
+
+
+def test_the_particles_pill(made):
+    """The Particles pill (owner, 14-12-2026): off at first and remembered; on, the particles fall behind the main
+    view. It is No and grayed out, saying why, in another theme than Gunmetal or with a wallpaper."""
+    window, _ = made()
+    pill, view = window.particles_box, window.big
+    assert mw.current_theme().particles is not None and window.big.picture.isNull()
+    assert pill.isEnabled() and not pill.isChecked() and pill.value.text() == "No"
+    assert not view.particles.shown
+    pill.click()
+    assert pill.isChecked() and pill.value.text() == "Yes" and view.particles.shown
+    assert window.settings.value(mw.PARTICLES_KEY, type=bool)
+    window.apply_wallpaper(Path(mw.wallpaper.EXAMPLE))
+    assert not pill.isEnabled() and pill.value.text() == "No" and not view.particles.shown
+    assert mw.PARTICLES_OFF in pill.toolTip()
+    window.remove_wallpaper()
+    assert pill.isEnabled() and pill.value.text() == "Yes" and view.particles.shown
+    window._next_theme()                                    # Gunmetal Waves: no particles
+    assert mw.current_theme().particles is None
+    assert not pill.isEnabled() and pill.value.text() == "No" and not view.particles.shown
+    for _ in range(3):                                      # Silver, Warm, then Gunmetal again
+        window._next_theme()
+    assert pill.isEnabled() and pill.value.text() == "Yes" and view.particles.shown
+    assert window.settings.value(mw.PARTICLES_KEY, type=bool)     # the choice stays through the other themes
+    pill.click()
+    assert not view.particles.shown and not window.settings.value(mw.PARTICLES_KEY, type=bool)
+
+
 # ------------------------------------------------------------------------------------- a handheld's 1280 px screen
 @pytest.mark.parametrize("height, small", [(720, True), (800, True), (1080, False)])
 def test_the_view_scales_down_for_a_handheld_screen(made, height, small):
@@ -1034,7 +1071,7 @@ def test_the_settings_page_scrolls_to_the_pill_with_the_focus(made, monkeypatch)
     bar = window.big.settings_scroll.verticalScrollBar()
     assert window.focusWidget() is window.icons_box and bar.value() == 0
     monkeypatch.setattr(QApplication, "activeWindow", staticmethod(lambda: window))
-    for move in ("dpad_down", "dpad_right", "dpad_right", "dpad_right"):     # the second row's fourth pill
+    for move in ("dpad_down", "dpad_right", "dpad_right", "dpad_right", "dpad_right"):  # the second row's fifth
         pad.queue = [("button", move, True), ("button", move, False)]
         window.gamepad.poll()
     QApplication.processEvents()

@@ -110,8 +110,8 @@ finished** is the box **Finished**.
    again** starts the failed jobs again on the same commit. Once pressed, it stays off for those runs until GitHub
    shows them running again; a run that fails again can be started again.
 5. **Start new release** (**Start release**): while the wiki's Portal Tour is older than the portal (its window or its tiles), an orange
-   banner above the pills says so (its place stays empty while there is none, so the pills never move), with **Record new video now** (`tools/record-tour.sh --wiki`, a few minutes, its
-   output on the Commands tab), and this step waits until the video is recorded. When CI passes on the commit
+   banner above the pills says so (its place stays empty while there is none, so the pills never move), with **Record new video now** (`tools/record-tour.sh --wiki-only`, a few minutes, its
+   output on the Commands tab, only the wiki's copy and nothing in `~/Videos`), and this step waits until the video is recorded. When CI passes on the commit
    while the tool's window is open and waited for it, the release starts by itself, without the pill and its
    question, so check the versions on the Contents tab before then. A window opened on a commit whose CI passed
    earlier starts nothing by itself: check the versions and press the pill. `release/autostart=false` in the

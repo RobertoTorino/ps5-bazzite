@@ -152,7 +152,7 @@ def test_the_theme_pill_shows_the_next_theme_at_once_and_the_portal_stays_open(w
     monkeypatch.setattr(window, "restart_portal", lambda: started.append("restart"))
     seen = []
     try:
-        for _ in range(3):
+        for _ in range(4):
             window.theme_pill.clicked.emit()
             qapp.processEvents()                # a window not shown yet takes the palette on its next event
             name = theme.theme_name()
@@ -170,5 +170,6 @@ def test_the_theme_pill_shows_the_next_theme_at_once_and_the_portal_stays_open(w
         from ps5_core.app import switch_theme
 
         switch_theme(before)                    # the session's QApplication, as the other tests found it
-    assert seen == [("silver", "Silver"), ("warm", "Warm"), ("gunmetal", "Gunmetal")]
+    assert seen == [("gunmetal-waves", "Gunmetal Waves"), ("silver", "Silver"), ("warm", "Warm"),
+                    ("gunmetal", "Gunmetal")]
     assert not started

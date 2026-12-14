@@ -57,9 +57,11 @@ choice ("Icons on Desktop", desktop_icons.py). The first start asks when app ico
 removes them at start and after each install (the installers write one), on, it adds one for every installed app.
 
 Wallpaper: none until the user chooses one, the portal's example picture or one of their own, behind the view
-(wallpaper.py), under a veil of the theme's window color so the text stays readable. A slider in the Wallpaper
-pill's menu sets the veil, the picture's transparency (owner, 20-10-2026): a dark picture can take a stronger one,
-so the icons on it stand out. A pill that is not active is half transparent, so the picture shows through it.
+(wallpaper.py), under a veil of the theme's window color so the text stays readable. The picker shows the pictures
+in ~/Pictures/Wallpapers one at a time (owner, 14-12-2026), and the portal keeps a WebP copy of the one applied.
+A slider in the Wallpaper pill's menu sets the veil, the picture's transparency (owner, 20-10-2026): a dark picture
+can take a stronger one, so the icons on it stand out. A pill that is not active is half transparent, so the
+picture shows through it.
 
 Sound (owner, 21-10-2026): the intro plays with its sound, the welcome follows when the intro has ended (owner,
 20-11-2026; not after a skip), and the Sound pill turns them off (the choice is kept; without an audio output the
@@ -88,14 +90,15 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path, PurePath
 
-from PyQt6.QtCore import QCoreApplication, QEvent, QProcess, QTimer, Qt, QUrl, pyqtSignal
+from PyQt6.QtCore import QCoreApplication, QEvent, QProcess, QSize, QTimer, Qt, QUrl, pyqtSignal
 from PyQt6.QtGui import (
-    QActionGroup, QColor, QDesktopServices, QIcon, QKeyEvent, QKeySequence, QPainter, QPalette, QShortcut,
+    QActionGroup, QColor, QDesktopServices, QIcon, QImageReader, QKeyEvent, QKeySequence, QPainter, QPalette, QPixmap,
+    QShortcut,
 )
 from PyQt6.QtWidgets import (
     QAbstractButton, QAbstractSpinBox, QApplication, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QGridLayout,
     QHBoxLayout, QLabel, QLineEdit, QMainWindow, QMenu, QMessageBox, QPlainTextEdit, QPushButton, QSlider, QTabBar,
-    QSystemTrayIcon, QTextBrowser, QTextEdit, QVBoxLayout, QWidget, QWidgetAction,
+    QSystemTrayIcon, QTextBrowser, QTextEdit, QToolButton, QVBoxLayout, QWidget, QWidgetAction,
 )
 
 from ps5_core import SUITE_MANUAL_URL, __version__ as CORE_VERSION, upstream
@@ -110,7 +113,7 @@ from ps5_core.widgets import Pill, current_theme
 from . import audio, batteries, desktop_icons, glyphs, keyboard, kwin, music, pointer, shortcuts, status, sysinfo, tour
 from . import autostart, changelog, wallpaper, weather
 from .bigpicture import INTRO_BANNER, UPDATE_BANNER, BigPicture, HeaderPill, Intro, SymbolButton
-from .design import RESTART_FONT, SECTION_GAP, VALUE_PX
+from .design import PREVIEW_SIZE, RESTART_FONT, SECTION_GAP, STEP_BUTTON, VALUE_PX
 from .gamepad import TOUCH_SPEED, Gamepad
 from .looks import VEIL
 from . import APP_ICONS, APP_ID, APP_NAME, INFO, ROOT, STAGE, STAGE_BADGE, STAGE_NOTE, __version__
@@ -156,15 +159,20 @@ WAIT_UPDATE = "The portal's update starts once the download or install that runs
 VEIL_MAX = 90                   # the slider's end: the picture still shows; "No wallpaper" takes it away
 VEIL_STEP = 5
 VEIL_KEY = "portal/wallpaper_transparency"
+WALLPAPER_PREVIEW = QSize(*PREVIEW_SIZE)     # the Wallpaper picker's preview
 DESKTOP_ICONS_KEY = "portal/desktop_icons"
 # The shortcuts the user put on the Desktop with a tile's menu (owner, 02-12-2026), "<app key>|<file name>" each: the
 # "Icons on Desktop" pill switched off leaves them, and the app's removal takes them along.
 DESKTOP_SHORTCUTS_KEY = "portal/desktop_shortcuts"
 SOUND_KEY = "portal/sound"
 MUSIC_KEY = "portal/music"
+PARTICLES_KEY = "portal/particles"         # the Particles pill (owner, 14-12-2026)
 CLOCK_KEYS = ("portal/clock_hours", "portal/clock_seconds", "portal/clock_zone")
 PLACE_KEY = "portal/weather_place"
 TOUCH_KEY = "portal/touchpad_speed"
+PARTICLES_TIP = ("Small orange particles that fall behind the main view. They move only while the portal is in "
+                 "front. Click to switch.")
+PARTICLES_OFF = "Only in the Gunmetal theme, without a wallpaper."
 WEBSITE_URL = "https://robertotorino.github.io/ps5-bazzite-suite/"     # the suite's website (owner, 29-11-2026)
 TOUCH_SPEEDS = (50, 75, 100, 125, 150)    # % of gamepad.TOUCH_SPEED: the Touchpad pill's steps, a click the next
 SYSINFO_OPACITY = 85            # % of the window color behind the Sys info text: what lies behind shows through
@@ -516,6 +524,110 @@ class ChangelogDialog(QDialog):
         self.view.setHtml("".join(parts))
 
 
+class WallpaperDialog(QDialog):
+    """The Wallpaper picker (owner, 14-12-2026): the pictures in the Wallpapers folder one at a time, a preview of
+    WALLPAPER_PREVIEW with its name, ◀ ▶ (Left and Right, on the controller too) for the one before or after, and a
+    click on the preview (A) to apply it after Apply this wallpaper? A picture that breaks the rules says why and
+    cannot be applied, the current one says so. Open folder shows the folder in the file manager."""
+
+    applied = pyqtSignal(Path)
+    open_folder = pyqtSignal()
+
+    def __init__(self, folder: Path, current: Path | None = None, parent: QWidget | None = None):
+        super().__init__(parent)
+        self.setWindowTitle(f"{APP_NAME}: Wallpapers")
+        self.folder, self.current = folder, current
+        self.pictures: list[Path] = []
+        self.index = 0
+        layout = QVBoxLayout(self)
+        self.preview = QToolButton()
+        self.preview.setIconSize(WALLPAPER_PREVIEW)
+        self.preview.setFixedSize(WALLPAPER_PREVIEW + QSize(8, 8))
+        self.preview.setToolTip("Click to apply this wallpaper.")
+        self.preview.clicked.connect(self.ask)
+        layout.addWidget(self.preview, 0, Qt.AlignmentFlag.AlignHCenter)
+        row = QHBoxLayout()
+        self.back_button = QPushButton("◀")
+        self.back_button.setToolTip("The picture before. Left does the same.")
+        self.next_button = QPushButton("▶")
+        self.next_button.setToolTip("The next picture. Right does the same.")
+        for button, step in ((self.back_button, -1), (self.next_button, 1)):
+            button.setFixedWidth(STEP_BUTTON)
+            button.setAutoDefault(False)
+            button.clicked.connect(lambda _=False, s=step: self.step(s))
+        self.name = QLabel()
+        self.name.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.name.setStyleSheet("font-weight:700;")
+        row.addWidget(self.back_button)
+        row.addWidget(self.name, 1)
+        row.addWidget(self.next_button)
+        layout.addLayout(row)
+        self.hint = QLabel()
+        self.hint.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.hint.setWordWrap(True)
+        self.hint.setStyleSheet(f"color:{muted(current_theme())};")
+        layout.addWidget(self.hint)
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
+        self.folder_button = buttons.addButton("Open folder", QDialogButtonBox.ButtonRole.ActionRole)
+        self.folder_button.setToolTip(f"Open {private(str(folder))} in the file manager, to add your own pictures.")
+        self.folder_button.setAutoDefault(False)
+        self.folder_button.clicked.connect(self.open_folder)
+        buttons.rejected.connect(self.reject)
+        layout.addWidget(buttons)
+        for key, step in ((Qt.Key.Key_Left, -1), (Qt.Key.Key_Right, 1)):
+            shortcut = QShortcut(QKeySequence(key), self)
+            shortcut.activated.connect(lambda s=step: self.step(s))
+        self.fill()
+
+    def fill(self) -> None:
+        """The folder read again, on the current wallpaper when it is there, else on the first picture."""
+        self.pictures = wallpaper.pictures(self.folder)
+        self.index = self.pictures.index(self.current) if self.current in self.pictures else 0
+        self.show_picture()
+        self.preview.setFocus()
+
+    def step(self, step: int) -> None:
+        """The picture *step* places on, round the end."""
+        if self.pictures:
+            self.index = (self.index + step) % len(self.pictures)
+            self.show_picture()
+
+    def arrow(self, direction: str) -> None:
+        """Left or right on the controller: the picture before or after (other dialogs move the focus)."""
+        self.step(-1 if direction == "left" else 1)
+
+    def show_picture(self) -> None:
+        many = len(self.pictures) > 1
+        self.back_button.setEnabled(many)
+        self.next_button.setEnabled(many)
+        if not self.pictures:
+            self.preview.setIcon(QIcon())
+            self.preview.setEnabled(False)
+            self.name.setText("No pictures")
+            self.hint.setText(f"Put PNG, JPEG or WebP pictures in {private(str(self.folder))}.")
+            return
+        path = self.pictures[self.index]
+        reader = QImageReader(str(path))
+        reader.setScaledSize(reader.size().scaled(WALLPAPER_PREVIEW, Qt.AspectRatioMode.KeepAspectRatio))
+        reason = wallpaper.problem(path)
+        self.preview.setIcon(QIcon() if reason else QIcon(QPixmap.fromImage(reader.read())))
+        self.name.setText(f"{path.name}   {self.index + 1} of {len(self.pictures)}")
+        self.preview.setEnabled(not reason and path != self.current)
+        self.hint.setText(reason or ("This is the wallpaper now." if path == self.current else
+                                     "Click the picture or press A to apply it. ◀ ▶ or left and right for the next."))
+
+    def ask(self) -> None:
+        """Apply this wallpaper? for the picture shown; Yes applies it."""
+        if not self.pictures:
+            return
+        path = self.pictures[self.index]
+        answer = QMessageBox.question(self, APP_NAME, f"Apply this wallpaper?\n\n{path.name} goes behind the "
+                                      "portal.\nThe portal keeps its own copy of it.",
+                                      QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
+        if answer == QMessageBox.StandardButton.Yes:
+            self.applied.emit(path)
+
+
 PORTAL_TOUR_URL = SUITE_MANUAL_URL + "portal-tour/"     # the wiki's Portal Tour page
 PORTAL_TOUR_VIDEO_URL = SUITE_MANUAL_URL + "videos/portal-tour.mp4"     # its video, which the portal plays itself
 
@@ -711,6 +823,10 @@ class MainWindow(QMainWindow):
         self.theme_pill.clicked.connect(self._next_theme)
         self.wallpaper_pill = HeaderPill("None", "Wallpaper")
         self.wallpaper_pill.clicked.connect(self._wallpaper_menu)
+        # Particles (owner, 14-12-2026): falling orange particles behind the view, in Gunmetal without a wallpaper
+        self.particles_on = self.settings.value(PARTICLES_KEY, False, type=bool)
+        self.particles_box = TogglePill("Particles", PARTICLES_TIP, self.particles_on)
+        self.particles_box.toggled.connect(self._set_particles)
         self.clock_pill = HeaderPill("12 h", "Clock")
         self.clock_pill.clicked.connect(self._clock_menu)
         self.weather_pill = HeaderPill("None", "Weather")
@@ -750,8 +866,8 @@ class MainWindow(QMainWindow):
         self.weather_job.finished.connect(self._weather_came)
         self.weather_job.failed.connect(self._weather_failed)
         self.setting_pills = [self.icons_box, self.sound_box, self.music_box, self.track_pill, self.theme_pill,
-                              self.wallpaper_pill, self.clock_pill, self.weather_pill, self.touch_pill,
-                              self.login_box]
+                              self.wallpaper_pill, self.particles_box, self.clock_pill, self.weather_pill,
+                              self.touch_pill, self.login_box]
         self.big.place_settings(self.setting_pills)
 
         self._show_sound()
@@ -1373,17 +1489,19 @@ class MainWindow(QMainWindow):
         self.big.restyle()
         self.big.sync(self.states)
         self.theme_pill.set_value(THEMES[name].label, self.theme_pill.toolTip())
+        self._show_particles()
 
     def _show_wallpaper(self) -> None:
         shown = wallpaper.shown()
         self.big.set_picture(shown)
+        self._show_particles()
         value, what = ("None", "No picture behind the portal. ") if shown is None else \
             ("Example", "The portal's example picture behind it. ") if wallpaper.current() is None else \
             ("Custom", "Your own picture behind the portal. ")
         if shown is not None:
             what += f"Transparency {self.big.veil} %. "
-        self.wallpaper_pill.set_value(value, what + "Click to choose one, one used before, the example, or none, "
-                                      "or to set its transparency. " + wallpaper.RULES)
+        self.wallpaper_pill.set_value(value, what + "Click to choose one from your Wallpapers folder, the example, "
+                                      "or none, or to set its transparency. " + wallpaper.RULES)
 
     def transparency(self) -> int:
         """The wallpaper's transparency in %: how much of the theme's window color lies over it."""
@@ -1441,10 +1559,9 @@ class MainWindow(QMainWindow):
         self.wallpaper_menu().exec(self.wallpaper_pill.mapToGlobal(self.wallpaper_pill.rect().bottomLeft()))
 
     def wallpaper_menu(self) -> QMenu:
-        """The Wallpaper pill's menu: choose a picture, the example, none, or one of those used before (newest
-        first, under "Used before"): the current one ticked, one no longer where it was grayed out."""
+        """The Wallpaper pill's menu: the picker for the Wallpapers folder, the example, none, and the slider."""
         menu = QMenu(self)
-        menu.addAction("Choose a picture…", self.choose_wallpaper)
+        menu.addAction("Choose a wallpaper…", self.choose_wallpaper)
         example = menu.addAction("Example wallpaper", self.example_wallpaper)
         example.setCheckable(True)
         example.setChecked(wallpaper.current() is None and wallpaper.shown() is not None)
@@ -1452,39 +1569,56 @@ class MainWindow(QMainWindow):
         menu.addAction("No wallpaper", self.remove_wallpaper).setEnabled(wallpaper.shown() is not None)
         menu.addSeparator()
         menu.addAction(self._transparency_action(menu))
-        paths = wallpaper.saved()
-        if not paths:
-            return menu
-        menu.addSection("Used before")
-        current = wallpaper.current() is not None
-        for index, path in enumerate(paths):
-            here = path.is_file()
-            action = menu.addAction(path.name if here else f"{path.name} (not found)",
-                                    lambda p=path: self.apply_wallpaper(p))
-            action.setToolTip(str(path) if here else f"{path}: moved or deleted since.")
-            action.setCheckable(True)
-            action.setChecked(current and index == 0)
-            action.setEnabled(here and not action.isChecked())
-        menu.setToolTipsVisible(True)
         return menu
 
-    def choose_wallpaper(self) -> None:
-        file, _ = QFileDialog.getOpenFileName(self, "Choose a wallpaper", str(Path.home()),
-                                              "Pictures (*.png *.jpg *.jpeg *.webp)")
-        if file:
-            self.apply_wallpaper(Path(file))
+    def wallpaper_picker(self) -> WallpaperDialog:
+        """The picker on the Wallpapers folder (made with the shipped pictures when it is not there), on the current
+        wallpaper."""
+        try:
+            folder = wallpaper.prepare()
+        except OSError:
+            folder = wallpaper.pictures_folder()
+        dialog = WallpaperDialog(folder, wallpaper.source(), self)
+        dialog.applied.connect(lambda path: self._picked(dialog, path))
+        dialog.open_folder.connect(lambda: self.open_folder(folder))
+        return dialog
 
-    def apply_wallpaper(self, path: Path) -> None:
-        """*path* as the wallpaper, first among the ones used before; a warning when it cannot be."""
+    def choose_wallpaper(self) -> None:
+        self.wallpaper_picker().exec()
+
+    def _picked(self, dialog: WallpaperDialog, path: Path) -> None:
+        if self.apply_wallpaper(path):
+            dialog.current = wallpaper.source()
+            dialog.show_picture()
+
+    def open_folder(self, folder: Path) -> None:
+        """*folder* in the desktop's file manager, as the Files shortcut opens the home folder."""
+        try:
+            start = shortcuts.files(home=folder)
+        except shortcuts.Missing as exc:
+            QMessageBox.information(self, APP_NAME, str(exc))
+            return
+        if not self.launch(start.argv):
+            QMessageBox.critical(self, APP_NAME, f"The file manager could not be started ({shlex.join(start.argv)}).")
+            return
+        self.raiser.bring_to_front(start.app_ids)
+
+    def apply_wallpaper(self, path: Path) -> bool:
+        """*path* as the wallpaper, saved as WebP when it can be; a warning and False when it cannot be."""
+        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)       # a 4K picture takes a second as WebP
         try:
             wallpaper.choose(path)
         except ValueError as exc:
+            QApplication.restoreOverrideCursor()
             QMessageBox.warning(self, APP_NAME, f"This picture cannot be the wallpaper:\n\n{exc}")
-            return
+            return False
         except OSError as exc:
+            QApplication.restoreOverrideCursor()
             QMessageBox.warning(self, APP_NAME, f"The wallpaper could not be saved:\n\n{exc}")
-            return
+            return False
+        QApplication.restoreOverrideCursor()
         self._show_wallpaper()
+        return True
 
     def remove_wallpaper(self) -> None:
         wallpaper.remove()
@@ -1742,6 +1876,23 @@ class MainWindow(QMainWindow):
         self.settings.setValue(MUSIC_KEY, on)
         self._show_music()
         self._sync_music()
+
+    def _show_particles(self) -> None:
+        """The Particles pill: the user's choice, or No and grayed out in a theme without particles or with a
+        wallpaper, its tooltip saying why. The view's particles follow it."""
+        available = current_theme().particles is not None and wallpaper.shown() is None
+        on = self.particles_on and available
+        self.particles_box.blockSignals(True)
+        self.particles_box.setChecked(on)
+        self.particles_box.blockSignals(False)
+        self.particles_box.set_value("Yes" if on else "No", PARTICLES_TIP if available else PARTICLES_OFF)
+        self.particles_box.setEnabled(available)
+        self.big.set_particles(on)
+
+    def _set_particles(self, on: bool) -> None:
+        self.particles_on = on
+        self.settings.setValue(PARTICLES_KEY, on)
+        self._show_particles()
 
     def _track_menu(self) -> None:
         self.track_menu().exec(self.track_pill.mapToGlobal(self.track_pill.rect().bottomLeft()))
@@ -2024,6 +2175,9 @@ class MainWindow(QMainWindow):
             keys = {"up": Qt.Key.Key_Up, "down": Qt.Key.Key_Down, "left": Qt.Key.Key_Left,
                     "right": Qt.Key.Key_Right, "back": Qt.Key.Key_Escape,
                     "accept": Qt.Key.Key_Return if popup is not None else Qt.Key.Key_Space}
+            if popup is None and action in ("left", "right") and isinstance(dialog, WallpaperDialog):
+                dialog.arrow(action)                    # the picker: the picture before or after
+                return
             if popup is None:                           # a dialog's buttons: the focus moves with Tab
                 keys.update(up=Qt.Key.Key_Backtab, left=Qt.Key.Key_Backtab, down=Qt.Key.Key_Tab,
                             right=Qt.Key.Key_Tab)

@@ -1,3 +1,26 @@
+Changelog: 14-12-2026 19:20:25
+
+Added. tools/make_design.py lists Gunmetal's falling particles, as in bc250-bazzite (owner, 14-12-2026), and
+DESIGN.md with them: their colors #ffd9b0, #ffb97f, #ef6c00 and #5a3a2a. The color families list #ffd9b0 as a line
+tint. The wiki's Portal chapter describes the Particles pill. Its Architecture page and Development chapter describe
+ParticleLook, PARTICLES and the new core module particles.py.
+
+Changelog: 14-12-2026 18:43:53
+
+Added. tools/make_design.py lists the Gunmetal Waves theme, as in bc250-bazzite (owner, 14-12-2026), and DESIGN.md
+with it: its wave lines' purple and orange and the bright lines in their middle, #aa2bf6 and #ffb97f. The color
+families have a new kind, line tint, for those two. The wiki's Portal chapter names the theme in the theme switcher,
+and says the lines show only on the portal's main view without a wallpaper and move only while it has the focus.
+The Architecture chapter describes core's waves.py. The Development chapter's table of core's modules has waves.
+
+Changelog: 14-12-2026 16:33:28
+
+Added. tools/record-tour.sh and tools/portal_tour.py have --wiki-only, as in bc250-bazzite (owner, 14-12-2026):
+the release's recording makes one video. It writes the wiki's copy docs/videos/portal-tour.mp4, its poster and
+tools/portal-tour.stamp, as --wiki does, and nothing in ~/Videos. The full video stays in the tour's temporary folder
+and goes with it. A recording by hand, with or without --wiki, still goes to ~/Videos. New tests in
+tools/tests/test_record_tour.py. The wiki's Development and Releases chapters name the option.
+
 Changelog: 14-12-2026 01:10:08
 
 Fixed. The install test of the six emulator apps no longer depends on how the pinned build sorts against "current".
