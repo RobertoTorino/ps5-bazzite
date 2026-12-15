@@ -1,3 +1,7 @@
+Changelog: 15-12-2026 10:54:43
+
+Release 13.5.0. Pins ps5-shadps4-v5.3.0, ps5-pcsx2-v5.5.0, ps5-vita3k-v5.4.0.
+
 Changelog: 15-12-2026 09:56:57
 
 Fixed. The intro's sound and the welcome voice now and then went unheard when the portal opened. PipeWire

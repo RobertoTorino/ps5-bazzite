@@ -73,8 +73,8 @@ launch = [["Open", "~/.local/bin/ps5-xbox-remoteplay"]]
 [apps.shadps4]
 name = "PS5 shadPS4 Manager"
 summary = "Install shadPS4 for PS4 games, manage game libraries, and add games to Game Mode."
-tag = "ps5-shadps4-v5.2.0"
-sha256 = "c8adca88a6eac075e46d1ad41f672ed057ce15d19c830437d0715c2e5199857f"
+tag = "ps5-shadps4-v5.3.0"
+sha256 = ""
 required = false
 changes_board = false
 category = "gaming"
@@ -125,8 +125,8 @@ launch = [["Open", "~/.local/bin/ps5-ppsspp-manager"]]
 [apps.pcsx2]
 name = "PS5 PCSX2 Manager"
 summary = "Install PCSX2 for PS2 games, manage BIOS and game libraries, and add games to Game Mode."
-tag = "ps5-pcsx2-v5.4.0"
-sha256 = "974a7028fbf60adf82c3afcb088c9b97d5ed5d03a037a9b54372c9e832a14a42"
+tag = "ps5-pcsx2-v5.5.0"
+sha256 = ""
 required = false
 changes_board = false
 category = "gaming"
@@ -138,8 +138,8 @@ launch = [["Open", "~/.local/bin/ps5-pcsx2-manager"]]
 [apps.vita3k]
 name = "PS5 Vita3K Manager"
 summary = "Install Vita3K for PS Vita games and add installed titles to Game Mode."
-tag = "ps5-vita3k-v5.3.0"
-sha256 = "05383e38221bc0d5c3890e57e1edeb00882ba2a94ae7e7f1bce0af4d0b598ee3"
+tag = "ps5-vita3k-v5.4.0"
+sha256 = ""
 required = false
 changes_board = false
 category = "gaming"
