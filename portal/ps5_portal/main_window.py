@@ -67,7 +67,9 @@ Sound (owner, 21-10-2026): the intro plays with its sound, the welcome follows w
 20-11-2026; not after a skip), and the Sound pill turns them off (the choice is kept; without an audio output the
 pill is disabled and the portal silent). Every action plays a short sound (owner,
 05-11-2026), whatever it comes from: a controller SDL reads, a key (a controller Steam turns into keys too) or a
-click on something that acts (_input_sound, the window's filter over the whole application).
+click on something that acts (_input_sound, the window's filter over the whole application). While the sound or the
+music is on, the portal loops silence so the audio output (a TV on HDMI) never sleeps; when it was asleep at the
+start, the intro waits on its dark frame until it is awake, so the intro's sound is heard from its start.
 
 Music (owner, 14-11-2026): a track plays quietly, over and over, while the portal is in front (music.py): the
 portal's own, or one the user chooses in the Music track pill. The Music pill switches it, apart from the Sound
@@ -1840,6 +1842,15 @@ class MainWindow(QMainWindow):
         if not on:
             self.sounds.stop()
         self._show_sound()
+        self._sync_wake()
+
+    def _sync_wake(self) -> int:
+        """Keep the audio output awake while the sound or the music is on (audio.Sounds.wake()); returns how many
+        ms a sound needs before it is heard."""
+        if self.sounds.enabled or self.music_on:
+            return self.sounds.wake()
+        self.sounds.sleep()
+        return 0
 
     # ------------------------------------------------------------------------------------------- music
     def _music_wanted(self) -> bool:
@@ -1876,6 +1887,7 @@ class MainWindow(QMainWindow):
         self.settings.setValue(MUSIC_KEY, on)
         self._show_music()
         self._sync_music()
+        self._sync_wake()
 
     def _show_particles(self) -> None:
         """The Particles pill: the user's choice, or No and grayed out in a theme without particles or with a
@@ -1935,17 +1947,19 @@ class MainWindow(QMainWindow):
 
     def start_up(self) -> None:
         """Once the window is shown: the intro over it, with its sound, and the controller; when the intro ends,
-        the focus is on the first tile, the welcome plays (not after a skip), and the music starts."""
+        the focus is on the first tile, the welcome plays (not after a skip), and the music starts. When the audio
+        output was asleep, the intro first waits on its dark frame until it is awake (audio.WAKE_MS)."""
         self._show_sound()
         self._show_music()
         self.gamepad.start()
         self.started_up = True
+        wait = self._sync_wake()                        # an output that slept: the intro waits on its dark frame
         self.intro = Intro(self.big)
+        self.intro.started.connect(lambda: self.sounds.play(audio.INTRO))
         self.intro.finished.connect(self._intro_done)
         self.intro.skipped.connect(self.sounds.stop)
-        self.intro.begin()
-        self.sounds.play(audio.INTRO)
         self.sounds.prepare(audio.WELCOME)
+        self.intro.begin(wait)
 
     def _intro_done(self) -> None:
         intro, self.intro = self.intro, None

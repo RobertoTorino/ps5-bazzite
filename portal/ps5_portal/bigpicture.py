@@ -14,7 +14,7 @@ it."""
 
 from __future__ import annotations
 
-from PyQt6.QtCore import QEasingCurve, QEvent, QPointF, QRect, QRectF, QSize, Qt, QVariantAnimation, pyqtSignal
+from PyQt6.QtCore import QEasingCurve, QEvent, QPointF, QRect, QRectF, QSize, Qt, QTimer, QVariantAnimation, pyqtSignal
 from PyQt6.QtGui import (
     QColor, QFont, QFontMetrics, QLinearGradient, QPainter, QPen, QPixmap, QPolygonF, QRadialGradient,
 )
@@ -1187,6 +1187,7 @@ class Intro(QWidget):
     settles, and the screen clears to the portal. Any key, click or button skips it (skip(), also called by the
     gamepad)."""
 
+    started = pyqtSignal()                      # the animation runs: its sound starts with it
     finished = pyqtSignal()
     skipped = pyqtSignal()                      # cut short: its sound stops too
 
@@ -1216,12 +1217,21 @@ class Intro(QWidget):
         self.banner, self.banner_at = text, self.progress
         self.update()
 
-    def begin(self) -> None:
+    def begin(self, wait: int = 0) -> None:
+        """Show the dark first frame; the animation starts after *wait* ms (the audio output waking up)."""
         self.setGeometry(self.parentWidget().rect())
         self.raise_()
         self.show()
         self.setFocus()
-        self.animation.start()
+        if wait:
+            QTimer.singleShot(wait, self._start)      # after a skip, _start does nothing
+        else:
+            self._start()
+
+    def _start(self) -> None:
+        if not self.done:
+            self.animation.start()
+            self.started.emit()
 
     def skip(self) -> None:
         if not self.done:

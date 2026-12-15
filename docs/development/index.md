@@ -380,7 +380,7 @@ python tools/portal_screenshot.py          # from the venv; --out FILE to save i
 The video tours are made the same way, frame by frame from the real windows, offscreen, from a terminal as below
 or from [Nexus Dashboard for PS5](dashboard.md#video-tours).
 
-`tools/record-tour.sh` records the portal's tour, about three minutes long. It opens as the portal does:
+`tools/record-tour.sh` records the portal's tour, about five minutes long. It opens as the portal does:
 
 1. The title card shows in silence.
 2. The intro plays with its own sound.

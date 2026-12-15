@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-3756 test functions (4126 cases counting the parametrized ones) in 43 test folders, and 44 installer tests.
+3771 test functions (4141 cases counting the parametrized ones) in 43 test folders, and 44 installer tests.
 
 ## Summary
 
@@ -47,13 +47,13 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/itests](#devitests) | 1 | 15 | 0.3 s |
 | [dev/nrt](#devnrt) | 5 | 141 | 23.1 s |
 | [dev/sounds](#devsounds) | 2 | 22 | 0.6 s |
-| [dev/studio](#devstudio) | 6 | 65 |  |
+| [dev/studio](#devstudio) | 6 | 74 |  |
 | [dev/text](#devtext) | 5 | 44 |  |
 | [dev/textcheck](#devtextcheck) | 2 | 19 |  |
 | [dev/website](#devwebsite) | 2 | 31 |  |
-| [portal](#portal) | 21 | 266 | 30.2 s |
+| [portal](#portal) | 21 | 272 | 30.2 s |
 | [tools](#tools) | 48 | 277 | 10.2 s |
-| **All** | | **3756** | **153 s** |
+| **All** | | **3771** | **153 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a container, Python 3.12 and the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the shell checks (shellcheck), the native build (FFmpeg) and the wiki. A push runs the jobs of what it changed, not all of them.
 
@@ -3423,7 +3423,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## dev/studio
 
-65 tests in 6 files.
+74 tests in 6 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3450,7 +3450,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_a_voice_softer_than_the_level_stays_and_the_level_is_remembered` |  |  | A voice softer than the level stays and the level is remembered. |
 | `test_main_window.py` | `test_save_a_copy_writes_the_voice_alone_as_it_is_now` |  |  | Save a copy writes the voice alone as it is now. |
 | `test_main_window.py` | `test_a_spoken_text_is_offered_as_voice_copy` |  |  | A spoken text is offered as voice copy. |
-| `test_main_window.py` | `test_the_top_row_is_four_pills_of_one_width` |  |  | The top row is four pills of one width. |
+| `test_main_window.py` | `test_the_top_row_is_six_pills_of_one_width` |  |  | The top row is six pills of one width. |
 | `test_main_window.py` | `test_without_a_voice_length_sets_how_long_the_mix_lasts` |  |  | Without a voice length sets how long the mix lasts. |
 | `test_main_window.py` | `test_with_a_voice_length_is_lead_in_voice_and_tail_and_moving_it_sets_the_tail` |  |  | With a voice length is lead in voice and tail and moving it sets the tail. |
 | `test_main_window.py` | `test_reset_puts_the_background_and_the_mix_on_their_defaults_and_keeps_the_voice` |  |  | Reset puts the background and the mix on their defaults and keeps the voice. |
@@ -3468,6 +3468,14 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_the_remix_is_remembered` |  |  | The remix is remembered. |
 | `test_main_window.py` | `test_a_voice_file_that_is_gone_is_left_out` |  |  | A voice file that is gone is left out. |
 | `test_main_window.py` | `test_in_a_thread_the_buttons_wait_and_the_mix_arrives` |  |  | In a thread the buttons wait and the mix arrives. |
+| `test_main_window.py` | `test_save_project_asks_a_name_once_and_open_project_brings_it_all_back` |  |  | Save project asks a name once and open project brings it all back. |
+| `test_main_window.py` | `test_open_project_lists_every_project_the_last_saved_first` |  |  | Open project lists every project the last saved first. |
+| `test_main_window.py` | `test_a_project_name_another_project_has_is_replaced_only_after_a_question` |  |  | A project name another project has is replaced only after a question. |
+| `test_main_window.py` | `test_a_project_name_that_cannot_be_a_folder_is_refused` |  |  | A project name that cannot be a folder is refused. |
+| `test_main_window.py` | `test_a_spoken_text_opens_again_on_its_text_voice_and_speed` |  |  | A spoken text opens again on its text voice and speed. |
+| `test_main_window.py` | `test_the_project_open_and_where_the_voice_came_from_are_remembered` |  |  | The project open and where the voice came from are remembered. |
+| `test_main_window.py` | `test_a_project_without_a_voice_opens_without_one` |  |  | A project without a voice opens without one. |
+| `test_main_window.py` | `test_a_broken_project_says_so_and_changes_nothing` |  |  | A broken project says so and changes nothing. |
 | `test_mix.py` | `test_without_a_voice_the_background_lasts_the_length_set` |  |  | Without a voice the background lasts the length set. |
 | `test_mix.py` | `test_with_a_voice_it_is_the_lead_in_the_voice_and_the_tail` |  |  | With a voice it is the lead in the voice and the tail. |
 | `test_mix.py` | `test_the_volumes_scale_each_track` |  |  | The volumes scale each track. |
@@ -3492,6 +3500,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_speak_dialog.py` | `test_a_failure_is_shown_and_make_works_again` |  |  | A failure is shown and make works again. |
 | `test_speak_dialog.py` | `test_without_the_engine_the_dialog_says_where_to_set_it_up` |  |  | Without the engine the dialog says where to set it up. |
 | `test_speak_dialog.py` | `test_without_text_to_speech_the_dialog_says_so` |  |  | Without text to speech the dialog says so. |
+| `test_speak_dialog.py` | `test_a_project_opens_the_dialog_on_its_text_voice_and_speed_and_spoken_says_what_was_made` |  |  | A project opens the dialog on its text voice and speed and spoken says what was made. |
 
 ## dev/text
 
@@ -3610,7 +3619,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## portal
 
-266 tests in 21 files, 30.2 s in a local run.
+272 tests in 21 files, 30.2 s in a local run.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3637,6 +3646,12 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_bigpicture.py` | `test_the_play_symbol_plays_the_portal_tour_and_the_book_opens_the_wiki` |  |  | Owner, 14-11-2026: the play symbol beside the book (owner, 04-12-2026: in place of the icon) plays the Portal Tour in the portal (the wiki's video), the book opens the wiki (owner, 29-11-2026: the name itself no longer does); a tour that cannot be played opens the wiki's Portal Tour page in the browser. |
 | `test_bigpicture.py` | `test_the_portal_opens_with_the_intro_and_its_sound` |  | 0.2 s | The intro plays before the portal shows itself (owner, 01-11-2026): dark from its first frame, the suite's name in capitals; its sound plays; when it ends the focus is on the first tile and the controller listens. |
 | `test_bigpicture.py` | `test_a_skipped_intro_gets_no_welcome_and_sound_off_none_either` |  |  | The welcome follows only an intro that played to its end (owner, 20-11-2026): a skip stops the intro's sound and goes straight to the portal. |
+| `test_bigpicture.py` | `test_an_output_that_slept_gets_the_intro_after_it_woke` |  |  | A TV on HDMI that PipeWire suspended misses the first seconds of a sound: the intro waits on its dark frame while the looped silence wakes it, then starts with its sound. |
+| `test_bigpicture.py` | `test_a_skip_while_the_output_wakes_plays_nothing` |  |  | A skip while the output wakes plays nothing. |
+| `test_bigpicture.py` | `test_the_output_stays_awake_while_the_sound_or_the_music_is_on` |  |  | The output stays awake while the sound or the music is on. |
+| `test_bigpicture.py` | `test_the_silence_is_shipped_and_wake_needs_its_file` |  |  | The silence is shipped and wake needs its file. |
+| `test_bigpicture.py` | `test_output_asleep_reads_the_default_sink` |  |  | Output asleep reads the default sink. |
+| `test_bigpicture.py` | `test_output_asleep_without_pactl_assumes_it_slept` |  |  | Output asleep without pactl assumes it slept. |
 | `test_bigpicture.py` | `test_the_intro_draws_the_suites_name_in_capitals_and_the_1024_px_icon` |  | 0.2 s | The intro draws the suites name in capitals and the 1024 px icon. |
 | `test_bigpicture.py` | `test_any_key_skips_the_intro_and_stops_its_sound` |  | 0.2 s | Any key skips the intro and stops its sound. |
 | `test_bigpicture.py` | `test_the_controller_skips_the_intro` |  | 0.2 s | The controller skips the intro. |

@@ -3,9 +3,10 @@
 """Synthesise the portal's sound into portal/ps5_portal/sounds/, from nothing but arithmetic (the file is
 original work; replace it with any WAV of the same name to change the sound):
 
-    python3 tools/make_portal_sounds.py            # write bigpicture.wav
+    python3 tools/make_portal_sounds.py            # write bigpicture.wav and silence.wav
 
-bigpicture.wav    the portal's intro: a low thump, a rising sweep and a bell arpeggio, about 3 s."""
+bigpicture.wav    the portal's intro: a low thump, a rising sweep and a bell arpeggio, about 3 s.
+silence.wav       a quarter second of silence, looped while the portal runs so the audio output stays awake."""
 
 from __future__ import annotations
 
@@ -82,6 +83,10 @@ def big_picture() -> list[tuple[float, float]]:
     return [(left, right) for left, right in frames]
 
 
+def silence() -> list[tuple[float, float]]:
+    return [(0.0, 0.0)] * int(0.25 * RATE)
+
+
 def _normalise(frames: list[tuple[float, float]]) -> list[tuple[float, float]]:
     top = max(max(abs(left), abs(right)) for left, right in frames) or 1.0
     return [(left * PEAK / top, right * PEAK / top) for left, right in frames]
@@ -101,7 +106,7 @@ def write(path: Path, frames: list[tuple[float, float]]) -> None:
 
 def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
-    for name, make in (("bigpicture.wav", big_picture),):
+    for name, make in (("bigpicture.wav", big_picture), ("silence.wav", silence)):
         path = OUT / name
         frames = make()
         write(path, frames)

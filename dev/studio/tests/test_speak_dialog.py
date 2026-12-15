@@ -120,3 +120,18 @@ def test_without_text_to_speech_the_dialog_says_so(qapp, tmp_path, monkeypatch):
     dialog = SpeakDialog(tmp_path / "voice.wav")
     assert dialog.message.text() == NO_TEXT_APP and not dialog.make_button.isEnabled() and dialog.speech is None
     dialog.reject()
+
+
+def test_a_project_opens_the_dialog_on_its_text_voice_and_speed_and_spoken_says_what_was_made(qapp, tmp_path):
+    settings = settings_in(tmp_path)
+    settings.setValue("speak/text", "The last text")
+    settings.setValue("speak/voice", "af_heart")
+    speech = FakeSpeech()
+    dialog = SpeakDialog(tmp_path / "voice.wav", settings, speech=speech, installed=True,
+                         start=("Welcome. En joy!", "bf_emma", 0.9))
+    speech.load()
+    assert dialog.text_edit.toPlainText() == "Welcome. En joy!"
+    assert dialog.voice_box.currentData() == "bf_emma" and dialog.speed_slider.value() == 90
+    dialog.make()
+    assert dialog.spoken == ("Welcome. En joy!", "bf_emma", 0.9)
+    dialog.reject()

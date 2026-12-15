@@ -1,14 +1,19 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The window: the pills Play, Stop, Save as and Reset in the header, then the three parts of a remix from top to bottom. Voice takes
+"""The window: the pills Play, Stop, Save as, Reset, Open project and Save project in the header, then the three
+parts of a remix from top to bottom. Voice takes
 a sound file or a text spoken by Nexus TTS's engine; Remove silence cuts the silence at its start and its end,
 and Save a copy writes the voice alone, as it is then. Background is a preset, a chord and three sliders, with Try
 background to hear it alone. Mix sets the volumes, the lead-in, the tail and the fade, and draws the result. The mix
 is made in a thread, so the window never waits on it; a mix that was just played is saved as it was heard. The
-voice file, the background, the mix and the save folder are remembered in the settings."""
+voice file, the background, the mix and the save folder are remembered in the settings. A project (project.py)
+keeps a remix to open and change again: Save project asks a name the first time, Open project lists them all, and a
+voice from a text opens From a text… again on its text, voice and speed."""
 
 from __future__ import annotations
 
+import json
 import os
+from dataclasses import asdict
 from pathlib import Path
 
 import numpy as np
@@ -16,12 +21,18 @@ from PyQt6.QtCore import QSettings, QStandardPaths, Qt, QThread, pyqtSignal
 from PyQt6.QtGui import QCloseEvent, QColor, QKeySequence, QPainter, QPen, QShortcut
 from PyQt6.QtWidgets import (
     QComboBox,
+    QDialog,
+    QDialogButtonBox,
     QFileDialog,
     QGridLayout,
     QGroupBox,
     QHBoxLayout,
+    QInputDialog,
     QLabel,
+    QListWidget,
+    QListWidgetItem,
     QMainWindow,
+    QMessageBox,
     QPushButton,
     QSizePolicy,
     QSlider,
@@ -33,11 +44,13 @@ from ps5_core import SUITE_MANUAL_URL
 from ps5_core.nexus import EDGE, MAIN, TEAL, header as nexus_header
 from ps5_core.widgets import ActionPill, InfoButton, StatusText, hint_label, same_width
 
-from . import APP_ID, APP_NAME, CHECKOUT, audio, mix as mixer, pad as synth
+from . import APP_ID, APP_NAME, CHECKOUT, audio, mix as mixer, pad as synth, project as projects
 from .audio import FORMATS, OPEN_FILTER, AudioError
 from .mix import Mix, Result
 from .pad import RATE, Pad
 from .player import Player
+from .project import Project, Voice
+from .speak_dialog import SPEED_KEY as SPEAK_SPEED_KEY, TEXT_KEY as SPEAK_TEXT_KEY, VOICE_KEY as SPEAK_VOICE_KEY
 from .speak_dialog import SpeakDialog
 
 PAD_GROUP = "pad"                       # the settings: the background's and the mix's fields under their group
@@ -47,6 +60,9 @@ OPEN_DIR_KEY = "open_dir"
 SAVE_DIR_KEY = "save_dir"
 FORMAT_KEY = "format"
 SILENCE_KEY = "silence_level"
+SOURCE_KEY = "voice_source"             # where the voice came from (project.Voice, as JSON)
+PROJECT_KEY = "project"                 # the name of the project open
+NEW_PROJECT = "A new project"           # the Save project pill's caption before the first save
 DEFAULT_FORMAT = ".ogg"
 FILTERS = {".ogg": "Ogg Vorbis (*.ogg)", ".mp3": "MP3 (*.mp3)", ".flac": "FLAC (*.flac)", ".wav": "WAV (*.wav)"}
 CUSTOM = "Custom"                       # the preset box once a control left the preset
@@ -54,7 +70,7 @@ TRY_SECONDS = 12
 # Where a spoken text is kept as the voice
 SPOKEN = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / APP_ID / "voice-from-text.wav"
 NO_VOICE = "No voice yet. The mix is the background alone."
-NO_OUTPUT = "No audio output was found, so the mix is not heard. Save as… still writes it."
+NO_OUTPUT = "No audio output was found, so the mix is not heard. Save as still writes it."
 WIKI = f"{SUITE_MANUAL_URL}development/dashboard/#remix-studio"
 ABOUT = ("A remix has two tracks, a voice and a background.<br><br><b>Voice</b> is a sound file, or a text that "
          "Nexus TTS speaks for you. <b>Remove silence</b> cuts the silence at the start and the end of the "
@@ -64,8 +80,10 @@ ABOUT = ("A remix has two tracks, a voice and a background.<br><br><b>Voice</b> 
          "how loud each track is. The background starts before the voice by the lead-in and goes on after it by the "
          "tail. It fades in and out. <b>Length</b> is how long the mix lasts. With a voice, moving it changes the "
          "tail.<br><br><b>Play</b> (Ctrl+Enter) makes the mix and plays it, and <b>Stop</b> "
-         "(Esc) ends it. <b>Save as…</b> writes it as an Ogg Vorbis, MP3, FLAC or WAV file. <b>Reset</b> puts the "
-         "background and the mix back on their default values.<br><br>"
+         "(Esc) ends it. <b>Save as</b> writes it as an Ogg Vorbis, MP3, FLAC or WAV file. <b>Reset</b> puts the "
+         "background and the mix back on their default values.<br><br><b>Save project</b> keeps the voice, the "
+         "background and the mix under a name, and <b>Open project</b> brings one back to change it again. A voice "
+         "from a text opens <b>From a text…</b> on its text, voice and speed.<br><br>"
          f"More in <a href='{WIKI}'>the wiki</a>.")
 
 
@@ -114,12 +132,51 @@ class WaveView(QWidget):
                              int(middle - low * (height / 2 - 2)) + 1)
 
 
+class ProjectDialog(QDialog):
+    """Open project: the projects in *folder*, the last saved first, each with when it was saved; Open (or a
+    double-click) takes the one chosen."""
+
+    def __init__(self, folder: Path, parent: QWidget | None = None):
+        super().__init__(parent)
+        self.setWindowTitle("Open a project")
+        self.resize(520, 320)
+        self.chosen = ""
+        layout = QVBoxLayout(self)
+        self.list = QListWidget()
+        for name, saved in projects.names(folder):
+            item = QListWidgetItem(f"{name}    saved {saved}" if saved else name)
+            item.setData(Qt.ItemDataRole.UserRole, name)
+            self.list.addItem(item)
+        self.list.itemDoubleClicked.connect(lambda _item: self.open())
+        layout.addWidget(self.list, 1)
+        layout.addWidget(hint_label("The voice, the background and the mix come back as they were saved." if
+                                    self.list.count() else "No projects yet. Save project keeps one."))
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Cancel)
+        self.open_button = buttons.addButton("Open", QDialogButtonBox.ButtonRole.AcceptRole)
+        self.open_button.setEnabled(self.list.count() > 0)
+        buttons.accepted.connect(self.open)
+        buttons.rejected.connect(self.reject)
+        layout.addWidget(buttons)
+        if self.list.count():
+            self.list.setCurrentRow(0)
+
+    def open(self) -> None:
+        item = self.list.currentItem()
+        if item is not None:
+            self.chosen = str(item.data(Qt.ItemDataRole.UserRole))
+            self.accept()
+
+
 class MainWindow(QMainWindow):
-    def __init__(self, settings: QSettings | None = None, player: Player | None = None, threads: bool = True):
+    def __init__(self, settings: QSettings | None = None, player: Player | None = None, threads: bool = True,
+                 projects_folder: Path | None = None):
         """*settings* remembers the remix (None: this session only); *player* is the audio output (the real one by
-        default; a test passes its own); with *threads* off the work is done at once, in the caller's thread."""
+        default; a test passes its own); with *threads* off the work is done at once, in the caller's thread.
+        *projects_folder* holds the projects (~/Music/Nexus Remix Studio by default)."""
         super().__init__()
         self.settings = settings
+        self.projects = projects_folder if projects_folder is not None else projects.projects_folder()
+        self.project_name = ""                  # the project open: Save project saves to it
         self.player = player if player is not None else Player(parent=self)
         self.threads = threads
         self.setWindowTitle(APP_NAME)
@@ -129,6 +186,7 @@ class MainWindow(QMainWindow):
         self.voice_name = ""                    # as the window names it: the file's name, or A spoken text
         self.voice_cut = False                  # Remove silence took something off: no longer the file's sound
         self.voice_count = 0                    # goes up with every voice: part of what a mix was made from
+        self.voice_source = Voice()             # where the voice came from, as a project keeps it
         self.result: Result | None = None       # the last mix made
         self.result_of: tuple | None = None     # what it was made from
         self.job: Job | None = None
@@ -145,13 +203,20 @@ class MainWindow(QMainWindow):
         self.play_button.clicked.connect(lambda: self.play())
         self.stop_button = ActionPill("Stop", "Playing", "Stop playing (Esc)")
         self.stop_button.clicked.connect(self.stop)
-        self.save_button = ActionPill("Save as…", "A sound file", "Write the mix as an Ogg Vorbis, MP3, FLAC or WAV "
+        self.save_button = ActionPill("Save as", "A sound file", "Write the mix as an Ogg Vorbis, MP3, FLAC or WAV "
                                                                   "file")
         self.save_button.clicked.connect(lambda: self.save())
         self.reset_button = ActionPill("Reset", "Default values", "Put the background and the mix back on the values "
                                                                   "the app starts with. The voice stays")
         self.reset_button.clicked.connect(self.reset)
-        pills = [self.play_button, self.stop_button, self.save_button, self.reset_button]
+        self.open_project_button = ActionPill("Open project", "A saved remix", "Open a saved project with its "
+                                                                              "voice, background and mix")
+        self.open_project_button.clicked.connect(lambda: self.open_project())
+        self.save_project_button = ActionPill("Save project", NEW_PROJECT, "Keep the voice, the background and the "
+                                                                          "mix as a project, to open again later")
+        self.save_project_button.clicked.connect(lambda: self.save_project())
+        pills = [self.play_button, self.stop_button, self.save_button, self.reset_button, self.open_project_button,
+                 self.save_project_button]
         same_width(pills)
         for button in pills:
             header.add_second(button)
@@ -298,8 +363,29 @@ class MainWindow(QMainWindow):
             if self.silence_box.findText(level) >= 0:
                 self.silence_box.setCurrentText(level)
             path = str(self.settings.value(VOICE_KEY, ""))
-            if path and Path(path).is_file():
-                self.open_voice(Path(path))
+            if path and Path(path).is_file() and self.open_voice(Path(path)):
+                self.restore_source()
+            self.set_project_name(str(self.settings.value(PROJECT_KEY, "")))
+
+    def restore_source(self) -> None:
+        """Where the voice came from, as remembered; a spoken text gets its text, voice and speed from the speak
+        settings when none is remembered. A project's voice keeps its silence removed."""
+        try:
+            source = Voice(**json.loads(str(self.settings.value(SOURCE_KEY, "")) or "{}"))
+        except (ValueError, TypeError):
+            source = Voice()
+        if source.kind:
+            self.voice_source = source
+        if self.voice_source.kind == "text" and not self.voice_source.text:
+            self.voice_source.text = str(self.settings.value(SPEAK_TEXT_KEY, ""))
+            self.voice_source.speaker = str(self.settings.value(SPEAK_VOICE_KEY, ""))
+            try:
+                self.voice_source.speed = float(self.settings.value(SPEAK_SPEED_KEY, 0.0))
+            except (TypeError, ValueError):
+                pass
+        if self.voice_path is not None and self.voice_path.is_relative_to(self.projects):
+            self.voice_cut = self.voice_source.cut
+        self.show_voice(self.voice)
 
     def remember(self) -> None:
         if self.settings is None:
@@ -311,7 +397,9 @@ class MainWindow(QMainWindow):
                 self.settings.setValue(key, value)
             self.settings.endGroup()
         self.settings.setValue(VOICE_KEY, str(self.voice_path) if self.voice_path is not None else "")
+        self.settings.setValue(SOURCE_KEY, json.dumps(asdict(self.voice_source)))
         self.settings.setValue(SILENCE_KEY, self.silence_box.currentText())
+        self.settings.setValue(PROJECT_KEY, self.project_name)
 
     # --- the background and the mix ------------------------------------------------------------------------------
     def show_pad(self, pad: Pad) -> None:
@@ -412,11 +500,16 @@ class MainWindow(QMainWindow):
         except AudioError as error:
             self.statusBar().showMessage(str(error))
             return False
-        self.voice_name = "A spoken text" if path == SPOKEN else path.name
+        self.voice_source = Voice("text") if path == SPOKEN else Voice("file", str(path))
+        self.voice_name = self.source_name()
         self.voice_path, self.voice_cut = path, False
         self.show_voice(voice)
         self.statusBar().showMessage(f"The voice is {self.voice_name}.")
         return True
+
+    def source_name(self) -> str:
+        """The voice as the window names it: A spoken text, or its file's name."""
+        return "A spoken text" if self.voice_source.kind == "text" else Path(self.voice_source.path).name
 
     def show_voice(self, voice: np.ndarray) -> None:
         """Take *voice* as the voice's sound: its label, its drawing and the mix's length follow."""
@@ -442,7 +535,7 @@ class MainWindow(QMainWindow):
         if not start and not end:
             self.statusBar().showMessage(f"The voice has no silence below {level} dB at its start or its end.")
             return False
-        self.voice_cut = True
+        self.voice_cut = self.voice_source.cut = True
         self.show_voice(voice)
         self.statusBar().showMessage(f"Removed {start:.2f} s at the start and {end:.2f} s at the end. The file "
                                      "itself is not changed.")
@@ -450,14 +543,22 @@ class MainWindow(QMainWindow):
 
     def speak_text(self, dialog: SpeakDialog | None = None) -> bool:
         """Have Nexus TTS speak a text (in *dialog*; a test passes its own) and take it as the voice."""
-        dialog = dialog if dialog is not None else SpeakDialog(SPOKEN, self.settings, self)
+        source = self.voice_source
+        start = (source.text, source.speaker, source.speed) if source.kind == "text" and source.text else None
+        dialog = dialog if dialog is not None else SpeakDialog(SPOKEN, self.settings, self, start=start)
         if not dialog.exec():
             return False
-        return self.open_voice(dialog.target)
+        if not self.open_voice(dialog.target):
+            return False
+        spoken = getattr(dialog, "spoken", None)
+        if spoken is not None:
+            self.voice_source.text, self.voice_source.speaker, self.voice_source.speed = spoken
+        return True
 
     def remove_voice(self) -> None:
         self.voice = self.voice_path = None
         self.voice_name, self.voice_cut = "", False
+        self.voice_source = Voice()
         self.voice_count += 1
         self.voice_label.setText(NO_VOICE)
         self.voice_view.set_sound(None)
@@ -471,7 +572,7 @@ class MainWindow(QMainWindow):
     def update_controls(self) -> None:
         free = not self.busy()
         for widget in (self.play_button, self.save_button, self.reset_button, self.try_button, self.open_button,
-                       self.speak_button):
+                       self.speak_button, self.open_project_button, self.save_project_button):
             widget.setEnabled(free)
         for widget in (self.remove_button, self.silence_button, self.copy_button):
             widget.setEnabled(free and self.voice is not None)
@@ -621,6 +722,82 @@ class MainWindow(QMainWindow):
                  "Saving")
         return path
 
+    # --- projects -------------------------------------------------------------------------------------------------
+    def set_project_name(self, name: str) -> None:
+        """*name* as the project open: in the title and under Save project."""
+        self.project_name = name
+        self.setWindowTitle(f"{APP_NAME}: {name}" if name else APP_NAME)
+        caption = self.save_project_button.caption
+        caption.setText(caption.fontMetrics().elidedText(name or NEW_PROJECT, Qt.TextElideMode.ElideRight,
+                                                         self.save_project_button.minimumWidth() - 24))
+
+    def current_project(self) -> Project:
+        return Project(synth.to_values(self.read_pad()), mixer.to_values(self.read_mix()),
+                       self.silence_box.currentText(), Voice(**asdict(self.voice_source)))
+
+    def save_project(self, name: str | None = None) -> bool:
+        """The remix as the project *name*: the one open, or asked for the first time. A name another project has
+        is replaced only after a question. False when nothing was saved."""
+        if self.busy():
+            return False
+        if name is None:
+            name = self.project_name
+        if not name:
+            name, ok = QInputDialog.getText(self, "Save project", "The project's name:")
+            if not ok:
+                return False
+        try:
+            name = projects.check_name(name)
+        except ValueError as error:
+            self.statusBar().showMessage(str(error))
+            return False
+        if name != self.project_name and (self.projects / name / projects.FILE).is_file():
+            answer = QMessageBox.question(self, APP_NAME, f"A project named {name} exists already. Replace it?")
+            if answer != QMessageBox.StandardButton.Yes:
+                return False
+        try:
+            projects.save(self.projects, name, self.current_project(), self.voice)
+        except (OSError, AudioError) as error:
+            self.statusBar().showMessage(f"The project could not be saved: {error}")
+            return False
+        self.set_project_name(name)
+        self.remember()
+        self.statusBar().showMessage(f"Saved the project {name}.")
+        return True
+
+    def open_project(self, name: str | None = None, dialog: ProjectDialog | None = None) -> bool:
+        """The project *name*, or the one chosen in the dialog: its voice, background, mix and silence level.
+        False when none was opened."""
+        if self.busy():
+            return False
+        if name is None:
+            dialog = dialog if dialog is not None else ProjectDialog(self.projects, self)
+            if not dialog.exec() or not dialog.chosen:
+                return False
+            name = dialog.chosen
+        try:
+            project, voice = projects.load(self.projects, name)
+        except AudioError as error:
+            self.statusBar().showMessage(str(error))
+            return False
+        self.player.stop()
+        self.show_pad(synth.from_values(project.pad))
+        if self.silence_box.findText(project.silence) >= 0:
+            self.silence_box.setCurrentText(project.silence)
+        self.voice_source = project.voice
+        if voice is None:
+            self.remove_voice()
+        else:
+            self.voice_path = self.projects / name / projects.VOICE
+            self.voice_cut = project.voice.cut
+            self.voice_name = self.source_name()
+            self.show_voice(voice)
+        self.show_mix(mixer.from_values(project.mix))
+        self.set_project_name(name)
+        self.remember()
+        self.statusBar().showMessage(f"Opened the project {name}, saved {project.saved}.")
+        return True
+
     def closeEvent(self, event: QCloseEvent) -> None:  # noqa: N802 (Qt override)
         self.remember()
         self.player.close()
@@ -630,5 +807,5 @@ class MainWindow(QMainWindow):
 
 
 __all__ = ["ABOUT", "CUSTOM", "DEFAULT_FORMAT", "FILTERS", "FORMAT_KEY", "MIX_GROUP", "NO_OUTPUT", "NO_VOICE",
-           "OPEN_DIR_KEY", "PAD_GROUP", "SAVE_DIR_KEY", "SILENCE_KEY", "SPOKEN", "TRY_SECONDS", "VOICE_KEY", "Job",
-           "MainWindow", "WaveView"]
+           "NEW_PROJECT", "OPEN_DIR_KEY", "PAD_GROUP", "PROJECT_KEY", "SAVE_DIR_KEY", "SILENCE_KEY", "SOURCE_KEY",
+           "SPOKEN", "TRY_SECONDS", "VOICE_KEY", "Job", "MainWindow", "ProjectDialog", "WaveView"]

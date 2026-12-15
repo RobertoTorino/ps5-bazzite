@@ -55,9 +55,12 @@ class SpeakDialog(QDialog):
     """Accepted once *target* holds the spoken text."""
 
     def __init__(self, target: Path, settings: QSettings | None = None, parent: QWidget | None = None,
-                 parts: SimpleNamespace | None = None, speech=None, installed: bool | None = None):
+                 parts: SimpleNamespace | None = None, speech=None, installed: bool | None = None,
+                 start: tuple[str, str, float] | None = None):
         """*parts* is Nexus TTS (found in the checkout by default), *speech* its engine and *installed* whether
-        that engine is on the machine; a test passes its own."""
+        that engine is on the machine; a test passes its own. *start* is the text, the voice and the speed to open
+        with (a project's), in place of the last ones in the settings. Once accepted, *spoken* holds the three
+        that made the voice."""
         super().__init__(parent)
         self.setWindowTitle("Voice from a text")
         self.resize(640, 420)
@@ -66,6 +69,8 @@ class SpeakDialog(QDialog):
         self.parts = parts if parts is not None else text_to_speech()
         self.speech = speech
         self.making: int | None = None          # the id of the speak the engine is making
+        self.start = start
+        self.spoken: tuple[str, str, float] | None = None
 
         layout = QVBoxLayout(self)
         self.text_edit = QPlainTextEdit()
@@ -112,6 +117,8 @@ class SpeakDialog(QDialog):
                 speed = float(settings.value(SPEED_KEY, speed))
             except (TypeError, ValueError):
                 pass
+        if start is not None:
+            text, speed = start[0], start[2] or speed
         self.text_edit.setPlainText(text)
         self.speed_slider.setValue(round(speed * 100))
         if not (self.parts.engine_setup.installed() if installed is None else installed):
@@ -132,6 +139,8 @@ class SpeakDialog(QDialog):
         wanted = engine.DEFAULT_VOICE
         if self.settings is not None:
             wanted = str(self.settings.value(VOICE_KEY, wanted))
+        if self.start is not None and self.start[1]:
+            wanted = self.start[1]
         self.voice_box.clear()
         for voice in engine.offered_voices([str(v) for v in voices]):
             self.voice_box.addItem(engine.voice_label(voice), voice)
@@ -151,6 +160,7 @@ class SpeakDialog(QDialog):
             self.settings.setValue(TEXT_KEY, text)
             self.settings.setValue(VOICE_KEY, voice)
             self.settings.setValue(SPEED_KEY, speed)
+        self.spoken = (text, voice, speed)
         self.make_button.setEnabled(False)
         self.message.setText("Making the voice…")
         self.making = self.speech.speak(text, voice, speed)

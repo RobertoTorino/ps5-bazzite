@@ -12,6 +12,10 @@ The portal opens with a short animated intro, about three seconds, with its own 
 name, **PS5 BAZZITE SUITE**, before the view appears. Press any key, click, or press any button on the controller
 to skip it. When the intro has played to its end, a short welcome sound follows. A skipped intro gets none.
 
+A TV on HDMI misses the first seconds of a sound when its audio was asleep. So while Sound or Music is on, the portal
+plays silence the whole time it runs, which keeps the audio awake. When the audio was asleep as the portal opens,
+the screen stays dark for a moment first, and then the intro starts with its sound.
+
 **The header**: the suite's name at the left edge with the stage, two white boxes and the orange notice of updates
 beside it, and a line that says in a few words what the open category is for, with **☰ Settings** at the top right and, in the corner beside it, **✕ Exit**, which closes the portal.
 Between them is **– Minimize**. It hides the portal in the system tray.

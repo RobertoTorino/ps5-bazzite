@@ -20,11 +20,20 @@ from ps5_portal.sources import Records, Sources
 
 
 class FakeSounds(audio.Sounds):
-    def __init__(self, available: bool = True):
+    def __init__(self, available: bool = True, wait: int = 0):
         super().__init__()
         self.output = available
         self.played: list[str] = []
         self.stopped = 0
+        self.wait = wait                            # what wake() answers: the output slept
+        self.awake = False
+
+    def wake(self) -> int:
+        self.awake = True
+        return self.wait
+
+    def sleep(self) -> None:
+        self.awake = False
 
     def available(self) -> bool:
         return self.output
@@ -94,6 +103,15 @@ def made(qapp, home, settings_dir, tmp_path):
 def key(window, which, modifiers=Qt.KeyboardModifier.NoModifier):
     target = window.focusWidget() or window
     QApplication.sendEvent(target, QKeyEvent(QEvent.Type.KeyPress, which, modifiers))
+
+
+def wait_until(done, seconds: float = 2.0) -> None:
+    """Run Qt's events until done() or *seconds* have passed."""
+    import time
+    end = time.monotonic() + seconds
+    while not done() and time.monotonic() < end:
+        QApplication.processEvents()
+        time.sleep(0.01)
 
 
 def start(window):
@@ -349,6 +367,72 @@ def test_a_skipped_intro_gets_no_welcome_and_sound_off_none_either(made):
     again.start_up()
     again.intro.animation.setCurrentTime(again.intro.animation.duration())
     assert again.intro is None and silent.played == []
+
+
+def test_an_output_that_slept_gets_the_intro_after_it_woke(made):
+    """A TV on HDMI that PipeWire suspended misses the first seconds of a sound: the intro waits on its dark frame
+    while the looped silence wakes it, then starts with its sound."""
+    sounds = FakeSounds(wait=50)
+    window, _ = made(sounds=sounds)
+    window.show()
+    window.start_up()
+    intro = window.intro
+    assert sounds.awake and intro.isVisible() and sounds.played == [] and intro.progress == 0.0
+    wait_until(lambda: sounds.played == [audio.INTRO])
+    intro.animation.setCurrentTime(intro.animation.duration())
+    assert sounds.played == [audio.INTRO, audio.WELCOME]
+
+
+def test_a_skip_while_the_output_wakes_plays_nothing(made):
+    sounds = FakeSounds(wait=50)
+    window, _ = made(sounds=sounds)
+    window.show()
+    window.start_up()
+    window.intro.skip()
+    wait_until(lambda: False, 0.15)
+    assert window.intro is None and sounds.played == []
+
+
+def test_the_output_stays_awake_while_the_sound_or_the_music_is_on(made):
+    sounds = FakeSounds()
+    window, _ = made(sounds=sounds)
+    start(window)
+    assert sounds.awake
+    window._set_sound(False)
+    assert sounds.awake                             # the music still plays
+    window._set_music(False)
+    assert not sounds.awake
+    window._set_music(True)
+    assert sounds.awake
+
+
+def test_the_silence_is_shipped_and_wake_needs_its_file(tmp_path, monkeypatch):
+    with wave.open(str(audio.SOUNDS / f"{audio.WAKE}.wav"), "rb") as sound:
+        frames = sound.readframes(sound.getnframes())
+    assert frames and not any(frames)               # nothing but zeros
+    sounds = audio.Sounds(tmp_path)                 # no files here
+    sounds.available = lambda: True
+    assert sounds.wake() == 0 and sounds._wake is None
+    sounds.sleep()
+
+
+@pytest.mark.parametrize(("state", "asleep"), [("SUSPENDED", True), ("RUNNING", False), ("IDLE", False)])
+def test_output_asleep_reads_the_default_sink(monkeypatch, state, asleep):
+    import subprocess
+
+    def run(args, **_kwargs):
+        out = "hdmi\n" if args[1] == "get-default-sink" else \
+            f"47\tother\tPipeWire\ts32le 2ch 48000Hz\tRUNNING\n48\thdmi\tPipeWire\ts32le 2ch 48000Hz\t{state}\n"
+        return subprocess.CompletedProcess(args, 0, out, "")
+    monkeypatch.setattr(audio.subprocess, "run", run)
+    assert audio.output_asleep() is asleep
+
+
+def test_output_asleep_without_pactl_assumes_it_slept(monkeypatch):
+    def run(*_args, **_kwargs):
+        raise FileNotFoundError("pactl")
+    monkeypatch.setattr(audio.subprocess, "run", run)
+    assert audio.output_asleep() is True
 
 
 def test_the_intro_draws_the_suites_name_in_capitals_and_the_1024_px_icon(made):

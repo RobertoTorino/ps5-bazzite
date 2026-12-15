@@ -1,3 +1,14 @@
+Changelog: 15-12-2026 10:20:16
+
+Added. The Portal Tour (tools/portal_tour.py) shows what the portal gained since it was recorded (owner,
+15-12-2026). The particles fall from the start, frame by frame with the video. They stop while a wallpaper shows and
+come back with No wallpaper. The Settings page names all eleven pills. A place is chosen for the weather in its
+dialog, the weather shows in the header, and a click on it shows the forecast's yr.no link on a card. The tour's
+Open-Meteo is a fake with a made-up weather in Oslo, so nothing goes over the network. The wallpaper picker steps
+through the portal's two pictures and applies one. The themes show Gunmetal Waves live, with its waves moving,
+before the Silver and Warm stills, whose header has the same weather. A dialog in the tour is drawn with its
+window color. The wiki's Portal Tour page describes the new tour, about five minutes long.
+
 Changelog: 14-12-2026 19:20:25
 
 Added. tools/make_design.py lists Gunmetal's falling particles, as in bc250-bazzite (owner, 14-12-2026), and

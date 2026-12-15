@@ -49,8 +49,8 @@
             "version": "VERSION"
           },
           "repo": "PCSX2/pcsx2",
-          "pin": "2.9.233",
-          "version": "2.9.233",
+          "pin": "2.9.236",
+          "version": "2.9.236",
           "name": "PS5 PCSX2 Manager",
           "launcher": "~/.local/bin/ps5-pcsx2-manager"
         }
@@ -130,8 +130,8 @@
             "version": "VERSION"
           },
           "repo": "shadps4-emu/shadPS4",
-          "pin": "2026-12-09",
-          "version": "2026-12-09-547a7f5",
+          "pin": "2026-12-14",
+          "version": "2026-12-14-e2481d4",
           "name": "PS5 shadPS4 Manager",
           "launcher": "~/.local/bin/ps5-shadps4-manager"
         }
@@ -153,8 +153,8 @@
             "version": "VERSION"
           },
           "repo": "Vita3K/Vita3K-builds",
-          "pin": "4601",
-          "version": "4601",
+          "pin": "4629",
+          "version": "4629",
           "name": "PS5 Vita3K Manager",
           "launcher": "~/.local/bin/ps5-vita3k-manager"
         }

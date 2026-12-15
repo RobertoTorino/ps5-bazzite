@@ -1,3 +1,13 @@
+Changelog: 15-12-2026 10:48:02
+
+Added. Projects (owner, 15-12-2026). Save project keeps the voice, the background, the mix and the silence level
+under a name, and Open project lists every project, the last saved first, and brings one back to change it again.
+Each project is a folder in ~/Music/Nexus Remix Studio/ with project.json and voice.wav: the voice as it was, with
+its silence removed or not. A voice from a text keeps its text, voice and speed, and From a text… opens with them.
+The first save asks a name, a name another project has is replaced only after a question, and the project's name
+shows in the title bar and under the pill. The app remembers the project open. The Save as pill lost its three
+dots, as the owner chose.
+
 Changelog: 13-12-2026 06:34:43
 
 Fixed. install.sh makes the checkout's dev venv when there is none (tools/dev-venv.sh), so the installed app

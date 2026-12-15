@@ -279,7 +279,7 @@ The pills at the top work on the mix. **Play** makes the mix and plays it. Ctrl+
 it, and so does Esc. The mix is drawn
 below the sliders, with its length. A minute of mix takes about five seconds to make.
 
-**Save as…** writes the mix as an Ogg Vorbis, MP3, FLAC or WAV file, at 48 kHz stereo. The file's suffix sets the
+**Save as** writes the mix as an Ogg Vorbis, MP3, FLAC or WAV file, at 48 kHz stereo. The file's suffix sets the
 format. You do not have to click **Play** first. A mix you just heard is saved as you heard it. The same settings
 always give the same sound.
 
@@ -288,7 +288,27 @@ always give the same sound.
 When both tracks together are too loud for the file, the app turns the whole mix down. It says by how much under
 the drawing. Nothing is clipped.
 
-The app remembers the voice file, the silence level, the background, the mix, the save folder and the format.
+### Projects
+
+A project keeps a remix, so you can open it later and change it again. You can have as many projects as you like.
+
+- **Save project** keeps the voice, the background and the mix under a name. The first time, it asks for the name.
+  After that it saves to the same project, whose name shows under the pill and in the title bar. When another
+  project has the name you type, the app asks before it replaces that one.
+- **Open project** lists your projects, the last saved first, each with when you saved it. Choose one and click
+  **Open**, or double-click it. The voice, the background, the mix and the silence level come back as you saved
+  them.
+
+A project keeps the voice as it sounded, with the silence removed or not. So it opens even after you moved the
+voice's file or spoke another text. For a voice from a text, it also keeps the text, the voice and the speed.
+**From a text…** then opens with them, so you can change a word and make the voice again. When a word sounds wrong,
+write it the way it is said, with a space in it if needed: "En joy" in place of "enjoy".
+
+Each project is a folder in `~/Music/Nexus Remix Studio/`, with `project.json` and `voice.wav` in it. Copy the
+folder to back a project up.
+
+The app remembers the voice file, the silence level, the background, the mix, the project open, the save folder and
+the format.
 
 `dev/studio/run.sh` starts the app without the dashboard, and `dev/studio/install.sh` gives it a menu entry.
 

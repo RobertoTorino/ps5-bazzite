@@ -3,7 +3,7 @@
 """A video tour of the PS5 Bazzite portal, for the wiki and YouTube: the real portal view from this checkout, driven by a
 script and rendered frame by frame into an MP4 (H.264, 1920 x 1080, 30 fps), with the portal's own intro sound and
 welcome, then music under it that fades out over the last two seconds (tools/sounds/the_quiet_engine_remix.ogg, the
-remix of the app tours' track, three minutes long so it does not loop within the tour; made with generative AI
+remix of the app tours' track, three minutes long, looped once the tour runs past it; made with generative AI
 tools).
 
     python3 tools/portal_tour.py [OUT.mp4] [--music FILE | --no-music] [--no-voice] [--wiki | --wiki-only] [--fps 30]
@@ -38,7 +38,9 @@ without recording: look at the video first.
 
 It runs offscreen in a temporary home folder: a few apps "installed" (their detect paths and records), one of them
 behind its pinned release so the update notice shows, no network, and nothing from the machine it runs on (no user
-or host names, no checkout path), no sound from the portal while it records and no controller. The pointer, the
+or host names, no checkout path), no sound from the portal while it records and no controller. Open-Meteo is a
+fake that answers with PLACE and SKY, so the weather shows without the network. The particles are on from the start
+(owner, 15-12-2026), and they and Gunmetal Waves' waves move with the video's frames (animate()), not the clock. The pointer, the
 clicks and the captions are drawn into the frames. Needs PyQt6 (the dev venv) and ffmpeg with libx264.
 The frames are drawn by tools/tour_frames.py, which tools/app_tour.py uses too."""
 
@@ -65,7 +67,7 @@ INSTALLED = ("board", "overlay", "rpcs3", "remoteplay", "shadps4", "datstation")
 # Installed from an older release: the dot and the notice. A tile of the first view's top row, so the dot is on screen
 # while its caption is spoken, and no app that changes the board: its tile shows that mark (owner, 06-12-2026).
 BEHIND = "overlay"
-MUSIC = tour_frames.MUSIC_DIR / "the_quiet_engine_remix.ogg"    # the portal tour's own: longer than the tour
+MUSIC = tour_frames.MUSIC_DIR / "the_quiet_engine_remix.ogg"    # the portal tour's own, three minutes: it loops
 FADE = 2.0                                          # the music fades out over the video's last seconds
 VOICE_MUSIC = 0.12                                  # the music under the voice (owner, 24-11-2026: 35 % too loud)
 VOICE_VOLUME = 2.0                                  # the voice twice as loud as the engine makes it (owner)
@@ -73,6 +75,9 @@ READ = 0.25                                         # seconds a caption stays pe
 GAP = 0.4                                           # seconds of quiet after a spoken caption
 CLOSING = "Thank you and have fun using the Portal."   # over the end card (owner, 24-11-2026)
 THEME_CAPTIONS = {"silver": "Silver", "warm": "Warm"}    # under the stills of the other themes
+# The weather the tour shows, as Open-Meteo would answer (the tour has no network): a public place, not the user's
+PLACE = {"name": "Oslo", "admin1": "Oslo", "country": "Norway", "latitude": 59.9127, "longitude": 10.7461}
+SKY = {"temperature_2m": 4.0, "weather_code": 2, "wind_speed_10m": 11.0, "relative_humidity_2m": 78, "is_day": 1}
 TTS = SUITE / "dev" / "text"                        # Nexus TTS: its speech engine reads the captions
 WIKI_VIDEO = SUITE / "docs" / "videos" / "portal-tour.mp4"
 WIKI_POSTER = SUITE / "docs" / "images" / "portal" / "portal-tour-poster.webp"
@@ -130,14 +135,30 @@ class Tour(Recorder):
             def play(self, name: str) -> bool:
                 return False
 
+            def wake(self) -> int:                  # no silence to loop, and the intro never waits for it
+                return 0
+
+            def sleep(self) -> None:
+                pass
+
         def no_controller():
             raise OSError("no controller in the tour")
+
+        def open_meteo(url: str, _params: dict) -> dict:
+            from ps5_portal import weather
+            return {"results": [PLACE]} if url == weather.GEOCODE_URL else {"current": SKY}
 
         window = MainWindow(entries, Sources(state_dir() / "releases", checkout=None, download=None),
                             Records(state_dir() / "installed.json"), desktop=home / "Desktop",
                             menu=home / ".local/share/applications", sounds=Silent(),
-                            gamepad=Gamepad(source_factory=no_controller), music_player=music.Silent())
+                            gamepad=Gamepad(source_factory=no_controller), music_player=music.Silent(),
+                            weather_fetch=open_meteo)
         window.setWindowTitle(INFO.display_name)
+        # The particles fall and the waves move with the video's frames (animate()), not with the clock: their own
+        # timers stay still. The particles are on from the start (owner, 15-12-2026).
+        for surface in (window.big.particles, window.big.waves):
+            surface.timer.timeout.disconnect()
+        window._set_particles(True)
         tour_frames.place(window)
         window.show()
         for _ in range(3):
@@ -148,6 +169,7 @@ class Tour(Recorder):
     def run(self) -> None:
         from ps5_core.appinfo import SUITE_MANUAL_URL
         from ps5_portal.bigpicture import DEVELOPMENT, DEVELOPMENT_LABEL
+        from ps5_portal.shortcuts import WEATHER_URL
         from ps5_portal.main_window import CATEGORY_HINTS
         from ps5_portal.manifest import CATEGORIES
 
@@ -190,17 +212,39 @@ class Tour(Recorder):
         self.move(self.at(w.settings_button), 0.6)
         self.click(w.toggle_settings)
         self.hold(1.4)
-        for pill, text in ((w.icons_box, "Icons on Desktop: one icon per app on the Desktop, or only the portal's."),
-                           (w.music_box, "Music: a quiet track while the portal is in front, its own or yours."),
-                           (w.theme_pill, "The theme switcher: one look for every app in the suite."),
-                           (w.wallpaper_pill, "And a wallpaper of your own behind the portal, seen through the pills.")):
+        for pills, text in (
+                ((w.icons_box,), "Icons on Desktop: one icon per app on the Desktop, or only the portal's."),
+                ((w.sound_box, w.music_box, w.track_pill),
+                 "Sound and Music have a switch each. Music track plays the portal's own track or yours."),
+                ((w.theme_pill,), "The theme switcher: one look for every app in the suite."),
+                ((w.wallpaper_pill,), "Wallpaper: a picture behind the portal, seen through the pills."),
+                ((w.particles_box,), "Particles: the small orange particles that fall behind the view."),
+                ((w.clock_pill,), "Clock: 12 or 24 hours, with or without the seconds, in your time zone, CET or UTC."),
+                ((w.weather_pill,), "Weather: the weather of a place you choose, at the top of the screen."),
+                ((w.touch_pill,), "Touchpad: how fast the touchpad of a controller moves the pointer."),
+                ((w.login_box,), "Start at login: the portal opens fullscreen when you log in to the desktop.")):
             self.say(text)
-            self.move(self.at(pill), 0.6)
-            self.hold(2.6)
+            for pill in pills:
+                self.move(self.at(pill), 0.6)
+                self.hold(2.6 / len(pills))
+        self.weather()
         self.say("B, Escape or ☰ again goes back to the apps.")
         self.move(self.at(w.settings_button), 0.6)
         self.click(w.toggle_settings)
         self.hold(1.4)
+        self.say("A click on the weather opens the forecast for the place at yr.no.")
+        self.move(self.at(w.big.status.weather), 0.6)
+        self.hold(1.2)
+        self.click()                                # only the ring: the tour opens no browser
+        self.hold(0.8)
+        self.say("")                                # the card has no caption
+        shown = self.frame()
+        place = w.place
+        forecast = self.card("Weather", [WEATHER_URL.format(latitude=place.latitude, longitude=place.longitude)
+                                         .removeprefix("https://")])
+        self.fade(shown, forecast, 0.6)
+        self.emit(forecast, round(2.8 * self.fps))
+        self.fade(forecast, self.frame(), 0.6)
 
         self.say("An app with a newer release gets an orange dot, and the notice beside the name counts it.")
         behind = self.top_row_tile(installed=True, key=BEHIND)
@@ -255,17 +299,31 @@ class Tour(Recorder):
         self.move(self.at(w.settings_button), 0.6)
         self.click(w.toggle_settings)
         self.hold(0.6)
-        self.say("The Wallpaper pill: a picture from your wallpaper folder, the portal's example, or none.")
+        self.say("The Wallpaper pill: the picker for your Wallpapers folder, the portal's example, or none.")
         self.move(self.at(w.wallpaper_pill))
         self.click(lambda: self.open_menu())
         self.hold(2.5)
-        # the portal starts without a wallpaper, so the tour chooses the example: the slider needs a picture
-        self.say("The example fills the screen, under a veil of the theme's color so the text stays readable.")
-        example = next(a for a in self.popup.actions() if a.text() == "Example wallpaper")
-        self.move(self.at_action(example), 0.6)
-        self.click(lambda: (self.popup.close(), w.example_wallpaper()))
-        self.popup = None
-        self.hold(3.5)
+        # the portal starts without a wallpaper, so the tour chooses one: the slider needs a picture
+        self.say("The picker shows the pictures in the folder one at a time. The portal puts two of its own there.")
+        choose = next(a for a in self.popup.actions() if a.text() == "Choose a wallpaper…")
+        self.move(self.at_action(choose), 0.6)
+        self.click(lambda: (self.popup.close(), self.show_dialog(w.wallpaper_picker())))
+        picker = self.popup
+        self.hold(3)
+        self.say("The arrows, or left and right on the keyboard or the controller, show the picture before or "
+                 "after.")
+        self.move(self.at(picker.next_button), 0.6)
+        self.click(lambda: picker.step(1))
+        self.hold(1.6)
+        self.move(self.at(picker.back_button), 0.6)
+        self.click(lambda: picker.step(-1))
+        self.hold(1.6)
+        self.say("A click on the picture applies it. It fills the screen, under a veil of the theme's color.")
+        self.move(self.at(picker.preview), 0.6)
+        self.click(lambda: w._picked(picker, picker.pictures[picker.index]))
+        self.hold(1.5)
+        self.close_popup()
+        self.hold(2)
         self.say("Transparency sets the veil of the theme's color over it, and the view changes while you move it.")
         self.move(self.at(w.wallpaper_pill), 0.6)
         self.click(lambda: self.open_menu())
@@ -277,6 +335,15 @@ class Tour(Recorder):
             self.hold(0.5)
         self.hold(1)
         self.close_popup()
+        self.say("No wallpaper brings back the theme's own background, and the particles with it.")
+        self.move(self.at(w.wallpaper_pill), 0.6)
+        self.click(lambda: self.open_menu())
+        self.hold(1)
+        none = next(a for a in self.popup.actions() if a.text() == "No wallpaper")
+        self.move(self.at_action(none), 0.6)
+        self.click(lambda: (self.popup.close(), w.remove_wallpaper()))
+        self.popup = None
+        self.hold(2.5)
         self.say("")
         self.move(self.at(w.settings_button), 0.6)
         self.click(w.toggle_settings)
@@ -287,10 +354,11 @@ class Tour(Recorder):
         self.move(self.at(w.settings_button), 0.6)
         self.click(w.toggle_settings)
         self.hold(0.6)
-        self.say("Gunmetal, Silver or Warm: each app takes the theme the next time it starts.")
+        self.say("Four themes: Gunmetal, Gunmetal Waves, Silver and Warm. Each app takes the theme the next time it "
+                 "starts.")
         self.move(self.at(w.theme_pill))
-        self.click(w._next_theme)
-        self.hold(1.5)
+        self.click(w._next_theme)                   # Gunmetal Waves: its waves move behind the view
+        self.hold(4)
         last = self.frame()
         for name in ("silver", "warm"):
             still = self.still(name)
@@ -369,6 +437,70 @@ class Tour(Recorder):
         self.hold(0.8)
         self.pointer = pointer
 
+    def at(self, widget, fx: float = 0.5, fy: float = 0.5) -> tuple[float, float]:
+        """As the recorder's, also for a widget in a dialog, a window of its own."""
+        if widget.window() is self.window:
+            return super().at(widget, fx, fy)
+        from PyQt6.QtCore import QPoint
+        point = widget.mapToGlobal(QPoint(round(widget.width() * fx), round(widget.height() * fy))) - self.window.pos()
+        return point.x() * SCALE, point.y() * SCALE
+
+    def weather(self) -> None:
+        """A place for the weather, chosen in the Weather pill's menu, and the weather it brings in the header."""
+        w = self.window
+        from ps5_portal.main_window import PlaceDialog
+        self.say("Its menu chooses the place, updates the weather now, or turns it off.")
+        self.move(self.at(w.weather_pill), 0.6)
+        self.click(lambda: self.open_menu(w.weather_menu(), w.weather_pill))
+        self.hold(1.2)
+        choose = next(a for a in self.popup.actions() if a.data() == "choose")
+        self.move(self.at_action(choose), 0.6)
+        self.click(lambda: (self.popup.close(), self.show_dialog(PlaceDialog(w.weather_fetch, w))))
+        dialog = self.popup
+        self.say("Search for a city or town. Only its name goes to Open-Meteo, and the places it finds come in a list.")
+        self.move(self.at(dialog.name, 0.3), 0.6)
+        for end in range(1, len(PLACE["name"]) + 1):           # typed, a letter at a time
+            dialog.name.setText(PLACE["name"][:end])
+            self.hold(0.15)
+        self.move(self.at(dialog.search_button), 0.5)
+        self.click(dialog.search)
+        self.until_done(lambda: bool(dialog.places))
+        self.hold(1.5)
+        self.move(self.at(dialog.use_button), 0.6)
+        self.click(dialog.use)
+        self.hold(0.4)
+        self.wait()
+        self.note("away", "the dialog closes")
+        dialog.close()
+        self.popup = None
+        w.set_place(dialog.chosen)
+        self.until_done(lambda: w.weather is not None)
+        self.say("Its weather shows at the top: the sky, the place and the temperature, before the clock.")
+        self.move(self.at(w.big.status.weather), 0.6)
+        self.hold(3)
+
+    def until_done(self, done) -> None:
+        """Qt's events until *done()*: a search or the weather from the portal's thread (the fake answers at
+        once)."""
+        import time
+        end = time.monotonic() + 5
+        while not done() and time.monotonic() < end:
+            self.pump()
+            time.sleep(0.01)
+        self.pump()
+
+    def show_dialog(self, dialog) -> None:
+        """*dialog* open in the middle of the view, drawn into the frames as a menu is; it stays until close_popup()
+        or until it is closed."""
+        self.note("show", "a dialog opens")
+        dialog.setAutoFillBackground(True)          # a grab of a dialog offscreen leaves its window color out
+        dialog.adjustSize()
+        window = self.window
+        dialog.move(window.pos() + window.rect().center() - dialog.rect().center())
+        dialog.show()
+        self.popup = dialog
+        self.pump()
+
     def press(self, action) -> None:
         """A press on the controller: *action* moves the focus or changes the category."""
         self.note("show", "a press on the controller")
@@ -418,6 +550,39 @@ class Tour(Recorder):
         self.popup = None
         self.pump()
 
+    # --- the particles and the waves ----------------------------------------------------------------------
+    def live(self) -> bool:
+        """Whether the view moves by itself: the particles fall or the waves move, with no card over it."""
+        big = self.window.big
+        return self.overlay is None and (big.particles.look() is not None or big.waves.look() is not None)
+
+    def animate(self) -> None:
+        """The particles and the waves one frame further."""
+        big, step = self.window.big, 1 / self.fps
+        look = big.particles.look()
+        if look is not None:
+            big.particles.clock += step
+            big.particles.move(look, step)
+        if big.waves.look() is not None:
+            big.waves.clock += step
+        if look is not None or big.waves.look() is not None:
+            big.update()
+            self.pump()
+
+    def frame(self):
+        if self.overlay is None:
+            self.animate()
+        return super().frame()
+
+    def hold(self, seconds: float) -> None:
+        """As the recorder's, a new frame each time while the view moves by itself."""
+        if not self.live():
+            super().hold(seconds)
+            return
+        for _ in range(round(seconds * self.fps)):
+            self.pump()
+            self.emit(self.frame())
+
     # --- the sound and the captions' time ------------------------------------------------------------------
     def sound(self, path: Path, volume: float) -> None:
         """*path* plays from the frame the video is at."""
@@ -426,7 +591,11 @@ class Tour(Recorder):
     def wait(self, image=None) -> None:
         """The picture stays until the caption is spoken (with the voice) or read (READ a word)."""
         left = self.until - self.frames
-        if left > 0:
+        if left > 0 and image is None and self.live():
+            for _ in range(left):
+                self.pump()
+                self.emit(self.frame())
+        elif left > 0:
             if image is None:
                 self.pump()
                 image = self.frame()
@@ -447,10 +616,11 @@ class Tour(Recorder):
                 self.until = max(self.until, self.frames + round((seconds + GAP) * self.fps))
         self.note("say", text, until=self.until)
 
-    def open_menu(self) -> None:
+    def open_menu(self, menu=None, pill=None) -> None:
+        """*menu* under *pill*: the Wallpaper pill's menu when neither is given."""
         self.note("show", "a menu opens")
-        self.popup = self.window.wallpaper_menu()
-        pill = self.window.wallpaper_pill
+        self.popup = menu or self.window.wallpaper_menu()
+        pill = pill or self.window.wallpaper_pill
         self.popup.popup(pill.mapToGlobal(pill.rect().bottomLeft()))
         self.pump()
 
@@ -504,6 +674,9 @@ def render_still(theme: str, out: Path) -> None:
         tour = Tour(Path(os.devnull), 1, home)
         tour.ffmpeg.kill()
         tour.window.example_wallpaper()
+        from ps5_portal import weather
+        tour.window.set_place(weather.search(PLACE["name"], tour.window.weather_fetch)[0])     # as the tour has it
+        tour.until_done(lambda: tour.window.weather is not None)
         tour.window.toggle_settings()                   # as the tour shows the theme: on the Settings page
         tour.caption = THEME_CAPTIONS.get(theme, theme)
         tour.overlay = None

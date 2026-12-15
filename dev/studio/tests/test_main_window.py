@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The window: the presets and Custom, a voice from a file and from a text, the silence cut from it and a copy of it
 saved, Play making the mix once and playing it,
-Try background, Save as in the format of the suffix, what a failure shows, the settings, and the work done in a
-thread; the icons are Nexus's."""
+Try background, Save as in the format of the suffix, what a failure shows, the settings, the projects, and the work
+done in a thread; the icons are Nexus's."""
 
 from __future__ import annotations
 
@@ -74,7 +74,8 @@ def voice_file(tmp_path, seconds: float = 1.0, name: str = "voice.wav") -> Path:
 
 @pytest.fixture
 def window(qapp, tmp_path):
-    found = MainWindow(settings=settings_in(tmp_path), player=FakePlayer(), threads=False)
+    found = MainWindow(settings=settings_in(tmp_path), player=FakePlayer(), threads=False,
+                       projects_folder=tmp_path / "projects")
     for name in ("lead", "tail", "fade"):           # short mixes: the tests stay quick
         found.sliders[name].setValue(1)
     found.sliders["length"].setValue(5)
@@ -230,9 +231,10 @@ def test_a_spoken_text_is_offered_as_voice_copy(window, tmp_path, monkeypatch):
     assert window.save_voice() is None and asked == [str(tmp_path / "voice-copy.ogg")]
 
 
-def test_the_top_row_is_four_pills_of_one_width(window):
-    pills = [window.play_button, window.stop_button, window.save_button, window.reset_button]
-    assert [pill.text() for pill in pills] == ["Play", "Stop", "Save as…", "Reset"]
+def test_the_top_row_is_six_pills_of_one_width(window):
+    pills = [window.play_button, window.stop_button, window.save_button, window.reset_button,
+             window.open_project_button, window.save_project_button]
+    assert [pill.text() for pill in pills] == ["Play", "Stop", "Save as", "Reset", "Open project", "Save project"]
     assert all(type(pill).__name__ == "ActionPill" for pill in pills)
     assert len({pill.minimumWidth() for pill in pills}) == 1
 
@@ -454,3 +456,125 @@ def test_in_a_thread_the_buttons_wait_and_the_mix_arrives(qapp, tmp_path):
         time.sleep(0.01)
     assert soundfile.info(str(path)).duration == pytest.approx(5.0)
     window.close()
+
+
+# --- projects --------------------------------------------------------------------------------------------------
+def test_save_project_asks_a_name_once_and_open_project_brings_it_all_back(window, tmp_path, monkeypatch):
+    from PyQt6.QtWidgets import QInputDialog
+    asked = []
+    monkeypatch.setattr(QInputDialog, "getText", lambda *_args: (asked.append(1), ("welcome", True))[1])
+    quiet = np.zeros(12000, dtype=np.float32)       # half a second of silence on each side
+    tone = (0.3 * np.sin(2 * np.pi * 300 * np.arange(24000) / 24000)).astype(np.float32)
+    soundfile.write(str(tmp_path / "voice.wav"), np.concatenate([quiet, tone, quiet]), 24000)
+    window.open_voice(tmp_path / "voice.wav")
+    window.silence_box.setCurrentText("-30 dB")
+    assert window.remove_silence()
+    window.preset_box.setCurrentText("Drone")
+    window.sliders["background_volume"].setValue(25)
+    assert window.save_project()
+    assert asked == [1] and window.windowTitle() == f"{APP_NAME}: welcome"
+    assert window.save_project_button.caption.text() == "welcome"
+    assert (tmp_path / "projects" / "welcome" / "project.json").is_file()
+    assert (tmp_path / "projects" / "welcome" / "voice.wav").is_file()
+    assert window.save_project() and asked == [1]            # the second save keeps the name
+    saved_voice = window.voice.copy()
+
+    window.reset()
+    window.remove_voice()
+    assert window.open_project("welcome")
+    assert window.read_pad() == PRESETS["Drone"] and window.sliders["background_volume"].value() == 25
+    assert window.silence_box.currentText() == "-30 dB"
+    assert window.voice_label.text().startswith("voice.wav") and "silence removed" in window.voice_label.text()
+    assert window.voice is not None and len(window.voice) == len(saved_voice)
+
+
+def test_open_project_lists_every_project_the_last_saved_first(window, tmp_path):
+    for name in ("first", "second"):
+        assert window.save_project(name)
+        time.sleep(0.01)
+    dialog = main_window.ProjectDialog(tmp_path / "projects")
+    names = [dialog.list.item(row).data(main_window.Qt.ItemDataRole.UserRole) for row in range(dialog.list.count())]
+    assert names == ["second", "first"] and dialog.open_button.isEnabled()
+    dialog.list.setCurrentRow(1)
+    dialog.open()
+    assert dialog.chosen == "first"
+
+    class Chosen:                                   # the dialog as answered: exec() would wait for a click
+        chosen = "first"
+
+        def exec(self) -> bool:
+            return True
+    assert window.open_project(dialog=Chosen()) and window.project_name == "first"
+    empty = main_window.ProjectDialog(tmp_path / "none")
+    assert empty.list.count() == 0 and not empty.open_button.isEnabled()
+
+
+def test_a_project_name_another_project_has_is_replaced_only_after_a_question(window, monkeypatch):
+    from PyQt6.QtWidgets import QMessageBox
+    assert window.save_project("old")
+    window.set_project_name("")
+    monkeypatch.setattr(QMessageBox, "question", lambda *_args: QMessageBox.StandardButton.No)
+    assert not window.save_project("old") and window.project_name == ""
+    monkeypatch.setattr(QMessageBox, "question", lambda *_args: QMessageBox.StandardButton.Yes)
+    assert window.save_project("old") and window.project_name == "old"
+
+
+@pytest.mark.parametrize("name", ["  ", ".hidden", "a/b"])
+def test_a_project_name_that_cannot_be_a_folder_is_refused(window, name):
+    assert not window.save_project(name)
+    assert window.project_name == "" and window.statusBar().currentMessage()
+
+
+def test_a_spoken_text_opens_again_on_its_text_voice_and_speed(window, tmp_path, monkeypatch):
+    spoken = voice_file(tmp_path, name="spoken.wav")
+    monkeypatch.setattr(main_window, "SPOKEN", spoken)
+    dialog = FakeDialog(spoken)
+    dialog.spoken = ("Welcome. En joy!", "af_heart", 0.85)
+    assert window.speak_text(dialog)
+    assert window.save_project("welcome")
+    window.remove_voice()
+    assert window.open_project("welcome")
+    assert window.voice_label.text().startswith("A spoken text")
+    starts = []
+
+    class Opened(FakeDialog):
+        def __init__(self, *args, start=None):
+            super().__init__(None)
+            starts.append(start)
+    monkeypatch.setattr(main_window, "SpeakDialog", Opened)
+    assert not window.speak_text()
+    assert starts == [("Welcome. En joy!", "af_heart", 0.85)]
+
+
+def test_the_project_open_and_where_the_voice_came_from_are_remembered(qapp, tmp_path, monkeypatch):
+    spoken = voice_file(tmp_path, name="spoken.wav")
+    monkeypatch.setattr(main_window, "SPOKEN", spoken)
+    settings = settings_in(tmp_path)
+    first = MainWindow(settings=settings, player=FakePlayer(), threads=False, projects_folder=tmp_path / "projects")
+    dialog = FakeDialog(spoken)
+    dialog.spoken = ("Hello", "af_heart", 1.0)
+    first.speak_text(dialog)
+    first.save_project("hello")
+    first.close()
+    again = MainWindow(settings=settings, player=FakePlayer(), threads=False, projects_folder=tmp_path / "projects")
+    assert again.project_name == "hello" and again.windowTitle() == f"{APP_NAME}: hello"
+    assert again.voice_source.kind == "text" and again.voice_source.text == "Hello"
+    again.close()
+
+
+def test_a_project_without_a_voice_opens_without_one(window, tmp_path):
+    window.open_voice(voice_file(tmp_path))
+    window.remove_voice()
+    assert window.save_project("background only")
+    assert not (tmp_path / "projects" / "background only" / "voice.wav").exists()
+    window.open_voice(voice_file(tmp_path))
+    assert window.open_project("background only") and window.voice is None
+    assert window.voice_label.text() == NO_VOICE
+
+
+def test_a_broken_project_says_so_and_changes_nothing(window, tmp_path):
+    (tmp_path / "projects" / "broken").mkdir(parents=True)
+    (tmp_path / "projects" / "broken" / "project.json").write_text("{not json", encoding="utf-8")
+    before = window.read_pad()
+    assert not window.open_project("broken")
+    assert window.read_pad() == before and "could not be read" in window.statusBar().currentMessage()

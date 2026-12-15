@@ -35,6 +35,12 @@ class Output:
     def stop(self) -> None:
         pass
 
+    def wake(self) -> int:
+        return 0
+
+    def sleep(self) -> None:
+        pass
+
 
 @pytest.fixture
 def make(qapp, home, settings_dir, tmp_path, monkeypatch):
