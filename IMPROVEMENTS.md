@@ -50,7 +50,7 @@
 | 45 | Nexus Installer Tests | Runs the suite's installer tests one at a time, with their live output and each one's result. | | |
 | 46 | Nexus Release Tool | The suite's release front end. It writes the versions, CHANGELOG entries, pins and portal bump of a release. | | |
 | 47 | Nexus Sound Lab | Makes and tries short sound effects for the suite's windows. | | |
-| 48 | Nexus Remix Studio | Mixes a voice with a synthesized background and saves the result as a sound file. | | |
-| 49 | Nexus TTS | Speaks an English text in a natural voice and saves the speech as a sound file. | | |
+| 48 | Nexus Remix Studio | Mixes a voice with a synthesized background and saves the result as a sound file. | save settings in a preset.<br>save test recording as project, with sound, voice and settings. | |
+| 49 | Nexus TTS | Speaks an English text in a natural voice and saves the speech as a sound file. | Check for updates.<br>Add male voices. | |
 | 50 | Nexus Text Check for PS5 | Shows what the suite's text check finds, with the files worst first and their problems per check. | | |
 | 51 | Nexus Website for PS5 | Writes an article that presents the portal and every app in it. | Better design similar to bc250-bazzite | |
