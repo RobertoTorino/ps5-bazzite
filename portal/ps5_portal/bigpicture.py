@@ -32,12 +32,12 @@ from .batteries import LOW, Device
 from .design import (BADGE_FONT, BADGE_PAD, BANNER_FONT, BANNER_PAD, BATTERY_FONT, BATTERY_H, BATTERY_W, BOX_FONT,
                      BOX_PAD, BOX_RADIUS, FULL_HEIGHT, GAP, GLYPH_PX, HEADER_GAP, HINT_FONT, ICON_PX, ICON_TOP,
                      INFO_FONT, INFO_RADIUS, INFO_SIDE, INFO_SIZE, INTRO_BANNER_FONT, INTRO_NAME, KEYS_FONT, LOGO_SHARE,
-                     MARGIN, MARGIN_BOTTOM, MARGIN_TOP, NAME_FONT, NAME_GAP, NAME_H, NOTICE_FONT, NOTICE_PAD,
+                     MARGIN, MARGIN_BOTTOM, MARGIN_TOP, MARK_PX, NAME_FONT, NAME_GAP, NAME_H, NOTICE_FONT, NOTICE_PAD,
                      NOTICE_RADIUS, PILL_ALPHA, PILL_CAPTION_FONT, PILL_MIN_H, PILL_PAD, PILL_RADIUS, PILL_VALUE_FONT,
                      PILL_W, PLACE_W, REINSTALL_BADGE, ROW_GAP, SETTINGS_GAP, SETTING_COLUMNS, SETTING_GAPS, SETTING_H,
-                     SMALLEST, STATE_BOTTOM, STATE_FONT, STATE_H, STATUS_FONT, STATUS_GAP, SYMBOL_GAP, SYMBOL_PX,
-                     SYMBOL_RADIUS, SYMBOL_SMALLEST, TAB_EDGE, TAB_FONT, TAB_GAP, TAB_PAD, TAB_RADIUS, TILE_H,
-                     TILE_RADIUS, TILE_W, TITLE_FONT, UPDATE_DOT, UPDATE_FONT, UPDATE_PAD)
+                     SMALLEST, STATUS_FONT, STATUS_GAP, SYMBOL_GAP, SYMBOL_PX, SYMBOL_RADIUS, SYMBOL_SMALLEST,
+                     TAB_EDGE, TAB_FONT, TAB_GAP, TAB_PAD, TAB_RADIUS, TILE_H, TILE_RADIUS, TILE_W, TITLE_FONT,
+                     UPDATE_FONT, UPDATE_PAD)
 from .looks import Backdrop, colors, greyed
 
 INTRO_MS = 3000                 # about three seconds (owner, 26-10-2026: two ended too abruptly)
@@ -300,8 +300,12 @@ class HeaderPill(Pill):
         self.set_value(self.full_value, self.toolTip())     # elided again at the new size
 
 
+# What runs on an app, and its symbol on the tile (owner, 16-12-2026: a symbol, no text)
+RUNS = {"updating": glyphs.install_updates, "installing": glyphs.install, "removing": glyphs.uninstall}
+
+
 class BigTile(QAbstractButton):
-    """One app: a large icon, its name, and its state under it. The focus is a bright frame around the whole tile.
+    """One app: a large icon with its marks, and its name under it. The focus is a bright frame around the whole tile.
     A click, Enter or A opens it (clicked); the Menu key, X or a right click (owner, 02-12-2026: in place of an
     update) asks for its menu (menu_requested)."""
 
@@ -312,20 +316,21 @@ class BigTile(QAbstractButton):
         super().__init__(parent)
         self.key = key
         self.name = key
-        self.status = ""
-        self.status_colour = muted(current_theme())
         self.pixmap = QPixmap()
         self._shown: tuple[int, float, int] | None = None   # what the scaled copy was made for: side, ratio, picture
         self._scaled = QPixmap()
         self.scale = 1.0
-        self.marker = ""                    # "update": an orange dot on the icon; "reinstall": the circular arrow
+        # At the icon's lower right. "update": an orange dot; "reinstall": the circular arrow in a circle; what runs on
+        # the app, a key of RUNS: its symbol.
+        self.marker = ""
+        self.board = False                  # an orange triangle at the icon's lower left: the app changes the board
         self.setFixedSize(self.sizeHint())
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.setMouseTracking(True)
 
-    def set_look(self, name: str, pixmap: QPixmap, status: str, colour: str, marker: str) -> None:
-        self.name, self.pixmap, self.status, self.status_colour, self.marker = name, pixmap, status, colour, marker
+    def set_look(self, name: str, pixmap: QPixmap, marker: str = "", board: bool = False) -> None:
+        self.name, self.pixmap, self.marker, self.board = name, pixmap, marker, board
         self.update()
 
     def _picture(self, side: int) -> QPixmap:
@@ -381,9 +386,23 @@ class BigTile(QAbstractButton):
         super().leaveEvent(event)
         self.update()
 
+    @staticmethod
+    def _exclamation(painter: QPainter, box: QRectF) -> None:
+        """The dark exclamation mark in the triangle that fills *box* (owner, 16-12-2026)."""
+        painter.save()
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QColor(colors().mark_edge))
+        middle, side = box.center().x(), box.height()
+        half = side * 0.065                         # of the bar's width at its top, and the point's radius
+        top, bottom = box.top() + side * 0.36, box.top() + side * 0.72
+        painter.drawPolygon(QPolygonF([QPointF(middle - half, top), QPointF(middle + half, top),
+                                       QPointF(middle + half * 0.68, bottom), QPointF(middle - half * 0.68, bottom)]))
+        painter.drawEllipse(QPointF(middle, box.top() + side * 0.845), half, half)
+        painter.restore()
+
     def paintEvent(self, event) -> None:  # noqa: N802 (Qt override)
         s = self.scale
-        width, height = self.width(), self.height()
+        width = self.width()
         painter = QPainter(self)
         painter.setRenderHints(QPainter.RenderHint.Antialiasing | QPainter.RenderHint.SmoothPixmapTransform
                                | QPainter.RenderHint.TextAntialiasing)
@@ -399,11 +418,20 @@ class BigTile(QAbstractButton):
         icon = QRect((width - side) // 2, round(ICON_TOP * s), side, side)
         if not self.pixmap.isNull():
             painter.drawPixmap(icon.topLeft(), self._picture(side))
-        dot = round(UPDATE_DOT * s)
-        painter.setPen(QPen(QColor(colors().mark_edge), 3))
+        mark = round(MARK_PX * s)
+        at_right = QRect(icon.right() - mark - 2, icon.bottom() - mark - 2, mark, mark)
+        painter.setPen(QPen(QColor(colors().mark_edge), 3, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap,
+                            Qt.PenJoinStyle.RoundJoin))
         painter.setBrush(QColor(RED))
+        if self.board:
+            left, top = icon.left() + 2, at_right.top()
+            painter.drawPolygon(QPolygonF([QPointF(left + mark / 2, top), QPointF(left + mark, top + mark),
+                                           QPointF(left, top + mark)]))
+            self._exclamation(painter, QRectF(left, top, mark, mark))
         if self.marker == "update":
-            painter.drawEllipse(QRectF(icon.right() - dot - 2, icon.bottom() - dot - 2, dot, dot))
+            painter.drawEllipse(QRectF(at_right))
+        elif self.marker in RUNS:               # drawn larger and scaled down: sharp on a 4K TV
+            painter.drawPixmap(at_right, RUNS[self.marker](RED).pixmap(glyphs.SIZE, glyphs.SIZE))
         elif self.marker == "reinstall":
             badge = round(REINSTALL_BADGE * s)
             painter.drawEllipse(QRectF(icon.right() - badge - 2, icon.bottom() - badge - 2, badge, badge))
@@ -418,14 +446,6 @@ class BigTile(QAbstractButton):
         painter.drawText(QRect(10, icon.bottom() + round(NAME_GAP * s), width - 20, round(NAME_H * s)),
                          int(Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop | Qt.TextFlag.TextWordWrap),
                          self.name)
-        if self.status:
-            small = QFont(font)
-            small.setPixelSize(STATE_FONT.at(s))
-            painter.setFont(small)
-            painter.setPen(QColor(self.status_colour))
-            elided = QFontMetrics(small).elidedText(self.status, Qt.TextElideMode.ElideRight, width - 20)
-            painter.drawText(QRect(10, height - round(STATE_BOTTOM * s), width - 20, round(STATE_H * s)),
-                             int(Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter), elided)
         painter.end()
 
 
@@ -894,25 +914,19 @@ class BigPicture(Backdrop):
         self.focus_first()
 
     def sync(self, states: dict) -> None:
-        """Show each app as its tile in the window's state of it (AppState): icon, name, state."""
+        """Show each app as its tile in the window's state of it (AppState): icon, name, marks."""
         for key, tile in self.tiles.items():
             state = states[key]
             entry = state.entry
-            pixmap = self.art(entry.category, key, state.installed)
-            marker = "update" if state.update else "reinstall" if state.reinstall else ""
-            status = state.status if state.status != "Installed" else state.outside or (
-                "changes the board" if entry.changes_board else "")
-            colour = BLUE if state.busy else \
-                RED if state.status in ("Update", "Reinstall needed", "App not available") else \
-                ORANGE if status and state.status == "Installed" else muted(current_theme())
-            tile.set_look(state.title, pixmap, status, colour, marker)
-            tile.setToolTip(state.tooltip)
+            pixmap = self.art(entry.category, key, state.installed and not entry.withdrawn)
+            tile.set_look(state.title, pixmap, state.mark(),
+                          entry.changes_board and not entry.withdrawn)      # gray says enough of one not available
+            tile.setToolTip(state.tip())
 
     def set_dashboard(self, found: bool, tooltip: str) -> None:
         """The Development tab's tile: the Nexus icon, gray while Nexus Dashboard's launcher is missing."""
         pixmap = QPixmap(str(NEXUS_ICON))
-        self.dashboard.set_look(DASHBOARD_NAME, pixmap if found or pixmap.isNull() else greyed(pixmap), "",
-                                muted(current_theme()), "")
+        self.dashboard.set_look(DASHBOARD_NAME, pixmap if found or pixmap.isNull() else greyed(pixmap))
         self.dashboard.setToolTip(tooltip)
 
     def art(self, category: str, key: str, installed: bool) -> QPixmap:

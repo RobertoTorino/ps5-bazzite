@@ -105,6 +105,24 @@ def test_frames_only_while_the_window_has_the_focus(wave_theme, qapp):
         win.close()
 
 
+def test_frames_after_a_theme_with_the_same_palette(wave_theme, qapp):
+    """From Gunmetal the frames start too (owner, 15-12-2026: the waves stood still). The two have the
+    same palette, so Qt sends no PaletteChange."""
+    win, surface = window(True)
+    win.show()
+    win.activateWindow()
+    try:
+        switch_theme(theme.THEMES["gunmetal"])
+        surface.refresh()
+        qapp.processEvents()
+        assert win.isActiveWindow() and not surface.timer.isActive()
+        switch_theme(theme.THEMES["gunmetal-waves"])
+        qapp.processEvents()
+        assert surface.timer.isActive()
+    finally:
+        win.close()
+
+
 def test_the_cross_section_is_one_column_of_glow(qapp):
     """A line is its cross-section stamped along the wave: one column wide, brightest in the middle, without the rows
     too faint to show."""

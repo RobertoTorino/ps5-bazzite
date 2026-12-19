@@ -1619,7 +1619,7 @@ probe = "all-paths"
 [[tool.source]]
 owner = "nrt"
 need = "required"
-usage = "Record new video now: the voice of the Portal Tour. Set it up once in Nexus TTS with Set up the speech engine."
+usage = "Record new video: the voice of the Portal Tour. Set it up once in Nexus TTS with Set up the speech engine."
 
 [[tool]]
 name = "cecd"
@@ -1687,7 +1687,7 @@ usage = "Start and Stop recording a game in the emulator managers."
 [[tool.source]]
 owner = "nrt"
 need = "required"
-usage = "Record new video now: the Portal Tour's video (tools/record-tour.sh)."
+usage = "Record new video: the Portal Tour's video (tools/record-tour.sh)."
 
 [[tool]]
 name = "xwininfo"

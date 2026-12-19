@@ -16,7 +16,8 @@ from ps5_core.theme import PORTAL_THEMES, theme_name
 from ps5_core.updates import repo_slug
 
 from . import APP_NAME, INFO, MANIFEST, ROOT, __version__, installed_copy, state_dir, suite_checkout
-from . import portal_update, wallpaper
+from . import audio, portal_update, sound_log, wallpaper
+from .gamepad import launched_by_steam
 from .main_window import MainWindow
 from .manifest import ManifestError, load
 from .sources import Records, Sources, http_download
@@ -65,9 +66,12 @@ def main() -> int:
     except OSError:
         pass                                        # the picker says the folder has no pictures
     build = portal_update.running_build(ROOT) if installed_copy() else None       # None: from a checkout
-    window = MainWindow(entries, sources, Records(state_dir() / "installed.json"), portal_check=portal_check,
-                        build=build,
+    sounds = audio.Sounds(log=sound_log.SoundLog(state_dir() / "sound.log"))
+    window = MainWindow(entries, sources, Records(state_dir() / "installed.json"), sounds=sounds,
+                        portal_check=portal_check, build=build,
                         local_build=local_build, installed=installed_copy())
+    sounds.log.begin(sound_log.facts(__version__, sounds.enabled, window.music_on, launched_by_steam()))
+    sounds.log.look("before the first sound")
     window.showFullScreen()                          # the portal's one view is fullscreen; the intro first
     window.start_up()
     server = instance.serve(INFO.app_id, window)  # noqa: F841 (kept alive while the app runs)

@@ -1,3 +1,36 @@
+Changelog: 16-12-2026 08:56:26
+
+Fixed. Closing an issue asks first, with Yes, No and Cancel (owner, 16-12-2026). It asks for the check box and for Mark as
+done in the menu. No and Cancel both leave the issue open. Opening an issue again does not ask.
+
+Changelog: 16-12-2026 08:52:58
+
+Added. The open issues have a priority, the first the highest (owner, 16-12-2026). Each has a number in its app, and the
+dots at its left drag it to another place. A line shows where it lands, and Esc stops the drag. The right-click menu has
+Move to top, Move up and Move down. A new issue comes last. The order in issues.json is the priority.
+
+Changelog: 16-12-2026 08:28:33
+
+Added. The pill Add issue, at the right of the three lists, opens a window for a new issue with its app, its text and a
+note (owner, 16-12-2026: the line under the open issues was too hidden). Enter saves and Shift+Enter starts a new line.
+The pill works from every list, and the window then shows the new issue. The line is gone.
+
+Changelog: 16-12-2026 08:17:46
+
+Fixed. Five issues carry the tag Looks finished, with the reason in their note. They stay open until the owner closes
+them. The notes of two comparisons, Upscaler Manager and Nexus Dependencies, say what is solved.
+
+Changelog: 16-12-2026 08:05:24
+
+Breaking. Nexus Improvements keeps single issues in issues.json, beside the package, in place of the table in
+IMPROVEMENTS.md (owner, 16-12-2026). Three pills show how many issues are open, done and to copy to another suite, and
+open that list. Checking an issue marks it as done with the date, and unchecking opens it again. The right-click menu
+has Bold, Italic, Strikethrough, Edit, Note…, Mark as done and Delete…. An issue can have a note, which opens in a
+window, and a tag. Every change is saved at once, so the Save pill, the status and the question about changes not saved
+are gone. Open… for another table is gone too. The new files are store.py, formatting.py and rows.py, and table.py is
+gone. The suite itself is the first app of the list. The wiki's Dashboard chapter is rewritten for it. Ported from
+bc250-bazzite.
+
 Changelog: 13-12-2026 06:34:43
 
 Fixed. install.sh makes the checkout's dev venv when there is none (tools/dev-venv.sh), so the installed app

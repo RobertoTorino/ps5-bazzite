@@ -265,19 +265,16 @@ class MainWindow(QMainWindow):
 
     # --- the website -------------------------------------------------------------------------------------------
     def key(self, name: str) -> str:
-        """A setting of this suite's twin: both twins share the app's ID, so its settings file."""
-        return f"{suite_slug()}/{name}"
+        """A setting of this suite's twin (setting_key)."""
+        return setting_key(name)
 
     def website(self) -> Path | None:
         """The website's folder, a checkout of WEBSITE_REPO; None when none is chosen or it is no such checkout."""
-        chosen = self.settings.value(self.key("website_folder"), "")
-        return Path(chosen) if chosen and is_website(Path(chosen)) else None
+        return website_folder(self.settings)
 
     def _show_website(self) -> None:
         folder = self.website()
-        # what the folder lacks, and what it has that GitHub lacks: an Export there leaves both to Publish
-        self.changed = sorted(set(article.changes(article.build(), folder)) | set(article.unsent(folder))) \
-            if folder else []
+        self.changed = to_publish(folder) if folder else []
         if folder is None:
             caption, tip = "Choose the folder", "Choose the website's folder, a checkout of its repository."
         elif self.changed:
@@ -464,3 +461,34 @@ def export_folder(parent: Path, now: datetime.datetime | None = None) -> Path:
         folder = parent / f"{name}-{stamp}-{number}"
         number += 1
     return folder
+
+
+def setting_key(name: str) -> str:
+    """A setting of this suite's twin: both twins share the app's ID, so its settings file."""
+    return f"{suite_slug()}/{name}"
+
+
+def website_folder(settings) -> Path | None:
+    """The website's folder kept in *settings*; None when none is chosen or it is no checkout of WEBSITE_REPO."""
+    chosen = settings.value(setting_key("website_folder"), "")
+    return Path(chosen) if chosen and is_website(Path(chosen)) else None
+
+
+def to_publish(folder: Path) -> list[str]:
+    """The files Publish sends: what *folder* lacks, and what it has that GitHub lacks (an Export there leaves both
+    to Publish)."""
+    return sorted(set(article.changes(article.build(), folder)) | set(article.unsent(folder)))
+
+
+def behind(folder: Path | None, stills=stills_current) -> list[str]:
+    """Why the website is behind this checkout, a line each; [] when it is up to date. Without the website's folder
+    only the words and the stills can be compared."""
+    reasons = article.missing()
+    current = stills()
+    if current is not True:
+        reasons.append("The portal changed after the last screenshots." if current is False
+                       else "The portal has no screenshots yet.")
+    count = len(to_publish(folder)) if folder else 0
+    if count:
+        reasons.append(f"{count} file{'s' if count > 1 else ''} to publish.")
+    return reasons

@@ -128,6 +128,13 @@ THEMES = [
      "The small orange particles that fall behind the portal's main view, with a tail of smoke (owner, "
      "14-12-2026). The **Particles** pill turns them on, in Gunmetal alone and only without a wallpaper. They are "
      "`PARTICLES` in `core/ps5_core/theme.py`."),
+    ("Gunmetal's drifting particles", [],
+     [("#ffd9b0", "The hot center of a small particle."),
+      ("#ffb97f", "The glow around that center, and the middle of a big particle."),
+      ("#ef6c00", "The outer glow of every particle, the suite's orange.")],
+     "The orange particles in eight sizes that drift behind the portal's main view and follow the controller's "
+     "motion (owner, 16-12-2026). Their radius goes from 1.6 to 30 px. The **Particles II** pill turns them on, in "
+     "Gunmetal alone and only without a wallpaper. They are `DRIFT` in `core/ps5_core/theme.py`."),
     ("Silver (light)",
      [("#1e2226", "Text on every surface."),
       ("#7a7d81", "Muted text: versions, hints, placeholders, disabled buttons."),
@@ -310,7 +317,7 @@ FAMILIES = [
                             "in-game checks, history and scores. Compute Units and Cores and Threads use it for error "
                             "labels. SFTP Tools uses it for password advice not followed."),
         ("#ffb97f", "line", "The bright line in the middle of Gunmetal Waves' orange lines, the orange 60 % lighter."),
-        ("#ffd9b0", "line", "The hot center of the falling particles in Gunmetal."),
+        ("#ffd9b0", "line", "The hot center of the particles in Gunmetal."),
         ("#ffd166", "brand", "DatStation's PS News symbol."),
         ("#ffd700", "brand", "PS5 PlayStation Quiz's gold: trophies and stars; `#c0c0c0` silver, `#cd7f32` bronze."),
         ("#ffff00", "hardware", "The color wheel's yellow."),
@@ -544,8 +551,8 @@ PORTAL_DESIGN = "portal/ps5_portal/design.py"     # the portal's sizes and fonts
 # Nexus Dashboard: the portal's Big Picture layout in Nexus's colors (owner, 11-12-2026)
 DASHBOARD = """The dashboard has the portal's Big Picture layout in Nexus's colors. It opens fullscreen. Its sizes are the portal's
 `design.py`, copied in `dev/dash/nexus_dashboard/bigview.py`. `dev/dash/tests/test_bigview.py` fails when the two
-differ. Its tiles are the portal's 244 x 294 px, with the icon at 184 px. The title is 44 px. Minimize and close are
-the portal's 78 px symbols.
+differ. Its tiles are 244 x 294 px, higher than the portal's for the line under the name. The icon is 184 px. The title
+is 44 px. Minimize and close are the portal's 78 px symbols.
 
 - `#c0c0c0` Silver: the open tab's frame and the line under the header, where the portal has white.
 - `#17b6a7` Teal: a tile's or a symbol's frame with the focus, and its fill under the mouse.

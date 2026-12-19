@@ -393,7 +393,7 @@ A voice reads every caption out. Nexus TTS's speech engine makes it, in its defa
 [Nexus TTS](dashboard.md#nexus-tts) with **Set up the speech engine**. The music plays quietly under the voice. A
 caption stays on screen until the voice has spoken it. The tour spells a few words another way for the voice, so it
 says them right. It says the A button as the letter's name, and "Settings" for ☰. It says CEC letter by
-letter. The list is `SPOKEN` in
+letter, and the II of Particles II as "two". The list is `SPOKEN` in
 `tools/tour_frames.py`. With `--no-voice` the tour has no voice. The music then plays at full volume. Without the voice, a caption stays until there was time to read it.
 
 The picture, the caption and the voice keep together. What the tour does after a caption is that caption's picture.
@@ -421,7 +421,7 @@ It fails on a color that core's `theme.py` no longer draws. A red that is a fact
 (`tools/portal-tour.stamp`: the portal's code and pictures, core's colors in `theme.py`, its tiles in `portal/apps.toml` (their names,
 categories and marks, not the tags or checksums), and the tour's script). The video shows no version number, so a
 release does not make it out of date. While it is out of date, [Nexus Release Tool](releases.md) shows an orange
-banner with **Record new video now**, and its Start new release waits for it. The checks fail when
+banner **Record new video**, and its Start new release waits for it. The checks fail when
 the portal changed since, until the tour is recorded again with `--wiki`;
 `python3 tools/portal_tour.py --check` says so from a terminal, and `--stamp` marks the video as current
 for a change that does not show in it. A change the wiki describes goes into its [Portal](../portal.md) page in the
@@ -433,7 +433,7 @@ YouTube shows a 4K upload far sharper than a 1080p one, since it gives it a bett
 1440p` is the step between. The wiki's copy is the same whatever the size.
 
 `tools/record-tour.sh --wiki-only` writes the wiki's copy, its poster and the stamp, and nothing in `~/Videos`. Nexus
-Release Tool's **Record new video now** uses it, so a release makes one video, the wiki's copy. The full video stays
+Release Tool's **Record** button uses it, so a release makes one video, the wiki's copy. The full video stays
 in the tour's temporary folder, which goes when the recording ends.
 
 `tools/record-app-tour.sh` records one app's, about 40 seconds, the same script for every app, with music under it
@@ -648,11 +648,12 @@ Code shared by the suite's apps (`core/`). Nothing in it imports an app: each ap
 | Module | What it holds |
 |---|---|
 | `appinfo` | `AppInfo` (id, name, version, logo, tag prefix, settings names) |
-| `theme` | The suite's theme: the apps' `THEMES` and the portal's `PORTAL_THEMES`, with the portal's own colors in `PORTAL_COLORS` (a `PortalColors`, the same in each of its themes), `theme_name()`, `save_theme_name()`, `apply_theme()`, `surface_style()`, `muted()`, `ring()`, `STATE_COLORS`, bundled Inter font, `header_font()`, `HOVER_STYLESHEET`. Its `RED` is our orange; `ALARM_RED` is the one red, the second step of a state that has two; `LED_RED` is a real LED's red; `GRAY_WINDOW` holds the dark themes' gray window for the apps that keep it. Gunmetal Waves' lines are `WAVES`, a `WaveLook` with their colors, glow, speed and frame rate. Gunmetal's falling particles are `PARTICLES`, a `ParticleLook`. |
+| `theme` | The suite's theme: the apps' `THEMES` and the portal's `PORTAL_THEMES`, with the portal's own colors in `PORTAL_COLORS` (a `PortalColors`, the same in each of its themes), `theme_name()`, `save_theme_name()`, `apply_theme()`, `surface_style()`, `muted()`, `ring()`, `STATE_COLORS`, bundled Inter font, `header_font()`, `HOVER_STYLESHEET`. Its `RED` is our orange; `ALARM_RED` is the one red, the second step of a state that has two; `LED_RED` is a real LED's red; `GRAY_WINDOW` holds the dark themes' gray window for the apps that keep it. Gunmetal Waves' lines are `WAVES`, a `WaveLook` with their colors, glow, speed and frame rate. Gunmetal's falling particles are `PARTICLES`, a `ParticleLook`. Its drifting ones are `DRIFT`, a `DriftLook`. |
 | `text` | `fmt()` (`%1` placeholders), `fill()` (`{name}` placeholders), `plain_tooltip()`, `window_title()` |
 | `widgets` | The round symbols, Compute Units' at 28 px: `RoundSymbol`, `InfoButton`, `RefreshButton` and `ShareButton`. `AppHeader` (the window header, its info symbol holds the version), `about()`, `StatusPill`, `StatusText` (a state beside a title; with a name, the name alone, a green or orange dot and the state in its tooltip), `MetricBox`, `Pill` (a `MetricBox` that is a button), `same_width()`, `Terminal`, `TextDialog`, `RoundedToolTip`, `WheelGuard`, `show_tooltip()`, `page_header()`, `hint_label()`, `accent_button()`, `set_button_active()` |
 | `app` | `create_app()` / `run_app()` / `exec_app()`: names, Fusion with the theme, tooltip, wheel guard, icon, SIGTERM |
 | `particles` | `ParticleSurface`, the falling particles of a theme with particles on one widget. The portal's main view has one. It draws each particle once as a picture and moves the pictures each frame. Frames come only while the widget's window has the focus. Otherwise it keeps its last frame. Its `set_shown()` turns them on and off, as the portal's Particles pill does. | new |
+| `drift` | `DriftSurface`, the drifting particles of a theme with them on one widget, in different sizes. It is a `ParticleSurface`, so its frames come by the same rules. Its `motion` returns the controller's pitch, yaw and roll speed, and the particles follow it. The portal's main view has one, for the Particles II pill. | new |
 | `waves` | `WaveSurface`, the slow wave lines of a theme with waves on one widget. The portal's main view has one. It draws each line's glow once and stamps it along the wave. Frames come only while the widget's window has the focus. Otherwise it keeps its last frame. Its `set_shown()` hides the lines, as the portal does with a wallpaper. | new |
 | `exit_keys` | `install(app)`: Escape and a controller's B close the app's window, after a key the window takes for itself and through its `closeEvent`; the controller, read with pygame-ce, works the app (the d-pad and the stick move the focus, A presses, LB and RB change the tab, B is Escape for what has the focus, the touchpad moves a uinput mouse at the portal's **Touchpad** speed), and only for the app that has had the focus for a moment; `install(app, controller=False)` for Escape alone, the class attribute `exit_keys = False` for a window that keeps every key. SDL's dummy drivers are in the environment only while SDL starts, so a program the app starts never gets them. Self-contained, so an app not on core carries a copy |
 | `card` | `CardWindow`: the template of a small window, with the header's two symbols and rows of five even places; the info symbol holds the version |

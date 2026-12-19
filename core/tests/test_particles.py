@@ -118,6 +118,25 @@ def test_frames_only_while_the_window_has_the_focus(gunmetal, qapp):
         win.close()
 
 
+def test_frames_after_a_theme_with_the_same_palette(gunmetal, qapp):
+    """From Gunmetal Waves the frames start too (owner, 15-12-2026: the waves stood still). The two have the
+    same palette, so Qt sends no PaletteChange."""
+    win, surface = window()
+    surface.set_shown(True)
+    win.show()
+    win.activateWindow()
+    try:
+        switch_theme(theme.THEMES["gunmetal-waves"])
+        surface.refresh()
+        qapp.processEvents()
+        assert win.isActiveWindow() and not surface.timer.isActive()
+        switch_theme(theme.THEMES["gunmetal"])
+        qapp.processEvents()
+        assert surface.timer.isActive()
+    finally:
+        win.close()
+
+
 def test_still_while_inactive(gunmetal, qapp):
     """Without the focus a frame moves nothing: the view keeps its picture."""
     win, surface = window()

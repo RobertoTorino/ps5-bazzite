@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The dashboard's view keeps the portal's sizes: bigview.py copies them from the portal's default design, as a
-development app imports core only."""
+development app imports core only. A tile is higher than the portal's: it has a version under the name."""
 
 from __future__ import annotations
 
@@ -11,8 +11,8 @@ from nexus_dashboard import CHECKOUT, bigview
 
 SAME = ("FULL_HEIGHT", "SMALLEST", "MARGIN", "MARGIN_TOP", "MARGIN_BOTTOM", "ROW_GAP", "HEADER_GAP", "TITLE_FONT",
         "HINT_FONT", "SYMBOL_PX", "GLYPH_PX", "SYMBOL_RADIUS", "TAB_FONT", "TAB_PAD", "TAB_RADIUS", "TAB_EDGE",
-        "TAB_GAP", "TILE_W", "TILE_H", "ICON_PX", "GAP", "TILE_RADIUS", "ICON_TOP", "REINSTALL_BADGE", "NAME_FONT",
-        "NAME_GAP", "NAME_H", "STATE_FONT", "STATE_H", "KEYS_FONT")
+        "TAB_GAP", "TILE_W", "ICON_PX", "GAP", "TILE_RADIUS", "ICON_TOP", "REINSTALL_BADGE", "NAME_FONT",
+        "NAME_GAP", "NAME_H", "KEYS_FONT")
 
 
 def portal_design():

@@ -16,7 +16,15 @@ def main() -> int:
     stamp = checkout_stamp(CHECKOUT)  # never released: the commit says which code runs
     parser = argparse.ArgumentParser(prog="nexus_website", description=f"{APP_NAME} {stamp}".strip())
     parser.add_argument("--version", action="version", version=f"%(prog)s {stamp} (core {CORE_VERSION})")
-    _args, qt_args = parser.parse_known_args()
+    parser.add_argument("--check", action="store_true", help="only say why the website is behind this checkout "
+                        "(exit 1), or nothing when it is up to date")
+    args, qt_args = parser.parse_known_args()
+    if args.check:                          # Nexus Release Tool's website banner asks this
+        from ps5_core.settings import open_settings
+        from .main_window import behind, website_folder
+        reasons = behind(website_folder(open_settings(INFO)))
+        print("\n".join(reasons))
+        return 1 if reasons else 0
 
     from ps5_core.app import create_app, exec_app
     from ps5_core.nexus import NEXUS

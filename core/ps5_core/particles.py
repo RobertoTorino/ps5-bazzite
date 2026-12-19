@@ -148,6 +148,8 @@ class ParticleSurface(QObject):
         if event.type() == QEvent.Type.Paint:
             look = self.look()
             if look is not None:
+                if not self.timer.isActive():   # from a theme with the same palette no PaletteChange comes
+                    self.refresh()
                 if not self.particles:
                     self.move(look, 0)
                 self.draw(look)

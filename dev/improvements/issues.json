@@ -1,0 +1,961 @@
+{
+ "next": 107,
+ "apps": [
+  {
+   "number": 0,
+   "name": "PS5 Bazzite Suite",
+   "description": "The suite itself: the tools for the PlayStation 5 running Bazzite, and the portal that installs, opens, updates and removes them.",
+   "issues": [
+    {
+     "id": 14,
+     "text": "Try the new emulator builds on a board",
+     "note": "Each emulator manager installs a newer build since 28-11-2026: KytyPS5-Native 2026-12-02-9782895 (moved on 03-12-2026, built in both suites, not released), RPCS3 0.0.43-20664, Vita3K 4464, Xenia Canary 078898c and the PCSX2 nightly 2.9.201. shadPS4 Manager installs shadPS4's newest nightly, whichever it is. PPSSPP stays on 1.20.4. Play a game with each from its Steam shortcut, with a controller.\n\nOwner, 28-11-2026: the latest versions, and the nightly builds for shadPS4 and PCSX2. Built in both suites, not released, not tried on a board. To look at: Vita3K's new **Refresh rate** setting (`vblank-rate`, it replaced the FPS hack). Xenia now stays open when a game exits to the dashboard, where it closed before. PCSX2's starting settings are still the file 2.8.2 wrote. shadPS4 keeps only one nightly on GitHub, so **Install** takes the newest one and the version manager's **Tested** build disappears from GitHub with the next nightly.\n\nSuite: BC-250, PS5."
+    },
+    {
+     "id": 17,
+     "text": "Try the direct start and the Screen setting in the six emulator managers",
+     "note": "Built 29-11-2026 in both suites, not released, not tried on a board. The shadPS4, RPCS3, PPSSPP, PCSX2, Vita3K and Xenia Managers have the tabs row of KytyPS5 Manager: Your games, Start game, Start in Steam, Memory cards, View logs, Clear logs. Start game runs the run wrapper with the Steam shortcut's own arguments through core's `processes.start` (`systemd-run --user --scope`, nothing as input). New Screen setting columns: shadPS4 Full screen, Borderless or Window, PPSSPP Original or Fill screen, Vita3K As the PS Vita or Fill screen, Xenia Keep the shape or Fill screen. Try on a board: a direct start of each emulator, and that each emulator picks up the game's own file.\n\nOwner, 29-11-2026 (picture approved). To check: shadPS4's own per-game window rewrites the game's file and sets full screen from the global value. Xenia saves every setting to its main file when it closes, so a game's Fill screen may reach games without a file of their own (read in Xenia's source, not seen). PCSX2: what its hotkey page writes when Shut Down is cleared. With no line, the app sets Select + Start again.\n\nSuite: BC-250, PS5."
+    },
+    {
+     "id": 18,
+     "text": "The managers' own Settings are gone",
+     "tag": "Looks finished",
+     "note": "The Settings tab is gone from all six managers, and each was released with it in its 2.0.0.\n\nBuilt 29-11-2026 in both suites, not released. The Settings tab is removed from the six managers, and the emulator's own settings window is used. Xenia keeps the 11 settings its own window lacks behind a **More settings** button under the games. A muted emulator is named under the tabs, with an **Unmute** button under the games while muted (shadPS4, RPCS3, PCSX2). PCSX2's Player 2 and Select + Start switches went. The app still sets the quit chord.\n\nOwner, 29-11-2026.\n\nSuite: BC-250, PS5."
+    },
+    {
+     "id": 24,
+     "text": "The windows of Compute Units, Cores and Threads and GPU CU Unlock follow the design rules",
+     "note": "Owner, 13-12-2026: the three windows do not follow the design rules yet. Keep them for now and improve them later. Ask which rules, don't guess, and show a picture first.\n\nSee the comparison of BC-250 CU Unlock, the comparison of BC-250 Core Unlock and P5-10.\n\nSuite: PS5.\n\nThe numbers P2 to P5 are in the issue \"Compare with bc250-bazzite: what is not ported, and what only the PS5 has\" of PS5 Bazzite Suite."
+    },
+    {
+     "id": 27,
+     "text": "A backup app",
+     "note": "Backups without typed commands, with dated copies and the boot partition included. The Ugreen enclosure (Toshiba 512 GB, the old console's system) may be the second target. It takes over the image's `ps5-sync-usb-root` and its timer, and the image then drops them. First step: a proposal of what it shows, with a picture before any window.\n\nOwner, 13-12-2026: it goes in the suite, not the image. Waits for the owner's answer on its place in the order and on the enclosure. Today `ps5-sync-usb-root` keeps one copy of the M.2 root on the SanDisk, with no history, on the drive that also holds the boot partition.\n\nSuite: PS5."
+    },
+    {
+     "id": 29,
+     "text": "Rewrite the text of ps5-bazzite",
+     "note": "All text to the writing standard, one app at a time with `/rewrite-text`. For every row: use the text check's\ntools (Vale and LanguageTool), and the spelling is American English. Every run also checks each fact of its units\nagainst the code, as the wiki fact check of 22-11-2026 did for the pages the rewrite had not reached, and runs\n`tools/check_wiki.py` and `tools/tests/test_wiki_names.py` before the handover. An app whose window text changes needs a\nrelease.\n\nWiki, READMEs and window text. Its text was never rewritten.\n\n28-11-2026: the text check's spelling and language findings in the wiki, READMEs and portal texts were corrected in both suites. Code, its comments and window text, generated files and DatStation stayed out (owner). The style findings are this row's work.\n\nSuite: PS5."
+    },
+    {
+     "id": 30,
+     "text": "Pills, not small buttons",
+     "note": "Where a pill can be used, it is used. `PILLS-OR-BUTTONS.md` lists every button and pill of both suites with a proposal per line. 21 apps need only a swap, 14 need a new layout.\n\nLater: too much for now. The card template is there already (core's `card.py`, `CardWindow`; the wiki's Development chapter, **The card**): Quickfix uses it, and the redesign builds on it.\n\nSuite: Both."
+    },
+    {
+     "id": 31,
+     "text": "UI Test, a new app that does the device tests",
+     "note": "An app like Cypress: it starts the draft portal and its apps, works them as a user would (clicks, keys, the controller), checks what the windows show, and reports each test as passed or failed. Nexus Release Tool calls it in step 7, **Device test**, where a person tests the draft by hand today.\n\nOwner, 29-11-2026: a development app (`dev/`, with Nexus's name and design). It is used during a release and replaces the manual test on the board step. The first version tests a portal install. A failed test presses Not OK by itself (owner, 29-11-2026). The tests are written in Python, as in the other development apps (owner, 29-11-2026).\n\nSuite: Both."
+    },
+    {
+     "id": 36,
+     "text": "Notes on PS5 Linux: kernel interfaces, the image and other projects",
+     "note": "**How to read it (owner, 21-11-2026).** What other projects report is a lead with its own conditions, not a proven\nfact. \"Not worth it\", \"parked\" and \"does not work\" are those projects' results, or a look-up's reading of them. None\nof it was tested by us, except where it says \"measured on our board\". A topic is closed for us only after our own\ntest on our boards. Work that is not suite work becomes a derived project.\n\nEverything from other projects was read on 18-11 and 21-11-2026 from their pages with the GitHub tools. Nothing was\ninstalled or run for it.\n\n## Kernel interfaces a userspace app can use\n\n\"Upstream\" means `ps5-linux/ps5-linux-patches` `linux.patch` at `c8fe83a` [code]. \"Deck\" means ps5-bazzite-deck's\npatches [code]. Our image was at upstream `1496086` (kernel 7.3.1) on 21-11, so rows from #81 and #86 were not in it.\n\n| File or parameter | What it does | Since | Read or write |\n|---|---|---|---|\n| hwmon `ps5_fan`: `temp1_input`…`temp5_input`, `temp*_label`, `temp*_fault` | MainSoC, Local1–3, and Local4 (the ICC's sensor 18, only when it answers) | Fan driver #25 (04-07); hwmon form #60 (28-10, 7.2.3) | Read |\n| hwmon `ps5_fan`: `pwm1` | Fan duty 0–255. There is no `fan1_input`: no RPM. | #60 | Read; write only in manual mode (else EBUSY) |\n| hwmon `ps5_fan`: `pwm1_enable` | 0 full speed, 1 manual, 2 kernel curve. Returns EBUSY for manual during the 90 °C emergency. | #60 | Read and write (root) |\n| hwmon `ps5_fan`: `pwm1_enable` = 3 | The firmware's own control on Sony's table | Deck only | Read and write |\n| hwmon `ps5_fan`: `pwm1_auto_point1..8_temp`, `_pwm`, `pwm1_auto_point1_temp_hyst` | The curve: millidegrees and 0–255; hyst is the stop temperature. Each write is validated: points rise, at most 90 °C, last point 255. | #60 | Read and write (0644) |\n| hwmon `ps5_fan`: `curve_reset` | Write `1` to restore the board's default curve | #60 | Write only |\n| `fan.restore_table` | Puts the firmware fan table back at suspend and shutdown | #78 (10-11) | Read (0444); set in `cmdline.txt` |\n| `/sys/module/ps5_fan/parameters/target`, `curve` | Firmware control target (40 up to Sony's, 0 = Sony's) and start on the curve | Deck only | Read (0444); set in `cmdline.txt` |\n| `/sys/bus/platform/devices/ps5-fan/target_temp` | Target temperature of the firmware control | Older kernels only | Read and write where present |\n| `/dev/icc`, ioctl `_IOW('I', 1, u8)` | Fan servo pattern: 0 off, 1 on, 3 max | Current patch | Write (root) |\n| `/dev/mp1`, ioctls `_IO('M', 1)` and `_IO('M', 2)` | CPU boost enter and exit | Current patch | Write (root) |\n| `/sys/devices/system/cpu/cpufreq/boost`, `policy*/` | CPU boost, governor, clock limits | rmux kernel and deck only. Upstream has no cpufreq driver. | Read and write |\n| `/sys/class/devfreq/ps5-gpufreq/`: `governor`, `available_governors`, `available_frequencies`, `cur_freq`, `target_freq`, `min_freq`, `max_freq`, `trans_stat` | GPU clock governor, 500–2230 MHz. `cur_freq` is the requested clock. | Current upstream patch | Read; write for governor, min and max (root) |\n| `ps5_gpufreq.temp_limit` | Hottest SoC temperature before the GPU clock drops, 50–95, default 85 | Same driver | Read and write live (0644) |\n| `<gpu pci device>/gpu_busy_percent`; hwmon `amdgpu` `temp1_*`, `freq1_*` | GPU load, temperature and clock | #78; off with `amdgpu.ps5_sensors=0` | Read |\n| `<gpu pci device>/mem_info_vram_total`, `mem_info_vram_used`, `devcoredump/data` | VRAM; GPU crash dump | Stock amdgpu | Read |\n| `/sys/class/leds/ps5:<preset>:indicator/brightness` | Light bar: write 1 to select a preset. `zoneb_*` drive the power-button LED. | #21 (28-06) | Write (root) |\n| `/sys/class/misc/ps5_buzzer/beep`, `stop` | Beep: 1 short, 2 error, 3 long, 0 silent | #12 (30-05) | Write only |\n| CEC adapter `ps5-cec`; `ps5_cec.one_touch_play` | Standard kernel CEC adapter; TV on at boot | #53 (24-10) | CEC API; `cmdline.txt` |\n| `ps5_rtc.enable`, `ps5_rtc.write` | RTC driver, and whether setting the time is saved | #81 (14-11) | Read (0444); set in `cmdline.txt` |\n| `hdmi.frl_4k120`, `frl_yuv420`, `frl_recovery`, `frl_drop_ms`, `allm`, `allm_avi`, `hdcp_mode` | FRL, 4:2:0, recovery, ALLM, HDCP mode | #63/#67 | Read and write live (0644) |\n| `hdmi.frl_failed` | `Y` after FRL failed; write `N` to try again | #67 | Read and write live |\n| `hdmi.extended_modes`, `extended_tmds`, `vrr` | Extra modes; FreeSync VRR on FLAVA3 (default 0) | `vrr`: #81 | Read (0444); set in `cmdline.txt` |\n| `hdmi.frl_rate`, `frl_rate_max`, `allm_sink`, `allm_valid`, `allm_active`, `recovery_status` | Link status | #67 | Read only |\n| `hdmi.verde_infoframes`, `verde_hdcp`, `verde_hotplug_guard`, `verde_hide_hdr` | VERDE switches, default off | #81, #86 | Read and write live (0644) |\n| `hdmi.verde_deep_colour`, `verde_frl`, `verde_vrr`, `verde_allm`, `verde_vrr_msa` | VERDE switches, default off | #81, #86 | Read (0444); set in `cmdline.txt` |\n| `amdgpu.force_1080p`, `gpu_recovery`, `ps5_sensors`, `ps5_cu_unlock`, `disable_cu` | 1080p only; recovery policy; sensors; CU unlock and mask | Current patch | Read; set in `cmdline.txt` |\n| `amdgpu.ps5_viola_fw`, `amdgpu.ps5_smu`, `mp1.ps5_bapm_set` | Pro: firmware choice, SMU sensors, BAPM set | Current patch | Read (0444); set in `cmdline.txt` |\n| `usbc_dp.*` | Front USB-C DisplayPort; `learn` and `learned` for a display's vendor | #72 (06-11) | Mostly 0444; `learn` live |\n| `btusb.ps5_iw620_le`, `btusb.ps5_iw620_linkkey` | IW620 Bluetooth behavior | #75 (09-11) | Read (0444); set in `cmdline.txt` |\n| `/sys/kernel/debug/dri/0/state`; `/sys/class/drm/card*-*/status`, `modes`, `edid` | Active mode and `vrr_enabled`; connectors | Stock | Read (debugfs: root) |\n| zram, zswap, swappiness; `ttm.pages_limit` | Memory settings; GTT limit | Stock | Live or `cmdline.txt` |\n| `cmdline.txt`, `vram.txt` on the FAT `boot` partition | Kernel options and VRAM size in hex, read by the loader | Loader | Read and write as files |\n\nDeck-only additions an app must not assume: `pwm1_enable=3`, `ps5_fan.target`, `ps5_fan.curve`, `hdmi.rgb_range`,\ntest switches, `wake_beep`, `sleep_led`. Our image has the upstream fan driver, modes 0 to 2 only.\n\nReports from others, one board each, none on our hardware and kernel:\n\n- `/dev/icc` fan patterns had no effect on a Slim (CFI-2015, kernel 7.1.3), ps5-linux-tools #7.\n- `/dev/mp1` boost fails with EBUSY on a Pro (tools #8, patches #47). Deck v2.16.2 claims it works on its kernel\n  once the GPU driver is up.\n- RTC: \"registry format not recognised\" on one board with GPU `1002:13FC` (patches #80).\n\n## The owner's image\n\nSeen on 18-11 and 21-11, for when it is next touched:\n\n- It still bakes the old nexus-console copy with an \"Install PS5 apps\" icon, which `SETUP.md` says not to use.\n- `customizations.md` names the Bluetooth app by its old folder and service name.\n- `ps5-cec-tv` owns the power button, which may clash with PS5 CEC Manager.\n- VCN works, with HEVC encode on I-frames only (P-frames give corrupt chroma). No playback test is recorded yet.\n- A lead for `docs/gpu-clock-after-wake.md`: deck issue #76 reports 150 W in standby (one reporter).\n\n## Leads from other projects\n\n- **ps5-bazzite-deck v3.0** (19-11): Linux 7.3.5, DirectMesh as the default Vulkan driver, VERDE HDR and 4K120 on\n  by default (`hdmi.verde_infoframes=1 hdmi.verde_deep_colour=1 hdmi.verde_frl=1`), and Pro CPU boost on by\n  default.\n- **fitamix/ps5-bazzite-toolbox** `monitor-web.py`: reads the top programs by VRAM from `/proc/<pid>/fdinfo` and\n  zram's used memory from `mm_stat`, which ours does not.\n- **honkhonk-mi/ps5-quiet**: a GPU minimum-clock nudge against hot idle.\n- **fs0ciety404/ps5-linux-tuning**: possible Quickfix ideas, not read."
+    },
+    {
+     "id": 70,
+     "text": "Compare with bc250-bazzite: BC250 Bazzite Suite",
+     "tag": "Compare",
+     "note": "The same modules\n\n**BC250 Bazzite:** BC250 Bazzite Suite\n\n**PS5 Bazzite:** PS5 Bazzite Suite\n\n**Where:** `portal`\n\n**What it is:** Installs, updates and starts the apps\n\n**Design:** The same in code\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet."
+    },
+    {
+     "id": 71,
+     "text": "Compare with bc250-bazzite: The row of nineteen symbols",
+     "tag": "Compare",
+     "note": "Nothing was found yet.\n\n**BC250 Bazzite:** The row of nineteen symbols\n\n**PS5 Bazzite:** The row of nineteen symbols\n\n**Where:** `portal`\n\n**What it is:** Wiki, Portal Tour, Website, Changelog and the shortcuts\n\n**Design:** The same in code\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet."
+    },
+    {
+     "id": 72,
+     "text": "Compare with bc250-bazzite: Settings",
+     "tag": "Compare",
+     "note": "The text silver of 5 December 2026 is in core's `theme.py` on both sides\n\n**BC250 Bazzite:** Settings\n\n**PS5 Bazzite:** Settings\n\n**Where:** `portal`\n\n**What it is:** Desktop icons, sound, music, theme, wallpaper, clock, weather and touchpad\n\n**Design:** The same in code\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet."
+    },
+    {
+     "id": 73,
+     "text": "Compare with bc250-bazzite: Sys info",
+     "tag": "Compare",
+     "note": "Nothing was found yet.\n\n**BC250 Bazzite:** Sys info\n\n**PS5 Bazzite:** Sys info\n\n**Where:** `portal`\n\n**What it is:** What the board reports\n\n**Design:** The same in code\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet."
+    },
+    {
+     "id": 74,
+     "text": "Compare with bc250-bazzite: Changelog",
+     "tag": "Compare",
+     "note": "Nothing was found yet.\n\n**BC250 Bazzite:** Changelog\n\n**PS5 Bazzite:** Changelog\n\n**Where:** `portal`\n\n**What it is:** The portal's releases\n\n**Design:** The same in code\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet."
+    },
+    {
+     "id": 75,
+     "text": "Compare with bc250-bazzite: Portal update",
+     "tag": "Compare",
+     "note": "Nothing was found yet.\n\n**BC250 Bazzite:** Portal update\n\n**PS5 Bazzite:** Portal update\n\n**Where:** `portal`\n\n**What it is:** Finds and installs a newer portal\n\n**Design:** The same in code\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet."
+    },
+    {
+     "id": 76,
+     "text": "Compare with bc250-bazzite: Development tab",
+     "tag": "Compare",
+     "note": "Nothing was found yet.\n\n**BC250 Bazzite:** Development tab\n\n**PS5 Bazzite:** Development tab\n\n**Where:** `portal`\n\n**What it is:** One tile that starts Nexus Dashboard\n\n**Design:** The same in code\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet."
+    },
+    {
+     "id": 77,
+     "text": "Compare with bc250-bazzite: Portal Tour",
+     "tag": "Compare",
+     "note": "Needs a new recording or a stamp for the Quiz and KytyPS5 tiles (the issues \"KytyPS5 Manager, the next iteration\" and \"PlayStation Quiz, a better design\")\n\n**BC250 Bazzite:** Portal Tour\n\n**PS5 Bazzite:** Portal Tour\n\n**Where:** `portal`\n\n**What it is:** The video of the portal\n\n**Design:** The same in code\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet."
+    },
+    {
+     "id": 78,
+     "text": "Compare with bc250-bazzite: bc250_core",
+     "tag": "Compare",
+     "note": "`sensors.py` is a real port and has no test in core. `wifi.py` is not there: only BC-250 Board Test uses it\n\n**BC250 Bazzite:** `bc250_core`\n\n**PS5 Bazzite:** `ps5_core`\n\n**Where:** `core`\n\n**What it is:** The code every app shares\n\n**Design:** The same in code\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet."
+    },
+    {
+     "id": 95,
+     "text": "Compare with bc250-bazzite: app_tour.py, record-app-tour.sh",
+     "tag": "Compare",
+     "note": "Nothing was found yet.\n\n**BC250 Bazzite:** `app_tour.py`, `record-app-tour.sh`\n\n**PS5 Bazzite:** The same files\n\n**Where:** `tools`\n\n**What it is:** The video tour of one app\n\n**Design:** -\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet."
+    },
+    {
+     "id": 96,
+     "text": "Compare with bc250-bazzite: portal_tour.py, record-tour.sh",
+     "tag": "Compare",
+     "note": "Nothing was found yet.\n\n**BC250 Bazzite:** `portal_tour.py`, `record-tour.sh`\n\n**PS5 Bazzite:** The same files\n\n**Where:** `tools`\n\n**What it is:** The video tour of the portal\n\n**Design:** -\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet."
+    },
+    {
+     "id": 97,
+     "text": "Compare with bc250-bazzite: check-release.sh",
+     "tag": "Compare",
+     "note": "Nothing was found yet.\n\n**BC250 Bazzite:** `check-release.sh`\n\n**PS5 Bazzite:** `check-release.sh`\n\n**Where:** `tools`\n\n**What it is:** The portal checks of a release\n\n**Design:** -\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet."
+    },
+    {
+     "id": 98,
+     "text": "Compare with bc250-bazzite: 39 other files in tools/",
+     "tag": "Compare",
+     "note": "No file is on one side only\n\n**BC250 Bazzite:** 39 other files in `tools/`\n\n**PS5 Bazzite:** The same 39 files\n\n**Where:** `tools`\n\n**What it is:** Checks, releases, icons, design and CI\n\n**Design:** -\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet."
+    },
+    {
+     "id": 99,
+     "text": "Compare with bc250-bazzite: 50 installer tests",
+     "tag": "Compare",
+     "note": "The five without a test here belong to the five apps that are not ported\n\n**BC250 Bazzite:** 50 installer tests\n\n**PS5 Bazzite:** 45 installer tests\n\n**Where:** `tools`\n\n**What it is:** One test for each installer\n\n**Design:** -\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet."
+    },
+    {
+     "id": 100,
+     "text": "Compare with bc250-bazzite: Covers from SteamGridDB",
+     "tag": "Compare",
+     "note": "Nothing was found yet.\n\n**BC250 Bazzite:** Covers from SteamGridDB\n\n**PS5 Bazzite:** The same chapter\n\n**Where:** `wiki`\n\n**What it is:** How the game managers get pictures\n\n**Design:** The wiki's style sheet is the same, except the rules for the BC-250's photos\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet."
+    },
+    {
+     "id": 101,
+     "text": "Compare with bc250-bazzite: Recording and screenshots",
+     "tag": "Compare",
+     "note": "Nothing was found yet.\n\n**BC250 Bazzite:** Recording and screenshots\n\n**PS5 Bazzite:** The same chapter\n\n**Where:** `wiki`\n\n**What it is:** Recording a game from a game manager\n\n**Design:** The wiki's style sheet is the same, except the rules for the BC-250's photos\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet."
+    },
+    {
+     "id": 102,
+     "text": "Compare with bc250-bazzite: 10 development chapters",
+     "tag": "Compare",
+     "note": "Missing: `board-test.md`, `board-test-internals.md`, `board-test-plan.md` and `memory-manager.md`. Both apps are on the PS5\n\n**BC250 Bazzite:** 10 development chapters\n\n**PS5 Bazzite:** 6 development chapters\n\n**Where:** `wiki`\n\n**What it is:** How the apps work inside\n\n**Design:** The wiki's style sheet is the same, except the rules for the BC-250's photos\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet."
+    },
+    {
+     "id": 103,
+     "text": "Compare with bc250-bazzite: A test of the wiki's home picture",
+     "tag": "Compare",
+     "note": "The tool and the picture are there, the test is not\n\n**BC250 Bazzite:** A test of the wiki's home picture\n\n**PS5 Bazzite:** -\n\n**Where:** `portal`\n\n**What it is:** `test_wiki_picture.py`\n\n**Design:** -\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet."
+    },
+    {
+     "id": 104,
+     "text": "Compare with bc250-bazzite: DESIGN.md, design/colors",
+     "tag": "Compare",
+     "note": "Nothing was found yet.\n\n**BC250 Bazzite:** `DESIGN.md`, `design/colors`\n\n**PS5 Bazzite:** The same files\n\n**Where:** root\n\n**What it is:** Every color, font and size, with a block per color\n\n**Design:** 1023 lines against 968, with the same headings. The colors without a block here belong to the apps that are not ported and to the System score\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet."
+    },
+    {
+     "id": 105,
+     "text": "Compare with bc250-bazzite: what is not ported, and what only the PS5 has",
+     "tag": "Compare",
+     "note": "Everything bc250-bazzite holds, with its counterpart in ps5-bazzite. Of the 33 apps, 28 have a counterpart on the\nPS5 and 5 have none.\n\nThese tables are a first inventory. No row is settled yet. The owner goes through them app by app, and an\nissue is marked as done only then.\n\nThe tables are there for five questions.\n\n| Question | Where |\n|---|---|\n| What is ported to the PS5 | The done issues with the word Compare |\n| What is ported and not finished | The open issues with the word Compare |\n| What is not ported, with an alternative | \"No, but there are alternatives\" |\n| What is not ported, and why | \"No\" |\n| What has nothing on the PS5 to port to | \"Nothing to port to\" |\n\n## How it was taken\n\n- **The code.** Both checkouts were compared on 13 December 2026, file by file, after the device names were made\n  equal. The Notes column holds what that comparison found. It is a finding to go through, not a decision.\n- **The PS5.** \"Measured\" means a read-only command on our PS5 on 13 December 2026. It is a CFI-1100A with GPU\n  `1002:13fb`, on kernel 7.3.3 with our patches, started with `idle=halt`.\n- **The design.** The Design column compares the code of 13 December 2026: every color, size, font, margin and drawn\n  symbol in each app's own files, and core's `theme.py`, `widgets.py` and `symbols.py`. Core's design code is the\n  same on both sides, apart from the name of the settings folder. \"The same in code\" does not say the windows look\n  the same. No pictures were compared yet. When an app is gone through, its window is put next to bc250-bazzite's.\n- **Leads.** A lead comes from another project or from reading code. It is untested on our PS5.\n- **The place of a row.** The table a row is in is a first placement from those findings.\n\nbc250-bazzite's and ps5-bazzite's version numbers count separately and say nothing here. Most apps were never tried\non a PS5, and the Notes say so where the suite itself records it.\n\n**One gap in every row.** bc250-bazzite's window text, READMEs and wiki were rewritten to the writing standard from\n22 November 2026 on. ps5-bazzite's were not (the issue \"Rewrite the text of ps5-bazzite\"). The rows below do not repeat it.\n\n## No, but there are alternatives\n\nNo counterpart in ps5-bazzite, and each has something on the PS5 for the same job.\n\n| # | App | BC250 Bazzite | PS5 Bazzite | Description | Why not, and the alternative |\n|---|---|---|---|---|---|\n| P2-1 | `ace` | BC-250 ACE Queues | - | Async compute for games, with a patched RADV | The script asks for GPU `1002:13fe`. Its patch lifts Mesa's block on the compute queue of GFX1013. RADV names the PS5's GPU GFX1013 too (measured). Not measured: whether the same block and the same fix hold on the PS5. First test: read whether RADV offers a compute queue on the PS5, with `vulkaninfo` |\n| P2-2 | `mesh` | BC-250 Mesh Shaders | - | Mesh shaders for games, with a patched RADV | The script knows the BC-250's GPUs only. RADV on the PS5 does not offer `VK_EXT_mesh_shader` (measured, Mesa 26.2.6). Lead, untested: ps5-bazzite-deck v3.0 ships DirectMesh as its Vulkan driver, with a `ps5-directmesh` tool |\n| P2-3 | `led` | BC-250 LED Manager | - | Sets the Ethernet port's LEDs | It needs a network driver that puts its LEDs in `/sys/class/leds`. The PS5's driver, `mts`, puts none there (measured). The PS5's own light is there: 32 presets as `ps5:<preset>:indicator` (measured). PS5 CEC Manager's standby already sets one. A light bar app would be a new app, not a port |\n| P2-4 | `check` | The System score in Board Test | - | The board against a stock BC-250, which scores 100 | The reference is a stock BC-250 with BIOS 5.00. On the PS5, the benchmark scores against a baseline saved on the same PS5. Dropped for the PS5 (owner, 13 December 2026) |\n| P2-5 | `quickfix` | Fix GPU Metrics | - | The real GPU load in `gpu_metrics` | A setting of the BC-250's GPU governor. The PS5's kernel gives the load itself, in `gpu_busy_percent` (kernel 7.3.1 on). PS5 System Overlay and PS5 Board Test read it |\n| P2-6 | `quickfix` | Sensors Module | - | Loads the SuperIO chip's driver at boot | For the BC-250's nct6683. The PS5's temperatures and fan duty come from `ps5_fan`, which the kernel loads itself (measured) |\n| P2-7 | `quickfix` | IOMMU Off | - | `amd_iommu=off` | No tile of its own. Boot Command Line (P5-2) sets the same word in `cmdline.txt`. Our PS5 has 10 IOMMU groups, so its IOMMU is on (measured) |\n| P2-8 | `quickfix` | CPU Mitigations Off | - | `mitigations=off` | No tile of its own. The PS5's `cmdline.txt` has it already (measured), and Boot Command Line (P5-2) shows and edits it |\n\n## No\n\nNo counterpart in ps5-bazzite, and no alternative is known.\n\n| # | App | BC250 Bazzite | PS5 Bazzite | Description | Why not |\n|---|---|---|---|---|---|\n| P3-1 | `quickfix` | VRM Sensors | - | Builds and loads the regulator's module | The module reads the BC-250's regulator through its nct6687 chip. The PS5's sensors show no voltage, current or power. `ps5_fan`, `k10temp`, `amdgpu` and `nvme` give temperatures only (measured). Not measured is whether the PS5 has a regulator that Linux can read. With it go the power, voltage and VRM rows of System Overlay and Screen Manager |\n| P3-2 | `check` | Test 46, CPU Voltage, in Board Test | - | The CPU's and GPU's voltage, and what each core asks for | The same reason as P3-1. The BC-250 reads `amdgpu`'s voltage files, and the PS5's `amdgpu` has none (measured) |\n| P3-3 | `cec` | The converter workaround in CEC Manager | - | 8 bpc and a new handshake for the DP-to-HDMI converter | The PS5 has HDMI of its own. Our kernel patch 0001 holds the PS5's HDMI at 8 bpc |\n| P3-4 | `core` | `wifi.py` | - | Reads every Wi-Fi adapter with its driver and firmware | Only BC-250 Board Test's test 53 uses it, for USB and PCIe sticks. PS5 Board Test reads the PS5's built-in Wi-Fi itself |\n\n## Nothing to port to\n\nWhat the item works on is not on the PS5. Each row names the reading. A row leaves this table when a reading\nchanges.\n\n| # | App | BC250 Bazzite | PS5 Bazzite | Description | The reading on the PS5 |\n|---|---|---|---|---|---|\n| P4-1 | `bios` | BC-250 BIOS Reader | - | The BIOS settings, read-only | It reads the UEFI variable `AmdSetup` and the BIOS flash chip. The PS5 under Linux has no `/sys/firmware/efi` (measured). The PS5's loader starts Linux, and its settings are the files `cmdline.txt` and `vram.txt`. PS5 Board Test reads those (test 54) and the firmware versions (test 58) |\n| P4-2 | `acpi` | BC-250 Persistent ACPI | - | CPU C-states and frequency scaling | It adds ACPI tables through GRUB. The PS5 under Linux has no ACPI tables and no GRUB (measured). What the app brings is there another way: our kernel has `ps5-cpufreq` with boost (measured). C-states are open. Our PS5 starts with `idle=halt` and has no cpuidle driver (measured). See `power.md` of the image, item 4 |\n| P4-3 | `cec` | The boot service in CEC Manager | - | Names the board on the TV and wakes the TV before login | The PS5's kernel does it itself (`ps5_cec.one_touch_play`), so the app adds nothing |\n| P4-4 | `tools` | Installer tests for ACE, ACPI, BIOS, LED and Mesh | - | One test for each installer | They follow their apps |\n\n## Only in PS5 Bazzite\n\nWhat ps5-bazzite holds that bc250-bazzite does not.\n\n| # | App | BC250 Bazzite | PS5 Bazzite | Description | Notes |\n|---|---|---|---|---|---|\n| P5-1 | `quickfix` | - | Ethernet First | Turns Wi-Fi off while a network cable is connected | Not in bc250-bazzite |\n| P5-2 | `quickfix` | - | Boot Command Line | Edits `cmdline.txt` of the PS5 loader | The BC-250 boots with GRUB |\n| P5-3 | `board` | - | Tests 54 to 59 in Board Test | The loader and its partition, HDMI, Bluetooth, ps5-linux-tools, firmware versions and USB storage | The PS5's own parts |\n| P5-4 | `cec` | - | The Power button in CEC Manager | A press puts the TV in standby and the PS5 to sleep | With a standby unit for the light bar and the boost |\n| P5-5 | `sftp` | - | A question before sshd starts or stops, and an install hint that knows `dnf` | In SFTP Manager | Can go back to bc250-bazzite |\n| P5-6 | `dev/nrt` | - | An error box and a log for an error nobody caught | In Nexus Release Tool | Can go back to bc250-bazzite |\n| P5-7 | `wiki` | - | The boot partition | The chapter `boot-partition.md` | The PS5 loader's files |\n| P5-8 | `portal` | - | Uninstall with `--purge` removes the shared settings | In the portal's `install.sh` | |\n| P5-10 | `quickfix` | - | GPU CU Unlock | Turns on the GPU's locked compute units from the next boot, with `amdgpu.ps5_cu_unlock=3` on `cmdline.txt` | Built on 13 December 2026 like Bluetooth ERTM On, not released. The PS5 unlocks at driver start. The BC-250's way, `umr` writes while the system runs, hung the GPU on a PS5. Its window does not follow the design rules yet (owner, 13 December 2026) |"
+    },
+    {
+     "id": 106,
+     "text": "Port BC-250 Game Benchmark from bc250-bazzite",
+     "note": "Owner, 19-12-2026: the performance benchmark is extended to the PS5 in a next iteration. Port the app once it is finished on Bazzite and Windows.\n\n**Port from:** `apps/benchmark` in bc250-bazzite, with its tests and its wiki chapter. It has Resume and Discard: a series that stopped, hung or was cut off by a restart goes on with the runs that are left, after a new warm-up. They come along.\n\n**Open:**\n\n- What is compared with the PS5. Not decided yet.\n- What the board check reads on a PS5."
+    }
+   ]
+  },
+  {
+   "number": 1,
+   "name": "PS5 Board Test",
+   "description": "Read-only system details for PlayStation 5 hardware running Bazzite.",
+   "issues": [
+    {
+     "id": 22,
+     "text": "Compare ps5-report with Board Test",
+     "note": "Add what ours lacks.\n\nFor the console developer board. The comparison is below.\n\nSuite: PS5.\n\n## 3. ps5-report against Board Test\n\n`ps5-report` is ps5-bazzite-deck's [`tools/ps5-report.sh`](https://github.com/VivaLaVent/ps5-bazzite-deck/blob/main/tools/ps5-report.sh).\nChecked against `apps/board/test-board.sh` and `board_test/catalog.py`. Each item is \"not found in our script\":\n\n1. A one-line summary to paste into a report.\n2. The display's name from the EDID, the full mode list per connector, and the EDID itself.\n3. The active mode with `vrr_enabled` from `/sys/kernel/debug/dri/0/state`.\n4. Cold start or warm reboot.\n5. Bluetooth: the adapter address, `btmgmt` settings and a count of command timeouts.\n6. Wi-Fi: rfkill state, the radio switch and power saving.\n7. What the loader handed over in `/run/ps5`.\n8. Every USB device with its recent errors. Test 59 covers storage only.\n9. Pro checks: Viola firmware loaded, SMU up, `mp1fw_sendmsg` lines. Theirs finds the model by the GPU's PCI ID\n   (`1002:13da`, `13dc`), ours by DMI.\n10. \"Changed on this board\": the kernel taint value, modules from outside the image, kernel options beyond the\n    image's own, and changed driver files in `/etc`.\n11. The `/dev/icc` services named as a second fan control.\n\nNot portable as they are: the bootc section, `ps5-perf`, `ps5-directmesh`, the `ps5-bt-*` units and the deck-only\nHDMI switches."
+    },
+    {
+     "id": 26,
+     "text": "Board Test with 40 CUs",
+     "note": "Board Test's test 21 warns on 40 CUs. Test 18 and PS5 GPU Manager (the comparison of BC-250 GPU Manager) still lean on the BC-250.\n\nSee the comparison of BC-250 GPU Manager and the comparison of BC-250 CU Unlock.\n\nSuite: PS5."
+    },
+    {
+     "id": 33,
+     "text": "Test 22 and Quickfix: lm-sensors may power the PS5 off",
+     "note": "A code path to check, not a known failure.\n\n- **lm-sensors (patches #76, one reporter).** On Ubuntu with kernel 7.2.3, `lm-sensors.service` (`sensors -s`, then\n  `sensors`) powered the PS5 off about 20 s into every boot. Reading `temp*_input` by hand did not.\n  - Test 22 in `apps/board/test-board.sh` still runs plain `sensors` when it is installed.\n  - Quickfix still offers `lm_sensors` (`apps/quickfix/quickfix/state.py`). Fedora enables its unit by preset, and\n    that runs `sensors -s` at boot.\n  - The suggestion given: until it is tried on a PS5, have test 22 skip `sensors`, and have Quickfix leave\n    `lm_sensors` out."
+    },
+    {
+     "id": 37,
+     "text": "Compare with bc250-bazzite: BC-250 Board Test",
+     "tag": "Compare",
+     "note": "Gone through, see \"Board Test\" below. A real port, with six tests of its own (54 to 59). The System score and the CPU Voltage test are left out (P2-4, P3-2). Open: the eleven `ps5-report` items (the issue \"Compare ps5-report with Board Test\"). Test 22 still runs `sensors` (the issue \"Test 22 and Quickfix: lm-sensors may power the PS5 off\").\n\n**BC250 Bazzite:** BC-250 Board Test\n\n**PS5 Bazzite:** PS5 Board Test\n\n**Where:** `check`, `board`\n\n**What it is:** Diagnostics, stress test and benchmarks\n\n**Design:** The same in code, without the two System score boxes\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet.\n\n### Board Test\n\nGone through on 13 December 2026. Not settled: the owner decides on the open points at the end.\n\n| | BC250 lines | PS5 lines | Difference |\n|---|---|---|---|\n| Board Test, script and window code | 12468 | 12032 | -436 |\n\n**How it was taken**\n\n- **The script.** `apps/check/test-board.sh` against `apps/board/test-board.sh`, split per test. The tables give\n  the lines on each side and the difference. A line is any line of the file.\n- **The window.** Both windows were started from the two checkouts on our PS5, without a screen, with an empty home\n  folder. Each page was saved as a picture, 16 for bc250-bazzite and 17 for ps5-bazzite.\n\n**The tests**\n\nbc250-bazzite has 55 tests and ps5-bazzite has 60. 54 are on both sides. Test 46 is only on the BC-250, and tests 54\nto 59 are only on the PS5.\n\n| Test | Name | BC250 lines | PS5 lines | Difference | What differs |\n|---|---|---|---|---|---|\n| - | The part before the first test | 449 | 469 | +20 | Options, helpers and the lines the log leaves out |\n| 00 | Platform Identification | 76 | 64 | -12 | The BIOS check is gone. New are the `ps5-linux` drivers, the kernel package, and that the loader's `bzImage` is the running kernel |\n| 01 | Check All Running Services | 7 | 7 | +0 |  |\n| 02 | Failed Units | 14 | 23 | +9 | More on the PS5. Two units that fail on a flattened image are named as expected, not as a fault |\n| 03 | System Uptime | 7 | 7 | +0 |  |\n| 04 | Network Connectivity | 12 | 12 | +0 |  |\n| 05 | DNS Resolution | 18 | 18 | +0 |  |\n| 06 | Public Internet Access | 13 | 13 | +0 |  |\n| 07 | Open Ports | 15 | 15 | +0 |  |\n| 08 | System Clock NTP Synchronization | 12 | 12 | +0 |  |\n| 09 | Disk Configuration | 8 | 8 | +0 |  |\n| 10 | NVMe Devices | 203 | 203 | +0 |  |\n| 11 | Resource Consumption | 7 | 7 | +0 |  |\n| 12 | Boot Time | 15 | 15 | +0 |  |\n| 13 | Security Configuration | 23 | 23 | +0 |  |\n| 14 | Memory and Swap | 130 | 130 | +0 |  |\n| 15 | Boot Logs | 16 | 16 | +0 |  |\n| 16 | System Journal | 22 | 22 | +0 |  |\n| 17 | amdgpu Driver | 22 | 22 | +0 |  |\n| 18 | GPU Governor (ps5-gpufreq) | 45 | 33 | -12 | Rewritten. The BC-250 checks the governor service. The PS5 reads `ps5-gpufreq`, and warns when a governor made for other hardware runs |\n| 19 | GPU Frequency Scaling | 29 | 52 | +23 | Rewritten. `pp_dpm_sclk` on the BC-250, the steps of `ps5-gpufreq` on the PS5. New is a warning when the GPU runs a higher clock than `ps5-gpufreq` says |\n| 20 | Vulkan / Mesa | 62 | 62 | +0 |  |\n| 21 | Compute Unit (CU) Count | 121 | 28 | -93 | Rewritten. The BC-250 reads the live registers with `umr`, 24 to 40 CUs. The PS5 reads the kernel and RADV, 36 CUs |\n| 22 | Hardware Sensors | 114 | 65 | -49 | Rewritten. nct6683 and fan speed on the BC-250. `ps5_fan`, `k10temp`, `amdgpu` and NVMe on the PS5. Both run `sensors` when it is installed |\n| 23 | IOMMU | 24 | 13 | -11 | Reworded. The BC-250 fails with the IOMMU on. The PS5 only reports it |\n| 24 | CPU Mitigations | 37 | 36 | -1 |  |\n| 25 | CPU Core and Thread Count | 81 | 64 | -17 | The unlock advice of the BC-250 is gone. The machine-check part is the same |\n| 26 | CPU Power Management | 33 | 24 | -9 | Rewritten. The BC-250 checks cpufreq and C-states from the ACPI fix. The PS5 reports the clock, the boost service and `idle=halt`. |\n| 46 | CPU Voltage | 78 | 0 | -78 | Not on the PS5 (P3-2) |\n| 27 | Handheld Daemon | 7 | 7 | +0 |  |\n| 28 | Suspend Targets | 39 | 35 | -4 | More on the PS5 are the sleep hooks and a check that hibernate is masked. |\n| 29 | Display Session, DisplayPort and HDMI | 28 | 48 | +20 | More on the PS5 is the HDMI state, with recovery status, HDCP and FRL |\n| 30 | SSH Service | 14 | 14 | +0 |  |\n| 31 | File and Directory Integrity | 14 | 14 | +0 |  |\n| 32 | OSTree Deployment | 29 | 31 | +2 |  |\n| 33 | Update and Patch | 34 | 50 | +16 | More on the PS5 is `dnf` on a flattened image |\n| 45 | Installed Packages | 84 | 84 | +0 |  |\n| 34 | Previous Boot Shutdown Integrity | 49 | 49 | +0 |  |\n| 35 | GPU Hang and Reset History | 26 | 26 | +0 |  |\n| 36 | Kernel Panic, Lockup and Crash Dump | 66 | 66 | +0 |  |\n| 37 | Unified Memory and VRAM Pressure | 87 | 88 | +1 | The same test |\n| 38 | Steam and Gaming Stack | 35 | 35 | +0 |  |\n| 39 | Audio Stack | 21 | 21 | +0 |  |\n| 40 | Power Delivery and Throttling | 65 | 18 | -47 | Shorter. The BC-250 reads the GPU's power cap and draw. The PS5's `amdgpu` has neither, so it reads the clock ceiling and the temperature limit |\n| 41 | Combined CPU + GPU Stress and Telemetry | 535 | 521 | -14 | The same test. The PS5 records the SoC temperature and the fan's duty where the BC-250 records power and fan speed |\n| 42 | Performance Benchmark (CPU and GPU score) | 250 | 245 | -5 | The same test. The baseline is this PS5 where the BC-250 has a stock board |\n| 60 | VKCube (Vulkan on the screen) | 60 | 60 | +0 |  |\n| 43 | Disk Speed (read, write, SLC cache) | 203 | 203 | +0 |  |\n| 44 | Internet Speed (download, upload, latency under load) | 128 | 128 | +0 |  |\n| 47 | Vulkan Futureproof Matrix | 69 | 69 | +0 |  |\n| 48 | Real-Game Frametime Analysis (MangoHud logs) | 84 | 84 | +0 |  |\n| 49 | CPU Memory Bandwidth | 42 | 42 | +0 |  |\n| 50 | Video Decode and Encode Matrix (VCN) | 57 | 60 | +3 | The same test, with the PS5's VCN notes |\n| 51 | HDMI-CEC | 50 | 50 | +0 | The same test, on the kernel's `ps5-cec` |\n| 52 | HDMI-CEC Services | 99 | 77 | -22 | Shorter. The BC-250 also checks CEC Manager's boot service, which the PS5 does not have |\n| 53 | Wi-Fi Adapter | 87 | 38 | -49 | Rewritten. Every USB and PCIe adapter on the BC-250, through core's `wifi.py`. The built-in IW620 or a MediaTek card on the PS5 |\n| 54 | Loader and Boot Partition | 0 | 76 | +76 |  |\n| 55 | HDMI Output (ps5-linux) | 0 | 44 | +44 |  |\n| 56 | Bluetooth (IW620 / MediaTek) | 0 | 50 | +50 |  |\n| 57 | ps5-linux-tools | 0 | 27 | +27 |  |\n| 58 | Firmware Versions | 0 | 31 | +31 |  |\n| 59 | USB Storage | 0 | 107 | +107 |  |\n| | **`test-board.sh` in all** | **3955** | **3961** | **+6** | |\n\n**The window**\n\n| Part | BC250 Bazzite | PS5 Bazzite | What differs |\n|---|---|---|---|\n| Pages | 16 | 17 | The PS5 has a page \"PS5\" for tests 54 to 59 |\n| Boxes at the top | 11 | 9 | Base System and Extended System are not on the PS5 (P2-4) |\n| Boxes of the system overview | BIOS version, Unlocked CUs | Model, Active CUs | The PS5 shows the model from DMI and the kernel |\n| Stress test | Power and fan speed | SoC temperature and fan duty | In the samples and in the graph |\n| Benchmark | Against a stock BC-250 | Against a baseline saved on this PS5 | |\n| GPU load | Four readings of `gpu_metrics`, averaged, in hundredths of a percent | The same | The PS5 reads the kernel's `gpu_busy_percent` first |\n| Game details | The same code | The same code | The issue \"bc250-bazzite's Game details lists every game Steam knows\" says the PS5 has no such page. It has |\n| History, Help, Settings, Results, Cleanup | The same code | The same code | |\n\n| Module | BC250 lines | PS5 lines | Difference |\n|---|---|---|---|\n| `__init__.py` | 31 | 31 | +0 |\n| `__main__.py` | 52 | 52 | +0 |\n| `bench.py` | 220 | 220 | +0 |\n| `catalog.py` | 166 | 182 | +16 |\n| `cleanup.py` | 172 | 172 | +0 |\n| `dashboard.py` | 314 | 288 | -26 |\n| `disk.py` | 79 | 78 | -1 |\n| `findings.py` | 169 | 169 | +0 |\n| `gamecfg.py` | 118 | 118 | +0 |\n| `gamecheck.py` | 321 | 321 | +0 |\n| `gamemon.py` | 398 | 422 | +24 |\n| `graph.py` | 485 | 486 | +1 |\n| `history.py` | 411 | 411 | +0 |\n| `ingame.py` | 706 | 703 | -3 |\n| `integrity.py` | 97 | 97 | +0 |\n| `livestatus.py` | 130 | 130 | +0 |\n| `logstore.py` | 86 | 86 | +0 |\n| `main_window.py` | 820 | 808 | -12 |\n| `monitor.py` | 389 | 390 | +1 |\n| `notify.py` | 20 | 20 | +0 |\n| `overlay.py` | 236 | 236 | +0 |\n| `pages.py` | 225 | 225 | +0 |\n| `privacy.py` | 92 | 92 | +0 |\n| `readme.py` | 252 | 252 | +0 |\n| `results_dialog.py` | 157 | 157 | +0 |\n| `runhistory.py` | 453 | 453 | +0 |\n| `runner.py` | 267 | 267 | +0 |\n| `settings.py` | 462 | 463 | +1 |\n| `speedtest.py` | 40 | 40 | +0 |\n| `steamlines.py` | 138 | 138 | +0 |\n| `sysoverview.py` | 250 | 248 | -2 |\n| `sysscore.py` | 443 | 0 | -443 |\n| `widgets.py` | 314 | 314 | +0 |\n| **`board_test/` in all** | **8513** | **8071** | **-442** |\n\n**The design**\n\nThe pictures of the shared pages show the same window: the same colors, fonts, sizes, boxes, tiles and navigation.\nThree pages were put side by side, Overview, CPU and firmware, and the PS5 page. The other pages come from modules\nthat are the same in code. The only difference in the picture is the two System score boxes. Not looked at yet with\nthe owner. The pictures are in the scratch folder and can be made again.\n\n**Open points for the owner**\n\n| # | Point | What is known |\n|---|---|---|\n| 1 | A System score for the PS5 | Dropped (owner, 13 December 2026): PS5 Board Test gets no System score. bc250-bazzite scores against a stock BC-250 with BIOS 5.00, 24 CUs and 6 cores, and its factors are the BC-250's unlocks |\n| 2 | The eleven `ps5-report` items | the issue \"Compare ps5-report with Board Test\". Not looked at again here |\n| 3 | The `umr` helper in the PS5 script | Left from the BC-250. Not traced whether anything still calls it |\n\n**Done on 13 December 2026, not released**\n\n| Point | What changed in PS5 Board Test |\n|---|---|\n| Test 28, a failed suspend | It warns when a suspend failed since boot, as bc250-bazzite does |\n| Test 26, its first line | It no longer says the PS5 has no cpufreq. The catalog and the wiki say the same |\n| Test 37, its texts | \"The PS5\" where it said \"the board\", and `vram.txt` named for the framebuffer check |\n| GPU load from `gpu_metrics` | bc250-bazzite's reading, four readings averaged, in hundredths of a percent, with its test. Not read on a PS5: the kernel's `gpu_busy_percent` comes first |\n\n**What Board Test needs from other apps**\n\nNothing stops the comparison of Board Test itself. Two of its parts lean on other apps.\n\n- Test 18 warns against the governor that PS5 GPU Manager installs (the comparison of BC-250 GPU Manager).\n- Test 21 and the Active CUs box report 36 CUs. What they should say after a CU unlock depends on PS5 CU Unlock\n  (the comparison of BC-250 CU Unlock).\n- A System score for the PS5 is dropped (owner, 13 December 2026), so nothing waits for it.\n\nThe numbers P2 to P5 are in the issue \"Compare with bc250-bazzite: what is not ported, and what only the PS5 has\" of PS5 Bazzite Suite."
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "name": "PS5 Upscaler Manager",
+   "description": "Deploy HelixSR (FSR 3.1 drop-in upscaler with DLSS-style networks) into games.",
+   "issues": [
+    {
+     "id": 65,
+     "text": "Compare with bc250-bazzite: BC-250 Upscaler Manager",
+     "tag": "Compare",
+     "note": "Checked 16-12-2026: the CHANGELOG has the design entry now, dated 06-12-2026.\n\nNothing records a try on a PS5. The CHANGELOG lacks the design entry of 5 December 2026, and the code has it\n\n**BC250 Bazzite:** BC-250 Upscaler Manager\n\n**PS5 Bazzite:** PS5 Upscaler Manager\n\n**Where:** `upscaler`\n\n**What it is:** Puts HelixSR into games\n\n**Design:** The same in code\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet."
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "name": "PS5 RPCS3 Manager",
+   "description": "Install RPCS3 for PS3 games, manage game libraries, and add games to Game Mode.",
+   "issues": [
+    {
+     "id": 60,
+     "text": "Compare with bc250-bazzite: BC-250 RPCS3 Manager",
+     "tag": "Compare",
+     "note": "As the comparison of BC-250 PCSX2 Manager\n\n**BC250 Bazzite:** BC-250 RPCS3 Manager\n\n**PS5 Bazzite:** PS5 RPCS3 Manager\n\n**Where:** `rpcs3`\n\n**What it is:** PS3 games with RPCS3\n\n**Design:** The same in code\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet."
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "name": "Remote Play",
+   "description": "Find, wake, and register PS4 and PS5 consoles on the network, and stream Remote Play.",
+   "issues": [
+    {
+     "id": 54,
+     "text": "Compare with bc250-bazzite: BC-250 PS Remote Play",
+     "tag": "Compare",
+     "note": "The PS5 is one step ahead with FFmpeg 7.1.6, which is not tried. Not verified are HEVC and a VA-API decoder on the PS5\n\n**BC250 Bazzite:** BC-250 PS Remote Play\n\n**PS5 Bazzite:** Remote Play\n\n**Where:** `consoles`, `remoteplay`\n\n**What it is:** PS4 and PS5 Remote Play\n\n**Design:** The same in code\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet."
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "name": "XBOX Remote Play",
+   "description": "Stream XBOX consoles or XBOX Cloud Gaming after signing in with a Microsoft account.",
+   "issues": [
+    {
+     "id": 53,
+     "text": "Compare with bc250-bazzite: BC-250 XB Remote Play",
+     "tag": "Compare",
+     "note": "The window's Wiki link opens the README, not the wiki chapter\n\n**BC250 Bazzite:** BC-250 XB Remote Play\n\n**PS5 Bazzite:** XBOX Remote Play\n\n**Where:** `clb`\n\n**What it is:** XBOX Remote Play and Cloud Gaming\n\n**Design:** The same in code\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet."
+    }
+   ]
+  },
+  {
+   "number": 6,
+   "name": "PS5 shadPS4 Manager",
+   "description": "Install shadPS4 for PS4 games, manage game libraries, and add games to Game Mode.",
+   "issues": [
+    {
+     "id": 61,
+     "text": "Compare with bc250-bazzite: BC-250 shadPS4 Manager",
+     "tag": "Compare",
+     "note": "Built, not tried on a PS5. See the issues \"Try the new emulator builds on a board\", \"Try the direct start and the Screen setting in the six emulator managers\" and \"The managers' own Settings are gone\"\n\n**BC250 Bazzite:** BC-250 shadPS4 Manager\n\n**PS5 Bazzite:** PS5 shadPS4 Manager\n\n**Where:** `shadps4`\n\n**What it is:** PS4 games with shadPS4\n\n**Design:** The same in code\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet."
+    }
+   ]
+  },
+  {
+   "number": 7,
+   "name": "PS5 DatStation",
+   "description": "Explore PlayStation console history, system versions, region codes, manuals, and news.",
+   "issues": [
+    {
+     "id": 55,
+     "text": "Compare with bc250-bazzite: Bazzite DatStation",
+     "tag": "Compare",
+     "note": "Nothing was found yet.\n\n**BC250 Bazzite:** Bazzite DatStation\n\n**PS5 Bazzite:** PS5 DatStation\n\n**Where:** `datstation`\n\n**What it is:** PlayStation history, guides and news\n\n**Design:** The same in code\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet."
+    }
+   ]
+  },
+  {
+   "number": 8,
+   "name": "PS5 PlayStation Quiz",
+   "description": "Play a PlayStation quiz against the clock, and keep your scores and trophies.",
+   "issues": [
+    {
+     "id": 19,
+     "text": "PlayStation Quiz, a better design",
+     "note": "Built 02-12-2026 in both suites, not released: the quiz moved out of DatStation into PS5 PlayStation Quiz and BC-250 PlayStation Quiz (key `quiz`). Iteration 2 built the same evening in both suites: no icon, name or Steam state at the top, a big PlayStation Quiz heading with a line under it, four tiles (Quick Quiz, Scores & Trophies, Music On/Off, Menu), black with the gaming blue, no mention of DatStation. More improvements come later.\n\nOwner, 02-12-2026: iteration 2 approved from a picture, \"drop Not in Steam\". One quiz at a time: Quick Quiz is off during a round and its results. Not tried on a board. The portal shows a new tile, so the wiki's Portal Tour needs a new recording or a stamp.\n\nSuite: BC-250, PS5."
+    },
+    {
+     "id": 56,
+     "text": "Compare with bc250-bazzite: BC-250 PlayStation Quiz",
+     "tag": "Compare",
+     "note": "Beta in both suites. Not tried on a PS5 (the issue \"PlayStation Quiz, a better design\")\n\n**BC250 Bazzite:** BC-250 PlayStation Quiz\n\n**PS5 Bazzite:** PS5 PlayStation Quiz\n\n**Where:** `quiz`\n\n**What it is:** A PlayStation quiz against the clock\n\n**Design:** The same in code\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet."
+    }
+   ]
+  },
+  {
+   "number": 9,
+   "name": "PS5 PPSSPP Manager",
+   "description": "Install PPSSPP for PSP games, manage game libraries, and add games to Game Mode.",
+   "issues": [
+    {
+     "id": 59,
+     "text": "Compare with bc250-bazzite: BC-250 PPSSPP Manager",
+     "tag": "Compare",
+     "note": "As the comparison of BC-250 PCSX2 Manager\n\n**BC250 Bazzite:** BC-250 PPSSPP Manager\n\n**PS5 Bazzite:** PS5 PPSSPP Manager\n\n**Where:** `ppsspp`\n\n**What it is:** PSP games with PPSSPP\n\n**Design:** The same in code\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet."
+    }
+   ]
+  },
+  {
+   "number": 10,
+   "name": "PS5 PCSX2 Manager",
+   "description": "Install PCSX2 for PS2 games, manage BIOS and game libraries, and add games to Game Mode.",
+   "issues": [
+    {
+     "id": 58,
+     "text": "Compare with bc250-bazzite: BC-250 PCSX2 Manager",
+     "tag": "Compare",
+     "note": "Built, not tried on a PS5. See the issues \"Try the new emulator builds on a board\", \"The files the new emulator builds write themselves\", \"Try the direct start and the Screen setting in the six emulator managers\" and \"The managers' own Settings are gone\". The wiki's \"tried on the board\" is the BC-250's text\n\n**BC250 Bazzite:** BC-250 PCSX2 Manager\n\n**PS5 Bazzite:** PS5 PCSX2 Manager\n\n**Where:** `pcsx2`\n\n**What it is:** PS2 games with PCSX2\n\n**Design:** The same in code\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet."
+    }
+   ]
+  },
+  {
+   "number": 11,
+   "name": "PS5 Vita3K Manager",
+   "description": "Install Vita3K for PS Vita games and add installed titles to Game Mode.",
+   "issues": [
+    {
+     "id": 15,
+     "text": "The files the new emulator builds write themselves",
+     "note": "Vita3K Manager's test file `config-4464.yml` is build 4377's `config.yml` with `fps-hack` replaced by `vblank-rate: 60`, the only key that changed in Vita3K's source. PCSX2 Manager's `pcsx2_defaults.ini` is the file PCSX2 2.8.2 wrote. Replace both with the files the new builds write at their first start.\n\n28-11-2026: the downloaded builds could not be started on the development machine. Start each once on a board with an empty settings folder and copy its file in.\n\nSuite: BC-250, PS5."
+    },
+    {
+     "id": 62,
+     "text": "Compare with bc250-bazzite: BC-250 Vita3K Manager",
+     "tag": "Compare",
+     "note": "As the comparison of BC-250 shadPS4 Manager. The PS5 is one build ahead (4594)\n\n**BC250 Bazzite:** BC-250 Vita3K Manager\n\n**PS5 Bazzite:** PS5 Vita3K Manager\n\n**Where:** `vita3k`\n\n**What it is:** PS Vita games with Vita3K\n\n**Design:** The same in code\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet."
+    }
+   ]
+  },
+  {
+   "number": 12,
+   "name": "PS5 Xenia Manager",
+   "description": "Install Xenia Canary for XBOX 360 games and add games to Game Mode.",
+   "issues": [
+    {
+     "id": 63,
+     "text": "Compare with bc250-bazzite: BC-250 Xenia Manager",
+     "tag": "Compare",
+     "note": "As the comparison of BC-250 shadPS4 Manager\n\n**BC250 Bazzite:** BC-250 Xenia Manager\n\n**PS5 Bazzite:** PS5 Xenia Manager\n\n**Where:** `xenia`\n\n**What it is:** XBOX 360 games with Xenia\n\n**Design:** The same in code\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet."
+    }
+   ]
+  },
+  {
+   "number": 13,
+   "name": "PS5 SFTP Manager",
+   "description": "Transfer files over SFTP and manage SSH servers on Bazzite hosts.",
+   "issues": [
+    {
+     "id": 68,
+     "text": "Compare with bc250-bazzite: BC-250 SFTP Manager",
+     "tag": "Compare",
+     "note": "The PS5 has more (P5-5)\n\n**BC250 Bazzite:** BC-250 SFTP Manager\n\n**PS5 Bazzite:** PS5 SFTP Manager\n\n**Where:** `sftp`\n\n**What it is:** Moves files over SFTP\n\n**Design:** The same in code\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet.\n\nThe numbers P2 to P5 are in the issue \"Compare with bc250-bazzite: what is not ported, and what only the PS5 has\" of PS5 Bazzite Suite."
+    }
+   ]
+  },
+  {
+   "number": 14,
+   "name": "PS5 Webcam Manager",
+   "description": "Use supported Sony PlayStation cameras as webcams on Bazzite.",
+   "issues": [
+    {
+     "id": 1,
+     "text": "The webcam app does not work in bazzite-console, it just does not show any picture."
+    },
+    {
+     "id": 69,
+     "text": "Compare with bc250-bazzite: BC-250 Webcam Manager",
+     "tag": "Compare",
+     "note": "One thing is missing. bc250-bazzite opens the folder after a screenshot is saved. The app says itself it is not validated on a PS5. Not measured is whether the PS5's USB needs Reduced bandwidth\n\n**BC250 Bazzite:** BC-250 Webcam Manager\n\n**PS5 Bazzite:** PS5 Webcam Manager\n\n**Where:** `webcam`\n\n**What it is:** The PS5 HD Camera as a webcam\n\n**Design:** The same in code\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet."
+    }
+   ]
+  },
+  {
+   "number": 15,
+   "name": "PS5 Controller Manager",
+   "description": "Manage DualSense and DualSense Edge controllers on Bazzite.",
+   "issues": [
+    {
+     "id": 67,
+     "text": "Compare with bc250-bazzite: BC-250 Controller Manager",
+     "tag": "Compare",
+     "note": "The app says itself it is not validated on a PS5. The firmware question promises a profile backup for every controller, and only an Edge has one. The idle-off service is installed only on request, where the BC-250 always has it\n\n**BC250 Bazzite:** BC-250 Controller Manager\n\n**PS5 Bazzite:** PS5 Controller Manager\n\n**Where:** `controller`\n\n**What it is:** DualSense battery, firmware and profiles\n\n**Design:** The same in code\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet."
+    }
+   ]
+  },
+  {
+   "number": 16,
+   "name": "PS5 SSD Check",
+   "description": "Inspect drive health and information exposed by Bazzite; run an optional filesystem speed test.",
+   "issues": [
+    {
+     "id": 46,
+     "text": "Compare with bc250-bazzite: BC-250 SSD Check",
+     "tag": "Compare",
+     "note": "The same code, with one thing missing. bc250-bazzite opens the folder after a screenshot is saved\n\n**BC250 Bazzite:** BC-250 SSD Check\n\n**PS5 Bazzite:** PS5 SSD Check\n\n**Where:** `ssd`\n\n**What it is:** The health of the SSDs\n\n**Design:** The same in code\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet."
+    }
+   ]
+  },
+  {
+   "number": 17,
+   "name": "PS5 System Overlay",
+   "description": "A small always-on-top window with the PS5's live CPU, GPU, memory, fan and temperature values.",
+   "issues": [
+    {
+     "id": 45,
+     "text": "Compare with bc250-bazzite: BC-250 System Overlay",
+     "tag": "Compare",
+     "note": "A real port. SoC, board and GPU limit in place of the BC-250's power, voltage and VRM rows (P3-1). The fan shows duty and mode\n\n**BC250 Bazzite:** BC-250 System Overlay\n\n**PS5 Bazzite:** PS5 System Overlay\n\n**Where:** `overlay`\n\n**What it is:** CPU, GPU, fan and temperatures on top\n\n**Design:** The same in code\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet.\n\nThe numbers P2 to P5 are in the issue \"Compare with bc250-bazzite: what is not ported, and what only the PS5 has\" of PS5 Bazzite Suite."
+    }
+   ]
+  },
+  {
+   "number": 18,
+   "name": "PS5 Fan Controller",
+   "description": "The PS5's temperatures and fan, and a thermal guard that warns, cools and shuts down cleanly at a critical temperature.",
+   "issues": [
+    {
+     "id": 20,
+     "text": "Compare ps5-hwcon-gui with PS5 Fan Controller",
+     "note": "The sysfs files it uses, and what it does that ours does not. Also `ps5-linux-utility`, alpha.\n\nFor the console developer board. The comparison is below.\n\nSuite: PS5.\n\n## 1. ps5-hwcon-gui against PS5 Fan Controller\n\nRead in [NotHavocc/ps5-hwcon-gui](https://github.com/NotHavocc/ps5-hwcon-gui) v2.0.0 (`ps5hwcon/backend.py`,\n`telemetry.py`, `common.py`), GPL-3.0, a PyQt6 window that runs as root. Ours: `apps/fan/fan_controller/guard.py`,\n`main_window.py`, `privileged.py`.\n\n**How theirs works, per feature [code]**\n\n- **Fan curve:** reads and writes `pwm1_auto_point1..8_temp`, `_pwm` and `pwm1_auto_point1_temp_hyst`, hyst first.\n  A write that returns EINVAL is retried after the others. `curve_reset` = 1 for the default.\n- **Fan mode:** writes `pwm1_enable` 0, 2 or 3, never mode 1 or `pwm1`. Mode 3 fails on the upstream driver.\n- **Target:** `target_temp` on older kernels. On a curve kernel a target becomes a curve: offsets −12, −8, −5, −2,\n  0, +2, +4, +6 °C at 10, 15, 22, 32, 45, 60, 80, 100 %, with stop 5 °C below the first point.\n- **Presets:** Quiet (the kernel default 50/60/65/70/75/80/85/87 °C), Balanced (stop 45; 50→15 % … 85→100 %),\n  Cool (stop 40; 45→15 % … 80→100 %), Full Speed.\n- **Thermal guard:** polls every 3 s on the hottest `k10temp`, threshold 80–100 °C (default 95), releases 10 °C\n  lower. Engages with `pwm1_enable` = 0. It runs inside the app.\n- **Overheat alarm:** `ps5_buzzer/beep` = 2, then 0.\n- **Outside the fan:** CPU and GPU governors and clock locks, CPU boost, the GPU thermal limit, CU unlock with\n  \"Apply Now\" (reloads amdgpu), `vram.txt` and `ttm.pages_limit`, zram, zswap, swap file, swappiness, LEDs, HDMI\n  link status and boot options, warm reboot through kexec.\n- **Dashboard:** samples every 2 s, keeps 10 minutes, exports CSV.\n- **Restore on Startup:** fan, governors, clocks, boost and LED, once per boot by `boot_id`.\n\n**What theirs does that ours does not**\n\n1. Editing the fan curve, with presets and a reset to the default.\n2. Choosing the fan mode by hand.\n3. A target temperature, as a file on old kernels or as a generated curve.\n4. Restoring the fan setting at every start.\n5. A beep on overheat.\n6. A 10-minute history with charts and CSV export.\n7. All sensors listed, including NVMe and Local4.\n8. Everything outside the fan.\n\n**What ours does that theirs does not:** the guard is a system service that works with no window open. It watches\nthe hottest of SoC, CPU and GPU. It has three limits, including a clean shutdown. Only a small helper runs as root.\n\n**Points for the owner's decision**\n\n- Items 1 to 3 touch only `ps5_fan` files, last until the next start, and have the kernel's 90 °C emergency above\n  them [code]. They change how the board runs.\n- Item 8 is mostly Quickfix or Boot Command Line territory, not the fan app.\n\nOther fan designs to compare: [siddharthsaini/ps5-linux-fan-manager](https://github.com/siddharthsaini/ps5-linux-fan-manager)\n(a userspace loop on one target), fragtion's `ps5-fan` (a target as a shifted curve) and abrocoma's `quiet-fan.sh`\n(55/60/65/70/75/80/85/88 °C → 5/16/31/48/67/120/190/255)."
+    },
+    {
+     "id": 21,
+     "text": "Read ps5-linux-tools",
+     "note": "The boost and fan tools of the ps5-linux organization, for the interfaces they use. For the fan app.\n\nFor the console developer board. The comparison is below.\n\nSuite: PS5.\n\n## 2. ps5-linux/ps5-linux-tools\n\n[ps5-linux/ps5-linux-tools](https://github.com/ps5-linux/ps5-linux-tools), no license file [code]:\n\n- `ps5_control --fan on|off|max` sends the `/dev/icc` servo ioctl with 1, 0 or 3. `--boost on|off` sends the\n  `/dev/mp1` ioctls. It reads nothing back.\n- `ps5fan.service` and `ps5boost.service` are oneshot units that run it at start and stop.\n\nWhat this means for the fan app:\n\n- The boost needs no sysfs file. Python can send it with `fcntl.ioctl`, as deck's `ps5-perf` does with 0x4d01 and\n  0x4d02 [code].\n- The `/dev/icc` pattern and the hwmon curve are two controls of the same fan. `ps5fan.service` next to the hwmon\n  curve is worth a warning line in Board Test 57."
+    },
+    {
+     "id": 41,
+     "text": "Compare with bc250-bazzite: BC-250 Fan Control",
+     "tag": "Compare",
+     "note": "A real port to `ps5_fan`. No fan speed and no stopped-fan alarm, as `ps5_fan` reports no RPM (measured). Open: editing the curve, the fan mode and a target temperature, which neither suite has (the issues \"Compare ps5-hwcon-gui with PS5 Fan Controller\" and \"Read ps5-linux-tools\"). Not tried next to the `ps5fan` service\n\n**BC250 Bazzite:** BC-250 Fan Control\n\n**PS5 Bazzite:** PS5 Fan Controller\n\n**Where:** `fan`\n\n**What it is:** The fan and a thermal guard\n\n**Design:** The same in code\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet."
+    }
+   ]
+  },
+  {
+   "number": 19,
+   "name": "PS5 Compute Units",
+   "description": "See which compute units of the GPU run and which are locked.",
+   "issues": [
+    {
+     "id": 39,
+     "text": "Compare with bc250-bazzite: BC-250 CU Unlock",
+     "tag": "Compare",
+     "note": "Writing the CU registers on a running GPU hung it on our PS5 on 13 December 2026, so the test and the unlock are gone. The kernel's own `amdgpu.ps5_cu_unlock=3` turns the locked CUs on at boot, set by GPU CU Unlock in PS5 Quickfix. Our PS5 runs 40 of 40 CUs with it (measured 13 December 2026). The app reads the driver's count without a password and the masks with umr. The script no longer asks for `1002:13fe`. A Read with umr in the new window has not run yet. The window's design waits for the owner's OK.\n\n**BC250 Bazzite:** BC-250 CU Unlock\n\n**PS5 Bazzite:** PS5 Compute Units\n\n**Where:** `compute`\n\n**What it is:** The BC-250's tests and applies a GPU CU unlock. The PS5's shows which CUs run and which are locked\n\n**Design:** Its own since 13 December 2026. Not released\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet.\n\n### CU Unlock\n\nGone through on 13 December 2026. Not settled: the owner decides on the open points at the end.\n\n| | BC250 lines | PS5 lines | Difference |\n|---|---|---|---|\n| CU Unlock, scripts and window code | 4809 | 4893 | +84 |\n\n**The files**\n\n| File | BC250 lines | PS5 lines | Difference |\n|---|---|---|---|\n| `ps5-cu-bisect.sh` | 796 | 865 | +69 |\n| `ps5-cu-unlock.sh` | 240 | 248 | +8 |\n| `install.sh` | 96 | 96 | 0 |\n| `cu_bisect/__init__.py` | 21 | 21 | 0 |\n| `cu_bisect/__main__.py` | 65 | 65 | 0 |\n| `cu_bisect/cu_map.py` | 86 | 86 | 0 |\n| `cu_bisect/design.py` | 44 | 44 | 0 |\n| `cu_bisect/gate.py` | 149 | 149 | 0 |\n| `cu_bisect/help_page.py` | 105 | 105 | 0 |\n| `cu_bisect/main_window.py` | 1540 | 1547 | +7 |\n| `cu_bisect/notify.py` | 25 | 25 | 0 |\n| `cu_bisect/options.py` | 53 | 53 | 0 |\n| `cu_bisect/progress.py` | 351 | 351 | 0 |\n| `cu_bisect/results.py` | 111 | 111 | 0 |\n| `cu_bisect/resume.py` | 56 | 56 | 0 |\n| `cu_bisect/runner.py` | 100 | 100 | 0 |\n| `cu_bisect/session.py` | 192 | 192 | 0 |\n| `cu_bisect/share.py` | 284 | 284 | 0 |\n| `cu_bisect/widgets.py` | 495 | 495 | 0 |\n\nBoth sides have the same 13 test files. The PS5 has one more since 13 December 2026, `test_ps5_scan.py`.\n\n**The logic**\n\nThe PS5 copy was bc250-bazzite's code with the names changed. Since 13 December 2026 the scan is written for the\nPS5, see \"Done on 13 December 2026, not released\" below. The table shows the code as it was compared.\n\n| Part | What the code does | On the PS5 |\n|---|---|---|\n| The GPU check | Both scripts ask for GPU `1002:13fe` and stop without it | Our PS5 has `1002:13fb` (measured), so both scripts stop |\n| The method | Writes three registers with `umr`, while the system runs: `CC_GC_SHADER_ARRAY_CONFIG`, `SPI_PG_ENABLE_STATIC_WGP_MASK` and `RLC_PG_ALWAYS_ON_WGP_MASK` | The PS5's kernel writes the same three registers itself, with `amdgpu.ps5_cu_unlock` in `cmdline.txt` (read in the kernel patch of our kernel). `umr` as it is does not know the PS5's GPU (measured, open point 1) |\n| The layout | 2 shader engines of 2 arrays, 5 WGPs of 2 CUs each, 40 CUs | The same layout: the kernel logs \"SE 2, SH per SE 2, CU per SH 10\" (measured) |\n| The start | 24 CUs on, so 8 WGPs to test. The start comes from the SPI masks | 36 CUs on, so 2 WGPs to test (measured). The PS5's SPI masks are all `0xffff`, so the start has to come from CC |\n| One WGP at a time | Tests each locked WGP on its own, then the chosen count as a whole | The kernel's switch knows only all WGPs, or all of the first array. It has no mask for one WGP |\n| A restart per attempt | `systemctl reboot`, and the test goes on after the login | A restart of the PS5 goes through the loader, or through our image's kexec. Not tried with the test |\n| The governor | Reads the governor's ceiling and advises 1500 MHz for the test | The PS5 has no such governor. Its clock is `ps5-gpufreq` |\n| The GPU clock | Reads `pp_dpm_sclk` | The PS5's `amdgpu` has no `pp_dpm_sclk`. The clock is in `ps5-gpufreq` |\n| Installing `umr` | Says `rpm-ostree install umr` | A flattened PS5 image uses `dnf` |\n| The unlock at boot | A systemd service repeats the writes with `umr` at every boot | The same would work only if `umr` works. The kernel's own switch is the other way |\n| The texts | 24 CUs stock, 24, 32 or 40 to choose, \"the board\" | The wiki and `apps.toml` carry the same BC-250 numbers |\n| Results, share, load | The same code | Not tied to the hardware |\n\n**The kernel's own unlock**\n\nRead in the patch our kernel 7.3.3 is built from. Not tried on our PS5.\n\n| Value of `amdgpu.ps5_cu_unlock` | What the kernel does at the start of the driver |\n|---|---|\n| 0, the default | Nothing. Our PS5 runs this (measured) |\n| 1 | Writes the three registers of the first array, reads them back, puts them back and logs the values |\n| 2 | Unlocks every WGP of the first array |\n| 3 | Unlocks every WGP of all four arrays |\n| 4 | As 1, for all four arrays |\n\nThe kernel also has `amdgpu.disable_cu`, which turns single CUs off. Read in the code only: it is applied in the\nsame function, after the unlock. Whether 3 together with `disable_cu` leaves one WGP out is not tried.\n\n**The design**\n\nThe same since 13 December 2026, not released. The design of 3 December 2026 was copied from bc250-bazzite:\n`widgets.py`, `design.py`, `share.py` and the two tests of it. The three round symbols and the lines of `#333333`\nare now as in bc250-bazzite. The pictures of the two windows show no difference.\n\n**Done on 13 December 2026, not released**\n\nThe first step of the port: everything up to and including the scan. No register is written.\n\n| Part | What changed in the PS5 app |\n|---|---|\n| The GPU check | `ps5-cu-bisect.sh` looks for `1002:13fb` |\n| Reading with `umr` | The script tries `umr` as it is. If that fails it has root make a corrected copy of `umr`'s database in `/run` and reads with that. It finds the block name itself |\n| The start | The live masks are SPI without the WGPs that CC marks inactive. Our PS5's readings give `0x1f,0x0f,0x1f,0x0f`, 36 CUs |\n| The GPU clock | The scan shows the ceiling of `ps5-gpufreq`. The governor's file is gone from the script |\n| Installing `umr` | Says `dnf` on an image without `rpm-ostree` |\n| After the scan | The script stops before the first step that writes. `ps5-cu-unlock.sh` writes and installs nothing. The window says the test steps are not adapted to the PS5 yet and offers no test |\n\nThe app's 164 tests pass, six of them new. The scan ran on our PS5 on 13 December 2026, from a terminal\n(measured): masks `0x1f,0x0f,0x1f,0x0f`, 36 CUs, read with the corrected copy, block `gfx1010`, clock ceiling\n2230 MHz. The window is seen in a picture, filled with those masks. The scan is not run from the window yet.\n\n**Open points for the owner**\n\n| # | Point | What is known |\n|---|---|---|\n| 1 | Can `umr` read the three registers on the PS5 | Yes, measured on 13 December 2026, with a corrected copy of `umr`'s list. `umr` as packaged does not know the PS5's GPU, and its list lacks one file. The readings: 36 CUs run. Two WGPs are locked, WGP4 of SE0.SH1 and WGP4 of SE1.SH1. They are marked in `CC_GC_SHADER_ARRAY_CONFIG` only. `SPI_PG_ENABLE_STATIC_WGP_MASK` is `0xffff` on every array, where the BC-250 has `0x07`. The GPU block's name is `gfx1010`, where the scripts say `gfx1013`. Not measured: whether `umr` can write them. All readings are in the image's `docs/cu-unlock.md` |\n| 2 | The way to unlock | With `umr`, as on the BC-250: one WGP at a time, while the system runs, and the app stays close to bc250-bazzite's. Or with the kernel's switch: no `umr`, but all or nothing and a restart for every change. To decide on the answer of point 1 |\n| 3 | The texts, the wiki and `apps.toml` | Partly done on 13 December 2026: the wiki's box, a note on top of the chapter, the summary, `apps.toml` and the website's line say that the PS5 version only scans. The rest of the chapter still has the BC-250's 24 CUs and 8 WGPs. After point 2 |\n| 4 | The restart between attempts | How the test goes on after a restart of the PS5. After point 2 |\n| 5 | Steam's autostart during a test, and the results file | the issues \"The unlock apps turn off Steam's autostart during a test\" and \"Back up and put back the unlock tests' results\". Built in both suites, and the same code |\n\n**What CU Unlock needs from other apps**\n\n- PS5 GPU Manager (the comparison of BC-250 GPU Manager): the test wants the GPU clock held down. On the PS5 that is `ps5-gpufreq`, which GPU Manager\n  does not handle yet. `ps5-gpufreq` has a `max_freq` file (measured), which a test script can write with root, so\n  this does not stop the port.\n- PS5 Board Test (the comparison of BC-250 Board Test): its test 21 and its Active CUs box must show the count after an unlock. The helper for the\n  live count is still in its script (open point 3 there).\n  Measured on 13 December 2026 with the unlock on: the kernel reports `active_cu_number 40`. Test 21 calls 36 the\n  full configuration and warns on any other count, so it needs the unlocked count as a good result.\n- PS5 Quickfix's Boot Command Line (P5-2) and PS5 Memory Manager already edit `cmdline.txt` with a backup. The\n  kernel's switch would go the same way.\n\nThe numbers P2 to P5 are in the issue \"Compare with bc250-bazzite: what is not ported, and what only the PS5 has\" of PS5 Bazzite Suite."
+    }
+   ]
+  },
+  {
+   "number": 20,
+   "name": "PS5 Cores and Threads",
+   "description": "See the CPU's cores and threads, and test each core under load.",
+   "issues": [
+    {
+     "id": 12,
+     "text": "The unlock apps turn off Steam's autostart during a test",
+     "tag": "Looks finished",
+     "note": "Nothing is left to build on the PS5. PS5 Compute Units has no test since 13-12-2026, and the test of PS5 Cores and Threads runs in one boot, without a restart.\n\nBC-250 CU Unlock and BC-250 Core Unlock turn off Steam's autostart when a test starts. They turn it back on when the test is done. A restart during the test then comes up without Steam.\n\nOwner, 27-11-2026: the apps do it themselves while testing. Decided: autostart comes back on when the test finishes or is stopped, and a running Steam is closed when the test starts. Autostart that was off before stays off. Game Mode has no autostart to turn off. The Start question gets one line more, so show a picture first. Build after the CU write test on board 1. Both suites.\n\nSuite: BC-250, PS5."
+    },
+    {
+     "id": 13,
+     "text": "Back up and put back the unlock tests' results",
+     "tag": "Looks finished",
+     "note": "Nothing is left to build on the PS5. The unlock tests are gone since 13-12-2026, so a fresh install has no unlock to put back. PS5 Cores and Threads still shares its results, and **Load** is gone.\n\nCU Unlock and Core Unlock save their test results to one file and read such a file back. A fresh install then needs no new test, only Install and a restart. Also a way back from a passed combined test to the choice of the count, without **Start over**.\n\nOwner, 27-11-2026. The results are plain files in `~/.local/share/<prefix>-cu-bisect/` and `~/.local/share/<prefix>-cores-bisect/`. Nothing in them is tied to the install. They belong to one chip, so the file must not go to another board. Owner, 28-11-2026: the file is shared through a share feature, to Google Drive or any other service. Owner, 29-11-2026: no MAC fingerprint. The file's name carries the computer name, and **Load** asks with this board's name. The file is one plain JSON text file with one sha256 (owner chose this over a .tar.gz). Built 29-11-2026 in CU Unlock and Core Unlock, both suites, not released (picture approved): a share symbol right of the refresh symbol opens KDE's share list in `plasmawindowed`, and a blue **Load** pill on step 1 while there are no results. Tried on board 1's real CU results (pack and load into a spare folder). Not tried: the share list itself on a board, Google Drive through it, and a load after a fresh install. Built 29-11-2026 in CU Unlock, both suites, not released (picture approved): the way back from a passed combined test, an **Other count** pill with **Back**. Core Unlock has no count to choose. Not tried on a board. Owner, 02-12-2026: the share list lost a row's background and text under the mouse, was too wide, Google Drive must open Google Drive, and the file needs no logs. Built 02-12-2026 in CU Unlock and Core Unlock, both suites, not released: Plasma's own buttons on an opaque background, the window as wide as its rows, a **Google Drive** row that opens drive.google.com in the browser in place of KDE's upload, and a file with only the results. A file with logs from before still loads. Not tried: the hover by the owner. Hand copies of both boards' results of 27-11-2026 are in `~/Documents/unlock-results/` on board 1.\n\nSuite: BC-250, PS5."
+    },
+    {
+     "id": 23,
+     "text": "PS5 Compute Units and PS5 Cores and Threads, what is left after the release",
+     "note": "Compute Units: a **Read with umr** from the window (it asks the password), not run yet. Cores and Threads: a full test (27 attempts, about 4 h 50 min at the defaults; only the control and core 3 ran, 60 s each, 13-12-2026), and its installer still copies to `/opt` with sudo where the rule says the home folder. The Portal Tour is the owner's.\n\nMoved from the image's `DEV.md` on 15-12-2026. Both were built 13-12-2026 (log in the comparison of BC-250 CU Unlock and the comparison of BC-250 Core Unlock) and are released as `ps5-compute-v4.1.0` and `ps5-cores-v4.1.0`.\n\nSuite: PS5."
+    },
+    {
+     "id": 40,
+     "text": "Compare with bc250-bazzite: BC-250 Core Unlock",
+     "tag": "Compare",
+     "note": "The PS5 runs 8 cores and 16 threads already (measured), so the unlock is gone. The map of the cores and the test per core stay. The script no longer asks for `1002:13fe`. It tests all cores together, then each core alone, in one boot. Tried on our PS5 on 13 December 2026 with one 60 s round of the control and of core 3. A full test has not run yet. The window's design waits for the owner's OK.\n\n**BC250 Bazzite:** BC-250 Core Unlock\n\n**PS5 Bazzite:** PS5 Cores and Threads\n\n**Where:** `cores`\n\n**What it is:** The BC-250's tests the 8-core unlock. The PS5's shows the cores and threads and tests each core\n\n**Design:** Its own since 13 December 2026. Not released\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet."
+    }
+   ]
+  },
+  {
+   "number": 21,
+   "name": "PS5 GPU Manager",
+   "description": "Manage the cyan-skillfish GPU governor, with tuning, safe points, profiles and backups.",
+   "issues": [
+    {
+     "id": 38,
+     "text": "Compare with bc250-bazzite: BC-250 GPU Manager",
+     "tag": "Compare",
+     "note": "A renamed copy. It manages the cyan-skillfish governor, which is not installed on the PS5, and PS5 Board Test's test 18 warns against it. The sweep asks for GPU `1002:13fe` and stops. Our PS5 has `1002:13fb` (measured). Nothing reads the PS5's own `ps5-gpufreq`. A port needs a part for `ps5-gpufreq` and `ps5_gpufreq.temp_limit`\n\n**BC250 Bazzite:** BC-250 GPU Manager\n\n**PS5 Bazzite:** PS5 GPU Manager\n\n**Where:** `gpu`\n\n**What it is:** Manages the GPU governor, with a sweep script\n\n**Design:** The same in code\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet."
+    }
+   ]
+  },
+  {
+   "number": 22,
+   "name": "PS5 CEC Manager",
+   "description": "Turn the TV on and off with the PS5, switch its input and use its remote, over HDMI-CEC.",
+   "issues": [
+    {
+     "id": 28,
+     "text": "PS5 CEC Manager: the waking press can send the board back to sleep",
+     "note": "In `apps/cec/cec_manager/button.py`, call `tick()` before the presses in `loop()`, with a test in `apps/cec/tests/test_button.py`, then a CEC Manager release.\n\nSeen 06-12-2026 on kernel 7.3.3 after a sleep CEC Manager did not start (`systemctl suspend`): the wake press came through 0.3 s after the resume and `IGNORE_AFTER_RESUME` was not armed yet. Cause and log: `ps5-bazzite-image/docs/cec.md`. See the comparison of BC-250 CEC Manager.\n\nSuite: PS5."
+    },
+    {
+     "id": 43,
+     "text": "Compare with bc250-bazzite: BC-250 CEC Manager",
+     "tag": "Compare",
+     "note": "A real port to the kernel's `ps5-cec`. The boot service and the converter workaround are left out (P3-3, P4-3). The PS5 has the Power button more (P5-4). Open are the wake-press bug in `cec.md` of the image, and the image's `ps5-cec-tv` next to it\n\n**BC250 Bazzite:** BC-250 CEC Manager\n\n**PS5 Bazzite:** PS5 CEC Manager\n\n**Where:** `cec`\n\n**What it is:** Controls the TV over HDMI-CEC\n\n**Design:** The same in code\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet.\n\nThe numbers P2 to P5 are in the issue \"Compare with bc250-bazzite: what is not ported, and what only the PS5 has\" of PS5 Bazzite Suite."
+    }
+   ]
+  },
+  {
+   "number": 23,
+   "name": "PS5 Bluetooth Manager",
+   "description": "Pair your Bluetooth keyboard, mouse and controllers at boot, with no USB keyboard or mouse needed.",
+   "issues": [
+    {
+     "id": 2,
+     "text": "Service to disconnect the controller after ten minutes. Notification when controller is disconnected. Battery icon percentage in Bluetooth window."
+    },
+    {
+     "id": 34,
+     "text": "A controller paired in both systems may loop with the image's importer",
+     "note": "A code path to check, not a known failure.\n\n- **Bluetooth import loop.** The image has the `ps5-bt-sync` importer: at each boot it merges the PS5 system's\n  pairings into Linux's, and a differing key is replaced by the PS5 system's. `apps/bluetooth/ps5_bluetooth/boot.py`\n  removes and re-pairs a listed device that refuses its pairing twice. For a controller paired in both systems this\n  may loop. Inferred from the code, not tested. A try needs a DualSense paired in both systems."
+    },
+    {
+     "id": 44,
+     "text": "Compare with bc250-bazzite: BC-250 Bluetooth Manager",
+     "tag": "Compare",
+     "note": "The same code. Not tested is a controller paired in both systems, next to the image's `ps5-bt-sync`. It was read in the code, see the issue \"A controller paired in both systems may loop with the image's importer\"\n\n**BC250 Bazzite:** BC-250 Bluetooth Manager\n\n**PS5 Bazzite:** PS5 Bluetooth Manager\n\n**Where:** `btpair`, `bluetooth`\n\n**What it is:** Pairs Bluetooth devices at boot\n\n**Design:** The same in code\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet."
+    }
+   ]
+  },
+  {
+   "number": 24,
+   "name": "PS5 Quickfix",
+   "description": "Small quickfixes for one job each: Board Test's optional tools, MangoHud's config, the memory map, the journal, Ethernet First and the boot command line. Always installed.",
+   "issues": [
+    {
+     "id": 25,
+     "text": "GPU CU Unlock takes over the CU switch from the image",
+     "note": "The owner runs `sudo ps5-cu-switch off` once (the image's script, `ps5-bazzite-image/local-ps5/`), then **Turn on** in PS5 Quickfix's GPU CU Unlock, so the quickfix owns `amdgpu.ps5_cu_unlock=3` on `cmdline.txt`. After that the image drops `local-ps5/ps5-cu-switch` and its docs.\n\nThe unlock is on since 13-12-2026 21:14 through the image's script. Not seen yet: a boot through the loader with the line (40 CUs expected), and \"off\" with a full restart (36 expected; a kexec restart keeps the GPU's mask registers).\n\nSuite: PS5."
+    },
+    {
+     "id": 47,
+     "text": "Compare with bc250-bazzite: BC-250 Quickfix",
+     "tag": "Compare",
+     "note": "A real port. It edits `cmdline.txt` where the BC-250 uses `rpm-ostree kargs`. Its quickfixes are the rows below. Open: it still offers `lm_sensors` (the issue \"Test 22 and Quickfix: lm-sensors may power the PS5 off\")\n\n**BC250 Bazzite:** BC-250 Quickfix\n\n**PS5 Bazzite:** PS5 Quickfix\n\n**Where:** `quickfix`\n\n**What it is:** Small windows for one job each\n\n**Design:** The same in code. The window of Boot Command Line is the PS5's own\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet."
+    }
+   ]
+  },
+  {
+   "number": 25,
+   "name": "PS5 Quickfix: Quickfix",
+   "description": "The optional tools Board Test's tests use: which are there, and their installer.",
+   "issues": [
+    {
+     "id": 48,
+     "text": "Compare with bc250-bazzite: Quickfix",
+     "tag": "Compare",
+     "note": "Knows `dnf` on a flattened image\n\n**BC250 Bazzite:** Quickfix\n\n**PS5 Bazzite:** Quickfix\n\n**Where:** `quickfix`\n\n**What it is:** Installs the tools the apps use\n\n**Design:** The same in code\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet."
+    }
+   ]
+  },
+  {
+   "number": 26,
+   "name": "PS5 Quickfix: MangoHud Config",
+   "description": "Open or create MangoHud's config, edit and save it; turn on the FPS log Board Test reads.",
+   "issues": [
+    {
+     "id": 49,
+     "text": "Compare with bc250-bazzite: MangoHud Config",
+     "tag": "Compare",
+     "note": "Nothing was found yet.\n\n**BC250 Bazzite:** MangoHud Config\n\n**PS5 Bazzite:** MangoHud Config\n\n**Where:** `quickfix`\n\n**What it is:** Edits MangoHud's config and its FPS log\n\n**Design:** The same in code\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet."
+    }
+   ]
+  },
+  {
+   "number": 27,
+   "name": "PS5 Quickfix: Game Memory Map",
+   "description": "Raise vm.max_map_count, the number of memory areas a game may map.",
+   "issues": [
+    {
+     "id": 50,
+     "text": "Compare with bc250-bazzite: Game Memory Map",
+     "tag": "Compare",
+     "note": "Nothing was found yet.\n\n**BC250 Bazzite:** Game Memory Map\n\n**PS5 Bazzite:** Game Memory Map\n\n**Where:** `quickfix`\n\n**What it is:** Raises `vm.max_map_count`\n\n**Design:** The same in code\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet."
+    }
+   ]
+  },
+  {
+   "number": 28,
+   "name": "PS5 Quickfix: Persistent Journal",
+   "description": "Keep the system journal on the disk, so the logs of a boot that crashed can be read after it.",
+   "issues": [
+    {
+     "id": 51,
+     "text": "Compare with bc250-bazzite: Persistent Journal",
+     "tag": "Compare",
+     "note": "Nothing was found yet.\n\n**BC250 Bazzite:** Persistent Journal\n\n**PS5 Bazzite:** Persistent Journal\n\n**Where:** `quickfix`\n\n**What it is:** Keeps the system journal on the disk\n\n**Design:** The same in code\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet."
+    }
+   ]
+  },
+  {
+   "number": 29,
+   "name": "PS5 Quickfix: Ethernet First",
+   "description": "Turn the Wi-Fi off while a network cable is connected, and on again when the cable is gone.",
+   "issues": []
+  },
+  {
+   "number": 30,
+   "name": "PS5 Quickfix: Boot Command Line",
+   "description": "Edit cmdline.txt, the kernel command line the PS5 loader starts Linux with.",
+   "issues": []
+  },
+  {
+   "number": 31,
+   "name": "PS5 Quickfix: Bluetooth ERTM On",
+   "description": "Turn on Bluetooth's ERTM mode, which sending files over Bluetooth needs (bluetooth.disable_ertm=0).",
+   "issues": [
+    {
+     "id": 52,
+     "text": "Compare with bc250-bazzite: Bluetooth ERTM On",
+     "tag": "Compare",
+     "note": "Written to `cmdline.txt`\n\n**BC250 Bazzite:** Bluetooth ERTM On\n\n**PS5 Bazzite:** Bluetooth ERTM On\n\n**Where:** `quickfix`\n\n**What it is:** `bluetooth.disable_ertm=0`\n\n**Design:** The same in code\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet."
+    }
+   ]
+  },
+  {
+   "number": 32,
+   "name": "PS5 Password Manager",
+   "description": "Makes a random password of 8 or 15 characters with a capital letter, a small letter, a number and a special character, and keeps it nowhere.",
+   "issues": [
+    {
+     "id": 57,
+     "text": "Compare with bc250-bazzite: BC-250 Password Manager",
+     "tag": "Compare",
+     "note": "Nothing was found yet.\n\n**BC250 Bazzite:** BC-250 Password Manager\n\n**PS5 Bazzite:** PS5 Password Manager\n\n**Where:** `password`\n\n**What it is:** Makes a random password, keeps none\n\n**Design:** The same in code\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet."
+    }
+   ]
+  },
+  {
+   "number": 33,
+   "name": "PS5 Screen Manager",
+   "description": "CPU, GPU, memory, fan and temperatures on a Turzx USB IPS screen (Turing Smart Screen 3.5\").",
+   "issues": [
+    {
+     "id": 35,
+     "text": "Screen Manager reads the fan's firmware every second",
+     "note": "A code path to check, not a known failure.\n\n- **Turing Screen polling.** The `ps5_fan` temperatures and duty are firmware (ICC) requests. Turing Screen reads\n  them every second, for hours. Issue #76 and panel-de-control's caching (one read at a time, duty cached 10 s)\n  point at ICC reads as a place to be careful."
+    },
+    {
+     "id": 66,
+     "text": "Compare with bc250-bazzite: BC-250 Screen Manager",
+     "tag": "Compare",
+     "note": "A real port, with 12 tiles where the BC-250 has 16. No power and VRM tiles (P3-1). SoC temperature and fan duty are added. To watch is that it reads `ps5_fan` every second, a lead, see the issue \"Screen Manager reads the fan's firmware every second\"\n\n**BC250 Bazzite:** BC-250 Screen Manager\n\n**PS5 Bazzite:** PS5 Screen Manager\n\n**Where:** `turing`\n\n**What it is:** System values on a Turzx USB screen\n\n**Design:** The same in code\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet.\n\nThe numbers P2 to P5 are in the issue \"Compare with bc250-bazzite: what is not ported, and what only the PS5 has\" of PS5 Bazzite Suite."
+    }
+   ]
+  },
+  {
+   "number": 34,
+   "name": "PS5 KytyPS5 Manager",
+   "description": "PS5 games with the KytyPS5-Native emulator. It sets up a tested KytyPS5-Native release, checks what the emulator needs from the board, finds your games and adds them to Steam.",
+   "issues": [
+    {
+     "id": 16,
+     "text": "KytyPS5 Manager, the next iteration",
+     "note": "Trying the KytyPS5 Manager that was built on 28-11-2026 on the boards. No Settings of the app's own: KytyPS5 settings, which opens KytyPS5-Native's own window, is enough (owner, 28-11-2026).\n\nOwner, 28-11-2026. The first version is built in both suites (key `kytyps5`) and not released. Its name carries the device prefix (BC-250 KytyPS5 Manager, PS5 KytyPS5 Manager), and it installs KytyPS5-Native 2026-12-02-9782895 (moved on 03-12-2026, see the issue \"Try the new emulator builds on a board\"). The owner tests it and comes back with improvements. Decided on 27-11-2026: the app only reads the memory settings, it does nothing with the screen, it is not marked as changing the board, and the emulator's GPU helper `kyty-lodhw` is an option behind its own pill. Not tried yet: a game started from its Steam shortcut (`--fullscreen --game`), the GPU helper, and whether the helper leaves the CU unlock's masks alone (read them before, during and after a game). On the board, ASTRO BOT ran only from the emulator's own window. The emulator is not tried on PlayStation 5 hardware. Built 28-11-2026 23:21 in both suites, not released (picture approved): Start game starts a game directly (systemd-run scope, no terminal as input), Start in Steam through Steam, Memory cards opens the save folder, and the version pill opens the version manager with the releases and nightly builds. Also built 21:00, not tried on a board: a game from its Steam shortcut now gets the screen resolution and full screen of KytyPS5-Native's own settings (`Kyty.ini`), so with full screen off it opens in a window. Old shortcuts need **Update Steam**. To check: a game started inside KytyPS5-Native's own window keeps its saves in `~/.local/share/<prefix>-kytyps5/emulator/current` (seen on board 1, 28-11-2026), and **Uninstall** deletes that folder without the keep page (CLAUDE.md rule 51). The start of ASTRO's PLAYROOM from that window at 20:50 ended after about 5 seconds. Its output went to a terminal that closed, and the system log has no crash or out-of-memory line. A new tile shows in the portal, so the wiki's Portal Tour needs a new recording or a stamp (`tools/record-tour.sh --wiki` or `tools/portal_tour.py --stamp`). A window change needs a picture first.\n\nSuite: BC-250, PS5."
+    },
+    {
+     "id": 64,
+     "text": "Compare with bc250-bazzite: BC-250 KytyPS5 Manager",
+     "tag": "Compare",
+     "note": "Missing: the Screen setting column of 1 December 2026 and its wiki section. The memory check uses the BC-250's values and says so in the window. The emulator was never run on a PS5 (the issue \"KytyPS5 Manager, the next iteration\")\n\n**BC250 Bazzite:** BC-250 KytyPS5 Manager\n\n**PS5 Bazzite:** PS5 KytyPS5 Manager\n\n**Where:** `kytyps5`\n\n**What it is:** PS5 games with KytyPS5\n\n**Design:** The same in code\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet."
+    }
+   ]
+  },
+  {
+   "number": 35,
+   "name": "PS5 Memory Manager",
+   "description": "The VRAM split in the loader's vram.txt, with the GTT, TTM limit and swap layout that go with it.",
+   "issues": [
+    {
+     "id": 42,
+     "text": "Compare with bc250-bazzite: BC-250 Memory Manager",
+     "tag": "Compare",
+     "note": "A real port. The split is `vram.txt` of the loader, where the BC-250 has CMOS. The profiles' values are the BC-250's and are not tested on a PS5. The emulator profile's three driver options are not tested either\n\n**BC250 Bazzite:** BC-250 Memory Manager\n\n**PS5 Bazzite:** PS5 Memory Manager\n\n**Where:** `vram`\n\n**What it is:** The VRAM split, GTT and swap\n\n**Design:** The same in code\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet."
+    }
+   ]
+  },
+  {
+   "number": 36,
+   "name": "Nexus Dashboard for PS5",
+   "description": "One door to the tools for working on the suite. Its tiles start the development apps of the checkout.",
+   "issues": [
+    {
+     "id": 3,
+     "text": "App to test the ui tester app like a user would use it."
+    },
+    {
+     "id": 4,
+     "text": "A tool to write the release notes in CHANGELOG.md and set the date time correctly there. View and edit the CHANGELOG.md. Check the file and fix it if it is incorrect."
+    },
+    {
+     "id": 79,
+     "text": "Compare with bc250-bazzite: Nexus Dashboard for BC-250",
+     "tag": "Compare",
+     "note": "Nothing was found yet.\n\n**BC250 Bazzite:** Nexus Dashboard for BC-250\n\n**PS5 Bazzite:** Nexus Dashboard for PS5\n\n**Where:** `dev/dash`\n\n**What it is:** One door to the development apps\n\n**Design:** The same in code\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet."
+    },
+    {
+     "id": 80,
+     "text": "Compare with bc250-bazzite: Test local apps",
+     "tag": "Compare",
+     "note": "Nothing was found yet.\n\n**BC250 Bazzite:** Test local apps\n\n**PS5 Bazzite:** Test local apps\n\n**Where:** `dev/dash`\n\n**What it is:** Starts the portal and the apps from the checkout\n\n**Design:** The same in code\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet."
+    }
+   ]
+  },
+  {
+   "number": 37,
+   "name": "Nexus Dashboard for PS5: Portal video tour",
+   "description": "Records the portal's video tour from the checkout. It runs about three minutes, with a voice and music, at 1080p or 4K.",
+   "issues": [
+    {
+     "id": 5,
+     "text": "A video tour of the Nexus Dashboard similar to the portals tour."
+    },
+    {
+     "id": 81,
+     "text": "Compare with bc250-bazzite: Portal video tour",
+     "tag": "Compare",
+     "note": "Nothing was found yet.\n\n**BC250 Bazzite:** Portal video tour\n\n**PS5 Bazzite:** Portal video tour\n\n**Where:** `dev/dash`\n\n**What it is:** Records the portal's tour\n\n**Design:** The same in code\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet."
+    }
+   ]
+  },
+  {
+   "number": 38,
+   "name": "Nexus Dashboard for PS5: Apps video tour",
+   "description": "Records a short video tour of each app you check, from the checkout. Each runs about 40 seconds, with music, at 1080p or 4K.",
+   "issues": [
+    {
+     "id": 6,
+     "text": "An app video tour for the Apps in Nexus Dashboard, similar to the apps video tour."
+    },
+    {
+     "id": 82,
+     "text": "Compare with bc250-bazzite: Apps video tour",
+     "tag": "Compare",
+     "note": "Nothing was found yet.\n\n**BC250 Bazzite:** Apps video tour\n\n**PS5 Bazzite:** Apps video tour\n\n**Where:** `dev/dash`\n\n**What it is:** Records a short tour of each app\n\n**Design:** The same in code\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet."
+    }
+   ]
+  },
+  {
+   "number": 39,
+   "name": "Nexus Dashboard for PS5: Convert icons",
+   "description": "Makes a category's icons from new images, and their copies in the suite's apps.",
+   "issues": [
+    {
+     "id": 83,
+     "text": "Compare with bc250-bazzite: Convert icons",
+     "tag": "Compare",
+     "note": "Nothing was found yet.\n\n**BC250 Bazzite:** Convert icons\n\n**PS5 Bazzite:** Convert icons\n\n**Where:** `dev/dash`\n\n**What it is:** Makes a category's icons from images\n\n**Design:** The same in code\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet."
+    }
+   ]
+  },
+  {
+   "number": 40,
+   "name": "Nexus Dashboard for PS5: Close issues",
+   "description": "Shows the open issues on GitHub and closes the ones you check.",
+   "issues": []
+  },
+  {
+   "number": 41,
+   "name": "Nexus Dependencies for PS5",
+   "description": "Shows the Python packages and external tools of the suite's apps installed on this machine, which apps use them, and what is missing or must be updated.",
+   "issues": [
+    {
+     "id": 84,
+     "text": "Compare with bc250-bazzite: Nexus Dependencies for BC-250",
+     "tag": "Compare",
+     "note": "Checked 16-12-2026: the governor's entry is gone from the catalog since 14-12-2026.\n\nIts own catalog of 30 apps. The governor's entry still says \"made for the BC-250's GPU\" (with the comparison of BC-250 GPU Manager)\n\n**BC250 Bazzite:** Nexus Dependencies for BC-250\n\n**PS5 Bazzite:** Nexus Dependencies for PS5\n\n**Where:** `dev/deps`\n\n**What it is:** Packages, tools and their updates\n\n**Design:** The same in code\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet."
+    }
+   ]
+  },
+  {
+   "number": 42,
+   "name": "Nexus Flight Recorder",
+   "description": "Writes down what the board does, one line per second, so the minutes before a fault are there afterward.",
+   "issues": [
+    {
+     "id": 85,
+     "text": "Compare with bc250-bazzite: Nexus Flight Recorder",
+     "tag": "Compare",
+     "note": "A real port: SoC, board, GPU limit and fan duty\n\n**BC250 Bazzite:** Nexus Flight Recorder\n\n**PS5 Bazzite:** Nexus Flight Recorder\n\n**Where:** `dev/flight`\n\n**What it is:** Records what the board does per second\n\n**Design:** The same in code\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet."
+    }
+   ]
+  },
+  {
+   "number": 43,
+   "name": "Nexus Garbage Remover",
+   "description": "Finds the garbage on this machine and deletes the places you check.",
+   "issues": [
+    {
+     "id": 86,
+     "text": "Compare with bc250-bazzite: Nexus Garbage Remover",
+     "tag": "Compare",
+     "note": "Nothing was found yet.\n\n**BC250 Bazzite:** Nexus Garbage Remover\n\n**PS5 Bazzite:** Nexus Garbage Remover\n\n**Where:** `dev/garbage`\n\n**What it is:** Finds and deletes garbage on the machine\n\n**Design:** The same in code\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet."
+    }
+   ]
+  },
+  {
+   "number": 44,
+   "name": "Nexus Improvements for PS5",
+   "description": "Fills in this table: choose an app, type its improvements and status, and save them into its row.",
+   "issues": [
+    {
+     "id": 87,
+     "text": "Compare with bc250-bazzite: Nexus Improvements for BC-250",
+     "tag": "Compare",
+     "note": "The same code\n\n**BC250 Bazzite:** Nexus Improvements for BC-250\n\n**PS5 Bazzite:** Nexus Improvements for PS5\n\n**Where:** `dev/improvements`\n\n**What it is:** Keeps the issues of every app\n\n**Design:** The same in code\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet."
+    }
+   ]
+  },
+  {
+   "number": 45,
+   "name": "Nexus Installer Tests",
+   "description": "Runs the suite's installer tests one at a time, with their live output and each one's result.",
+   "issues": [
+    {
+     "id": 88,
+     "text": "Compare with bc250-bazzite: Nexus Installer Tests",
+     "tag": "Compare",
+     "note": "Nothing was found yet.\n\n**BC250 Bazzite:** Nexus Installer Tests\n\n**PS5 Bazzite:** Nexus Installer Tests\n\n**Where:** `dev/itests`\n\n**What it is:** Runs the installer tests\n\n**Design:** The same in code\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet."
+    }
+   ]
+  },
+  {
+   "number": 46,
+   "name": "Nexus Release Tool",
+   "description": "The suite's release front end. It writes the versions, CHANGELOG entries, pins and portal bump of a release.",
+   "issues": [
+    {
+     "id": 89,
+     "text": "Compare with bc250-bazzite: Nexus Release Tool",
+     "tag": "Compare",
+     "note": "The PS5 has more (P5-6)\n\n**BC250 Bazzite:** Nexus Release Tool\n\n**PS5 Bazzite:** Nexus Release Tool\n\n**Where:** `dev/nrt`\n\n**What it is:** The release front end\n\n**Design:** The same in code\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet.\n\nThe numbers P2 to P5 are in the issue \"Compare with bc250-bazzite: what is not ported, and what only the PS5 has\" of PS5 Bazzite Suite."
+    }
+   ]
+  },
+  {
+   "number": 47,
+   "name": "Nexus Sound Lab",
+   "description": "Makes and tries short sound effects for the suite's windows.",
+   "issues": [
+    {
+     "id": 90,
+     "text": "Compare with bc250-bazzite: Nexus Sound Lab",
+     "tag": "Compare",
+     "note": "Nothing was found yet.\n\n**BC250 Bazzite:** Nexus Sound Lab\n\n**PS5 Bazzite:** Nexus Sound Lab\n\n**Where:** `dev/sounds`\n\n**What it is:** Makes short sound effects\n\n**Design:** The same in code\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet."
+    }
+   ]
+  },
+  {
+   "number": 48,
+   "name": "Nexus Remix Studio",
+   "description": "Mixes a voice with a synthesized background and saves the result as a sound file.",
+   "issues": [
+    {
+     "id": 7,
+     "text": "save settings in a preset."
+    },
+    {
+     "id": 8,
+     "text": "save test recording as project, with sound, voice and settings.",
+     "tag": "Looks finished",
+     "note": "**Save project** and **Open project** are in the window since 15-12-2026. A project keeps the voice, the background, the mix and the silence level."
+    },
+    {
+     "id": 91,
+     "text": "Compare with bc250-bazzite: Nexus Remix Studio",
+     "tag": "Compare",
+     "note": "Nothing was found yet.\n\n**BC250 Bazzite:** Nexus Remix Studio\n\n**PS5 Bazzite:** Nexus Remix Studio\n\n**Where:** `dev/studio`\n\n**What it is:** Mixes a voice with a background\n\n**Design:** The same in code\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet."
+    }
+   ]
+  },
+  {
+   "number": 49,
+   "name": "Nexus TTS",
+   "description": "Speaks an English text in a natural voice and saves the speech as a sound file.",
+   "issues": [
+    {
+     "id": 9,
+     "text": "Check for updates."
+    },
+    {
+     "id": 10,
+     "text": "Add male voices."
+    },
+    {
+     "id": 92,
+     "text": "Compare with bc250-bazzite: Nexus TTS",
+     "tag": "Compare",
+     "note": "Nothing was found yet.\n\n**BC250 Bazzite:** Nexus TTS\n\n**PS5 Bazzite:** Nexus TTS\n\n**Where:** `dev/text`\n\n**What it is:** Speaks a text and saves the speech\n\n**Design:** The same in code\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet."
+    }
+   ]
+  },
+  {
+   "number": 50,
+   "name": "Nexus Text Check for PS5",
+   "description": "Shows what the suite's text check finds, with the files worst first and their problems per check.",
+   "issues": [
+    {
+     "id": 32,
+     "text": "The text check reads HTML in code",
+     "note": "`tools/text_check.py` does not read the HTML of a Help page inside Python code, such as BC-250 GPU Manager's `help.py`. It should check that text too.\n\nAfter the bc250-bazzite rewrite.\n\nSuite: Both."
+    },
+    {
+     "id": 93,
+     "text": "Compare with bc250-bazzite: Nexus Text Check for BC-250",
+     "tag": "Compare",
+     "note": "Nothing was found yet.\n\n**BC250 Bazzite:** Nexus Text Check for BC-250\n\n**PS5 Bazzite:** Nexus Text Check for PS5\n\n**Where:** `dev/textcheck`\n\n**What it is:** Shows what the text check finds\n\n**Design:** The same in code\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet."
+    }
+   ]
+  },
+  {
+   "number": 51,
+   "name": "Nexus Website for PS5",
+   "description": "Writes an article that presents the portal and every app in it.",
+   "issues": [
+    {
+     "id": 11,
+     "text": "Better design similar to bc250-bazzite",
+     "tag": "Looks finished",
+     "note": "The website uses the same design files as bc250-bazzite. The owner confirmed it on 16-12-2026."
+    },
+    {
+     "id": 94,
+     "text": "Compare with bc250-bazzite: Nexus Website for BC-250",
+     "tag": "Compare",
+     "note": "The owner's note: a better design, like bc250-bazzite's (the issue \"Better design similar to bc250-bazzite\")\n\n**BC250 Bazzite:** Nexus Website for BC-250\n\n**PS5 Bazzite:** Nexus Website for PS5\n\n**Where:** `dev/website`\n\n**What it is:** Writes the article about the suite\n\n**Design:** The same in code\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet."
+    }
+   ]
+  }
+ ]
+}

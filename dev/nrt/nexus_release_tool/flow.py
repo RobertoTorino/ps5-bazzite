@@ -14,6 +14,7 @@ stopped (gh run rerun --failed); one that should not go on is stopped (gh run ca
 
 from __future__ import annotations
 
+import os
 import re
 import shlex
 import subprocess
@@ -141,7 +142,7 @@ def write(root: Path, chosen: list[Pick], base: str = "origin/main") -> tuple[li
 # The wiki's Portal Tour keeps up with the portal (owner, 15-11-2026): while the portal's window or tiles changed since
 # it was recorded, an orange banner offers to record it, and the release waits. The owner records it.
 RECORD_VIDEO = "tools/record-tour.sh --wiki-only"     # the release makes one video, the wiki's (owner, 14-12-2026)
-VIDEO_STALE = ("The portal changed since the wiki's Portal Tour was recorded (its window or its tiles): record a new "
+VIDEO_STALE = ("The portal's window or its tiles changed since the wiki's Portal Tour was recorded. Record a new "
                "video before the release.")
 
 
@@ -155,8 +156,27 @@ def video_reason(root: Path, python: str = sys.executable) -> str:
         done = subprocess.run([python, str(script), "--check"], cwd=root, capture_output=True, text=True,
                               timeout=60, check=False)
     except (OSError, subprocess.TimeoutExpired) as exc:
-        return f"The portal video check could not run ({exc}): the release waits until it does."
+        return f"The portal video check could not run ({exc}). The release waits until it does."
     return "" if done.returncode == 0 else VIDEO_STALE
+
+
+def website_reason(root: Path, python: str = sys.executable) -> str:
+    """Why the suite's website is behind this checkout ("" when it is up to date, or the suite has no website app):
+    what Nexus Website's --check says (dev/website; owner, 15-12-2026). It holds no release: the website is published
+    with Nexus Website."""
+    app = root / "dev" / "website"
+    if not (app / "nexus_website" / "__main__.py").is_file():
+        return ""
+    try:
+        done = subprocess.run([python, "-m", "nexus_website", "--check"], cwd=app, capture_output=True, text=True,
+                              encoding="utf-8", errors="replace", timeout=60, check=False,
+                              env={**os.environ, "PYTHONPATH": str(root / "core"), "PYTHONIOENCODING": "utf-8"})
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return f"The website check could not run ({exc})."
+    if done.returncode == 0:
+        return ""
+    said = done.stderr.strip().splitlines()
+    return done.stdout.strip() or f"The website check could not run ({said[-1] if said else done.returncode})."
 
 
 def ready(root: Path, base: str = "origin/main") -> list[str]:
@@ -167,22 +187,22 @@ def ready(root: Path, base: str = "origin/main") -> list[str]:
     if dirty is None:
         return ["This folder is not a git checkout."]
     if dirty.strip():
-        reasons.append("The working tree has changes: commit and push them first, or put them away.")
+        reasons.append("The working tree has changes. Commit and push them first, or put them away.")
     head = (rp.git(root, "rev-parse", "HEAD") or "").strip()
     pushed = (rp.git(root, "rev-parse", "--verify", "-q", base) or "").strip()
     if not pushed:
-        reasons.append(f"No {base} here: git fetch first.")
+        reasons.append(f"No {base} here. Run git fetch first.")
     elif head != pushed:
         ahead = int((rp.git(root, "rev-list", "--count", f"{base}..HEAD") or "0").strip() or 0)
         behind = rp.behind(root, base)
-        reasons.append(f"HEAD has {ahead} commit{'s' if ahead != 1 else ''} not pushed: push them first."
+        reasons.append(f"HEAD has {ahead} commit{'s' if ahead != 1 else ''} not pushed. Push them first."
                        if ahead else f"{base} has {behind} commit{'s' if behind != 1 else ''} this checkout does "
-                       "not: git pull first.")
+                       "not. Run git pull first.")
     return reasons
 
 
 _CLOBBER = re.compile(r"^\s*!\s*\[rejected\]\s+(\S+)\s+->\s+\S+\s+\(would clobber existing tag\)", re.M)
-WAITS = "The release reads the last release of each part from the tags, so it waits until they can be fetched."
+WAITS = "The release reads the last release of each part from the tags. So it waits until git can fetch them."
 
 
 @dataclass(frozen=True)
@@ -328,49 +348,64 @@ def release_times(root: Path, now: Callable[[], float] = time.time,
     return times
 
 
-# The release's clock (owner, 20-11-2026: "the release that is NOW started with step 1 in NRT", "all steps combined
-# up and until the device test step"): the Current release box adds up the time the steps of a release worked, from
-# the first step pressed to the device test. Only work counts: a command that runs here, GitHub's CI on the commit
-# and the release run. The time the tool waits for the owner between two steps does not (owner, 20-11-2026: "very
-# bizarre numbers": 48 minutes against 3, most of them a window left open between Get up to date and Commit).
-# The steps whose command starts it, and the ones that say the release on GitHub is through.
-CLOCK_STARTS = ("pull", "commit", "push", "ci", "start")
-CLOCK_ENDS = ("test", "finish", "ready", "")
+# The release's clock (owner, 15-12-2026: "I want to know the real time it takes", "Timer should ONLY! stop on device
+# test NOTHING! else"): the Current release box counts from the first step pressed to Finished, on this computer's
+# clock. It stands still during the device test and at no other wait. The end does not come from GitHub's clock: with
+# this computer's 25 s ahead of it, a release showed 25 s short. Get up to date does not start it (owner, 20-11-2026:
+# "very bizarre numbers", a window left open between Get up to date and Commit).
+CLOCK_STARTS = ("commit", "push", "start")
 CLOCK_STALE = 12 * 3600                 # a clock older than this that never ended is no release still being made
-Clock = tuple[float, float, float, float]       # start, end (0: not yet), seconds worked, working since (0: not now)
+CLOCK_SKEW = 120                        # how far GitHub's clock may be off this computer's, at most
+CLOCK_LATE = 120                        # GitHub lists a run it starts after Publish within this
+Clock = tuple[float, float, float, float]       # start, end (0: not yet), seconds counted, counting since (0: not now)
 NO_CLOCK: Clock = (0.0, 0.0, 0.0, 0.0)
 
 
-def clock_working(step: str, running: bool, facts: "Facts") -> bool:
-    """Whether something works for the release now: a command here, GitHub's CI on the commit or the release run."""
-    return running or (step == "ci" and facts.ci == "building") or \
-        (step == "run" and facts.run is not None and not facts.run.done)
+def clock_waits(step: str, running: bool) -> bool:
+    """Whether the clock stands still: at the device test, until a command runs again (Publish)."""
+    return step in ("test", "publish") and not running
 
 
-def clock_step(clock: Clock, step: str, running: bool, facts: "Facts", now: float) -> Clock:
-    """The clock after a look at the steps: it starts when a command runs for one of the first steps while no release
-    is being timed, adds the time up while something works (clock_working) and ends when the release on GitHub
-    passed (at the end of its run, as GitHub has it)."""
-    start, end, worked, since = clock
-    if running and step in CLOCK_STARTS and (not start or end):
+def starts_clock(command: str) -> bool:
+    """Whether *command* is a first step of a release: it commits or pushes. The recording of the portal video runs
+    while Commit is the step to do, and it started the clock (owner, 15-12-2026)."""
+    return "git commit" in command or "git push" in command
+
+
+def clock_step(clock: Clock, step: str, running: bool, facts: "Facts", now: float, starts: bool = True) -> Clock:
+    """The clock after a look at the steps, every time on this computer's clock: it starts when a command runs for
+    one of the first steps (*starts*: starts_clock of that command) while no release is being timed, stands still at
+    the device test (clock_waits) and ends
+    when nothing is left to do: the release's run passed, GitHub runs nothing more and the pin commit is pulled in,
+    or CI passed on a push that holds nothing to release. Nothing starts it anew before that. Start new release
+    writes and commits the versions, which looks like a Commit: a rule that took that for a new round lost the time
+    before it (owner, 15-12-2026: ten minutes showed as one). When GitHub lists a run it started after Publish only
+    after the clock ended, the clock goes on as if it had not (15-12-2026: a release ended 76 s before its wiki run
+    did)."""
+    start, end, counted, since = clock
+    if running and starts and step in CLOCK_STARTS and (not start or end):
         return now, 0.0, 0.0, now
+    if end and step == "ready" and facts.building and now - end <= CLOCK_LATE:
+        return start, 0.0, counted + max(0.0, now - end), now
     if not start or end:
         return clock
-    if facts.run is not None and facts.run.passed and step in CLOCK_ENDS:
-        stop = max(start, min(now, facts.run.ended or now))
-        return start, stop, worked + (max(0.0, stop - since) if since else 0.0), 0.0
-    working = clock_working(step, running, facts)
-    if working and not since:
-        return start, 0.0, worked, now
-    if not working and since:
-        return start, 0.0, worked + max(0.0, now - since), 0.0
+    started_run = facts.run is not None and (facts.run.started or 0.0) >= start - CLOCK_SKEW   # GitHub's clock
+    released = facts.run is not None and facts.run.passed and started_run
+    nothing_to_release = facts.run is None and facts.ci == "passed" and not facts.building
+    if step == "" and not running and (released or nothing_to_release):
+        return start, now, counted + (max(0.0, now - since) if since else 0.0), 0.0
+    waits = clock_waits(step, running)
+    if not waits and not since:
+        return start, 0.0, counted, now
+    if waits and since:
+        return start, 0.0, counted + max(0.0, now - since), 0.0
     return clock
 
 
 def clock_time(clock: Clock, now: float) -> float:
-    """The seconds the release's steps worked, the piece that is going on now included."""
-    _start, end, worked, since = clock
-    return worked + (max(0.0, now - since) if since and not end else 0.0)
+    """The seconds the release took so far, without the device test."""
+    _start, end, counted, since = clock
+    return counted + (max(0.0, now - since) if since and not end else 0.0)
 
 
 def deviation(current: float | None, previous: float | None) -> float | None:
@@ -401,22 +436,23 @@ def deviation_text(seconds: float) -> str:
 STEPS = (
     ("pull", "Get up to date", "Bring in what was pushed from the other machine."),
     ("commit", "Commit your changes", "Everything changed here, in one commit, after the version and manifest checks."),
-    ("push", "Push them", "Your commits to GitHub: what GitHub has that this checkout lacks comes in under them first "
-                          "(git pull --rebase), then CI's jobs run here (tools/ci-local.sh)."),
-    ("ci", "CI passes", "GitHub's CI on that commit. Nothing to press: wait until it passed."),
-    ("start", "Start new release", "Starts by itself when CI passes while this window is open; else check the "
-                                   "versions on the Contents tab, then start. It writes the release, commits and "
+    ("push", "Push them", "Sends your commits to GitHub. First, what GitHub has that this checkout lacks comes in "
+                          "under them (git pull --rebase). Then CI's jobs run here (tools/ci-local.sh)."),
+    ("ci", "CI passes", "GitHub's CI on that commit. Nothing to press. Wait until it passes."),
+    ("start", "Start new release", "Starts by itself when CI passes while this window is open. Otherwise, check "
+                                   "the versions on the Contents tab, then start. It writes the release, commits it, "
                                    "pushes it and starts the release on GitHub."),
     ("run", "The release on GitHub", "Builds and publishes the apps, pins them and makes the portal a draft."),
-    ("test", "Device test", "Installs the draft portal on this device and starts it: test it as a user would."),
+    ("test", "Device test", "Installs the draft portal on this device and starts it. Test it as a user would."),
     ("publish", "Publish", "The test passed: publish the portal. Not OK leaves it a draft."),
     # The wait before the pull (owner, 20-11-2026: git pull could be pressed while jobs still ran, and the tool said
     # finished while git pull was still to press): the pull is the last thing to do, and nothing says ready before it
-    ("ready", "All runs finished", "What GitHub still runs after Publish (the wiki, the runs on the portal's tag): "
-                                   "wait until they all finished."),
-    ("finish", "Bring in the pin commit", "The release wrote a commit Pin ... on main: pull it. The last step."),
+    ("ready", "Finishing", "GitHub still runs some jobs after Publish, such as the wiki and the runs on the "
+                           "portal's tag. Wait until they all finish."),
+    ("finish", "Bring in the pin commit", "The release wrote a commit Pin ... on main. Publish pulls it in. Pull "
+                                          "it here only when it is still missing. This is the last step."),
 )
-READY = "The release is out and pulled in: ready."      # the last step's line once nothing is left to do
+READY = "The release is out and pulled in. Ready."      # the last step's line once nothing is left to do
 KEYS = tuple(key for key, _title, _what in STEPS)
 
 
@@ -465,7 +501,7 @@ class LocalCI:
     def line(self) -> str:
         """In words, for the Push step and the header's ticker."""
         if self.waiting and not self.total:
-            return "Another ci-local.sh run is going on this computer: the push waits until it ends."
+            return "Another ci-local.sh run is going on this computer. The push waits until it ends."
         text = f"CI's jobs here, before the push: {self.done} of {self.total} done"
         return text + (f"; failed: {', '.join(self.failed)}" if self.failed else "") + "."
 
@@ -484,12 +520,12 @@ def push_failure(output: str, code: int | None) -> str:
     if code == 0:
         return ""
     if code is None or code == 130:
-        return "The push was stopped: nothing was pushed. Push again."
+        return "The push was stopped, so nothing was pushed. Push again."
     failed = local_ci(output).failed
     if failed:
-        return (f"CI failed here on {', '.join(failed)}, so nothing was pushed. Its output is on the Commands tab, each "
-                f"job's log in {CI_LOGS}. Fix it, Commit and Push; when it was no fault of the code (a crash that "
-                "does not come again), Push again.")
+        return (f"CI failed here on {', '.join(failed)}, so nothing was pushed. Its output is on the Commands tab. "
+                f"Each job's log is in {CI_LOGS}. Fix it, then Commit and Push. When the code was not at fault, such "
+                "as a crash that does not come again, Push again.")
     rejected = _REMOTE_REJECTED.search(output)
     if _GITHUB_FAULT.search(output) or (rejected and "fatal error" in rejected[1]):
         return ("GitHub's servers failed during the push, so nothing was pushed. The fault is GitHub's, not your "
@@ -497,7 +533,7 @@ def push_failure(output: str, code: int | None) -> str:
     if rejected:
         return (f"GitHub refused the push, so nothing was pushed. GitHub's reason is \"{rejected[1].strip()}\". "
                 "The Commands tab says more.")
-    return f"The push ended with exit code {code}, so nothing was pushed: the Commands tab says why. Then Push again."
+    return f"The push ended with exit code {code}, so nothing was pushed. The Commands tab says why. Then Push again."
 
 
 def ci_runs(runs: list[rp.BuildRun], sha: str) -> list[rp.BuildRun]:
@@ -678,8 +714,9 @@ def publish_command(tag: str) -> str:
     and GitHub's Latest, so the releases page opens on the portal and not on an app. The new tag is fetched at once,
     so the step sees the release published when the command ends (owner, 06-11-2026: Publish stayed lit until
     GitHub's runs were read again, and was pressed twice), and main with it: the pin commit, which the workflow
-    pushed with its token and so has no run of its own on main, lights Bring in the pin commit (owner, 15-11-2026)."""
-    return f"gh release edit {tag} --draft=false --latest && git fetch origin main tag {tag}"
+    pushed with its token and so has no run of its own on main, is pulled in at once: Bring in the pin commit has
+    nothing left to do then (owner, 15-12-2026)."""
+    return f"gh release edit {tag} --draft=false --latest && git fetch origin main tag {tag} && {rp.pull_command()}"
 
 
 def device_test_line(root: Path, tag: str) -> str:

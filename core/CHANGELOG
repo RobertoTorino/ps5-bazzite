@@ -1,3 +1,19 @@
+Changelog: 16-12-2026 02:40:01
+
+Fixed. The waves of Gunmetal Waves and the particles of Gunmetal move after a change of theme, as in bc250-bazzite
+(owner, 16-12-2026). Both themes have the same colors, so Qt sent no change of palette, and the timer that moves them
+never started. waves.py and particles.py now also look at their timer when the widget is painted. New tests in
+tests/test_waves.py and tests/test_particles.py.
+
+Changelog: 16-12-2026 02:29:08
+
+Added. Drifting particles for the Gunmetal theme, as in bc250-bazzite (owner, 16-12-2026). theme.py has DriftLook and DRIFT, and Gunmetal
+carries them. Gunmetal Waves, Silver and Warm have none. The new drift.py has DriftSurface, a ParticleSurface. It draws
+glowing orange particles in eight sizes on one widget, 30 frames a second. They drift slowly and follow the controller's
+pitch, yaw and roll, which its motion returns. Big ones move more than small ones. Frames come only while the window has
+the focus, by the code of the falling particles. New tests in tests/test_drift.py, and test_theme.py checks that plain
+Gunmetal alone has them.
+
 Changelog: 15-12-2026 00:11:29
 
 Version 6.1.0.

@@ -96,7 +96,7 @@ PlayStation's console history, and [PS5 PlayStation Quiz](apps/quiz.md) a PlaySt
 
 The portal installs, opens, updates and removes the apps, fullscreen, with the keyboard, the mouse or a
 controller. Each app is a tile: press it to open it, and its menu installs or uninstalls. An orange dot shows an update.
-Apps that **change the board** are marked, and the portal asks before it installs or opens them.
+An orange triangle marks an app that **changes the board**. The portal asks before it installs or opens such an app.
 
 [About the portal](portal.md){ .md-button }
 </div>
@@ -124,7 +124,7 @@ open, update and remove every other app of the suite. You never download an app 
 
 ### Do the apps change my board?
 
-Only the apps marked **changes the board** change it:
+Only the apps with an orange triangle on their tile change it:
 
 - Fan Controller's thermal guard
 - Webcam Manager's camera access

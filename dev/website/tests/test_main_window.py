@@ -126,3 +126,18 @@ def test_the_pencil_opens_copy_md(monkeypatch):
     window.edit_button.click()
     assert opened == [str(article.COPY)]
     window.close()
+
+
+def test_check_says_why_the_website_is_behind(tmp_path, monkeypatch, capsys):
+    """python -m nexus_website --check, for Nexus Release Tool's banner: a line per reason and exit 1, or exit 0."""
+    from ps5_core.settings import open_settings
+    from nexus_website import INFO, __main__ as entry, main_window
+    monkeypatch.setattr(main_window.article, "missing", lambda: [])
+    assert main_window.behind(None, lambda: True) == []
+    assert main_window.behind(None, lambda: False) == ["The portal changed after the last screenshots."]
+    site = checkout(tmp_path / "site")
+    open_settings(INFO).setValue(main_window.setting_key("website_folder"), str(site))
+    monkeypatch.setattr(main_window, "to_publish", lambda folder: ["index.html", "article.css"])
+    assert main_window.behind(site, lambda: True) == ["2 files to publish."]
+    monkeypatch.setattr("sys.argv", ["nexus_website", "--check"])
+    assert entry.main() == 1 and "2 files to publish." in capsys.readouterr().out

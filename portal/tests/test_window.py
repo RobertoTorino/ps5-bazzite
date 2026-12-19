@@ -206,13 +206,13 @@ def test_icon_is_greyed_until_installed(window, home):
     assert tile.pixmap.cacheKey() == window.big.art("sustainable", "overlay", True).cacheKey() != grey
 
 
-def test_board_warning_under_the_icon(window, home):
+def test_an_app_that_changes_the_board_has_a_triangle(window, home):
+    assert window.big.tiles["fan"].board                        # installed or not
     (home / ".local" / "bin" / "ps5-fan-controller").write_text("#!/bin/sh\n")
     window.records.set("fan", entry_of(window, "fan").tag)
     window.refresh()
-    assert window.big.tiles["fan"].status == "changes the board"
-    assert window.big.tiles["fan"].status_colour == mw.ORANGE
-    assert window.big.tiles["overlay"].status == "Not installed"
+    assert window.big.tiles["fan"].board and window.big.tiles["fan"].marker == ""
+    assert not window.big.tiles["overlay"].board
     # On hover, what the app changes and how that is undone (apps.toml's board_change), in orange
     assert f"<p style='color:{mw.ORANGE};'><b>Changes the board.</b> " + \
         escape(entry_of(window, "fan").board_change) in window.states["fan"].tooltip
@@ -265,7 +265,7 @@ def test_no_warning_for_board_test(window, launched, monkeypatch):
     line, exit_file = launched[0]
     assert line.endswith("&& bash install.sh") and "local-board" not in line
     assert window.pending is not None and window.states["board"].status == "Installing…"
-    assert window.big.tiles["board"].status == "Installing…"
+    assert window.big.tiles["board"].marker in ("installing", "updating")
     install = [a for a in window.tile_menu(entry_of(window, "fan")).actions() if a.text() == "Install"][0]
     assert not install.isEnabled()                                      # one action at a time
 
@@ -482,7 +482,7 @@ def test_no_updates_no_batch(window, launched):
 
 
 def test_updates_outside_the_suite(window, home):
-    """On the app's tile, in orange (owner, 02-12-2026: the orange notice beside the category strip is gone)."""
+    """The update's dot on the app's tile, and its name on hover (owner, 16-12-2026: no text on a tile)."""
     from ps5_core import upstream
     helix = upstream.Outside("HelixSR", "1.8.1", "1.9.3", "2026-10-16", "https://x/v1.9.3",
                              "Get HelixSR… on the Setup page updates it.")
@@ -490,24 +490,24 @@ def test_updates_outside_the_suite(window, home):
     upstream.publish("pcsx2", [upstream.Outside("PCSX2 nightly", "2.9.127", "2.9.128")])
     window.refresh()
     assert not hasattr(window.big, "outside")
-    assert window.big.tiles["upscaler"].status_colour != mw.ORANGE              # neither app is installed
+    assert window.big.tiles["upscaler"].marker == ""                            # neither app is installed
     (home / ".local" / "bin" / "ps5-upscaler").write_text("#!/bin/sh\n")
     window.records.set("upscaler", entry_of(window, "upscaler").tag)
     window.refresh()
     assert window.big.notice.isHidden()                                         # the notice is the suite's updates
     tile = window.big.tiles["upscaler"]
-    assert tile.status == "HelixSR 1.9.3 is out" and tile.status_colour == mw.ORANGE
+    assert tile.marker == "update" and "HelixSR 1.9.3 is out" in tile.toolTip()
     assert not any("●" in tab_text(window, c) for c in window.big.categories)   # the dots are the suite's updates
     # Beside an update of the suite's own:
     (home / ".local" / "bin" / "ps5-fan-controller").write_text("#!/bin/sh\n")
     window.records.set("fan", "fan-v0.0.9")
     window.refresh()
     assert window.big.notice.text() == "● 1 update"
-    assert window.big.tiles["fan"].status == "Update"                     # the suite's update comes first
+    assert window.big.tiles["fan"].marker == "update"
     # The app found nothing more to install; the portal sees it when its window is active again.
     upstream.publish("upscaler", [])
     window.show_notice(window.marked)
-    assert tile.status == ""
+    assert tile.marker == "" and "is out" not in tile.toolTip()
 
 
 def test_circular_arrow_and_count_for_reinstalls(window, home):
@@ -1075,8 +1075,10 @@ def test_a_withdrawn_app_is_not_available(qapp, home, settings_dir, tmp_path, la
     w = _withdrawn_window(home, tmp_path, installed=False)
     try:
         state = w.states["upscaler"]
-        assert state.status == "App not available" and w.big.tiles["upscaler"].status == "App not available"
-        assert w.big.tiles["upscaler"].status_colour == mw.RED
+        tile = w.big.tiles["upscaler"]
+        assert state.status == "App not available" and "App not available" in tile.toolTip()
+        assert tile.marker == "" and not tile.board             # the gray icon says enough (owner, 16-12-2026)
+        assert tile.pixmap.cacheKey() == w.big.art(state.entry.category, "upscaler", False).cacheKey()
         install = [a for a in w.tile_menu(state.entry).actions() if a.text() == "Install"][0]
         assert not install.isEnabled() and "Privacy: shows the account ID." in install.toolTip()
         assert "It cannot be installed." in state.tooltip
@@ -1259,7 +1261,7 @@ def test_the_header_is_an_apps_header_with_symbols(window):
     assert " | " in window.big.status.text()
     assert [(p.value.text(), p.caption.text()) for p in window.setting_pills] == [
         ("No", "Icons on Desktop"), (sound, "Sound"), (sound, "Music"), ("Built-in", "Music track"),
-        ("Gunmetal", "Theme switcher"), ("None", "Wallpaper"), ("No", "Particles"),
+        ("Gunmetal", "Theme switcher"), ("None", "Wallpaper"), ("No", "Particles"), ("No", "Particles II"),
         ("12 h", "Clock"), ("None", "Weather"), ("100 %", "Touchpad"), ("No", "Start at login")]
     assert "verified using checksums" in window.source_text
 

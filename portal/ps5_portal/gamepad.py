@@ -10,6 +10,10 @@ Steam Controller): a finger moves it as on a laptop's touchpad, a press of the p
 fingers on it is a right click. The window moves the pointer (pointer.py); the gamepad says how far
 (pointer_moved, in pixels) and when the pad is pressed (pointer_pressed).
 
+The motion sensor of such a pad moves the particles of the Particles II pill (owner, 16-12-2026; core's drift.py).
+turning() says how fast the pad turns. pygame-ce has no call for the sensor, so it is asked from the SDL pygame-ce
+has loaded, through ctypes. The sensor is on only while something asks: poll() turns it off MOTION_REST s later.
+
 A pad that Steam Input owns (the Steam Controller, a Steam Deck's, any pad with Steam Input on) reaches SDL only as
 Steam's virtual pad, and only for a program Steam started: the desktop layout turns its buttons into keys
 (owner, 05-11-2026: the portal does all of its actions by keys too). Started from Steam, as a non-Steam game, the
@@ -18,9 +22,11 @@ press arrives twice."""
 
 from __future__ import annotations
 
+import ctypes
 import os
 import time
 from collections.abc import Callable
+from pathlib import Path
 
 from PyQt6.QtCore import QObject, QTimer, pyqtSignal
 
@@ -48,6 +54,9 @@ TOUCH_SPEED = 1000              # pixels the pointer moves for a finger across t
                                 # sets a share of it (touch_speed)
 TOUCH_ASPECT = 0.49             # the pad's height over its width (DualShock 4 and DualSense alike): y is a share of it
 TOUCHPAD_BUTTON = 20            # SDL_CONTROLLER_BUTTON_TOUCHPAD, which pygame-ce has no name for
+SENSOR_GYRO = 2                 # SDL_SENSOR_GYRO: radians a second around x (pitch), y (yaw) and z (roll)
+MOTION_REST = 0.5               # s without a question before the motion sensor goes off
+STILL = (0.0, 0.0, 0.0)         # no turn: a pad at rest, or none with a motion sensor
 
 
 def launched_by_steam(env: dict | None = None) -> bool:
@@ -73,6 +82,24 @@ def stick_direction(x: float, y: float) -> str | None:
     return "down" if y > 0 else "up"
 
 
+def loaded_sdl(maps: Path = Path("/proc/self/maps")) -> ctypes.CDLL | None:
+    """The SDL2 library pygame-ce has loaded into this process, with the calls for the motion sensor; None when there
+    is none, or an SDL without them."""
+    try:
+        path = next(line.split(maxsplit=5)[5] for line in maps.read_text(encoding="utf-8").splitlines()
+                    if "/libSDL2-2" in line)
+        sdl = ctypes.CDLL(path)
+        sdl.SDL_GameControllerFromInstanceID.argtypes = [ctypes.c_int32]
+        sdl.SDL_GameControllerFromInstanceID.restype = ctypes.c_void_p
+        sdl.SDL_GameControllerHasSensor.argtypes = [ctypes.c_void_p, ctypes.c_int]
+        sdl.SDL_GameControllerSetSensorEnabled.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_int]
+        sdl.SDL_GameControllerGetSensorData.argtypes = [ctypes.c_void_p, ctypes.c_int,
+                                                        ctypes.POINTER(ctypes.c_float), ctypes.c_int]
+    except (OSError, StopIteration, AttributeError):
+        return None
+    return sdl
+
+
 class PygameSource:
     """The controllers' events, as ("button", name, pressed) and ("axis", name, value from -1 to 1)."""
 
@@ -93,6 +120,9 @@ class PygameSource:
             for name, value in saved.items():
                 if value is None:
                     os.environ.pop(name, None)
+        pygame.event.set_blocked(pygame.CONTROLLERSENSORUPDATE)     # hundreds a second: turning() asks instead
+        self.sdl = loaded_sdl()
+        self.sensing: set[int] = set()                  # the pads whose motion sensor is on
         self.pads: dict[int, object] = {}               # SDL's instance id: the open controller
         for index in range(controller.get_count()):
             self._open(index)
@@ -121,6 +151,7 @@ class PygameSource:
                 self._open(event.device_index)
             elif event.type == pygame.CONTROLLERDEVICEREMOVED:
                 self.pads.pop(event.instance_id, None)
+                self.sensing.discard(event.instance_id)
                 found.append(("released", "", False))
             elif event.type in (pygame.CONTROLLERBUTTONDOWN, pygame.CONTROLLERBUTTONUP):
                 name = self.buttons.get(event.button)
@@ -135,7 +166,34 @@ class PygameSource:
                 found.append(("touch", self.touches[event.type], (finger, event.x, event.y)))
         return found
 
+    def turning(self) -> tuple[float, float, float]:
+        """How fast the pads turn now, in radians a second: pitch, yaw and roll of the one that turns the most. Turns
+        their motion sensor on at the first question."""
+        fastest = STILL
+        if self.sdl is None:
+            return fastest
+        data = (ctypes.c_float * 3)()
+        for pad_id in self.pads:
+            pad = self.sdl.SDL_GameControllerFromInstanceID(pad_id)
+            if not pad or not self.sdl.SDL_GameControllerHasSensor(pad, SENSOR_GYRO):
+                continue
+            if pad_id not in self.sensing:
+                self.sdl.SDL_GameControllerSetSensorEnabled(pad, SENSOR_GYRO, 1)
+                self.sensing.add(pad_id)
+            if self.sdl.SDL_GameControllerGetSensorData(pad, SENSOR_GYRO, data, 3) == 0:
+                fastest = max(fastest, tuple(data), key=lambda turn: sum(map(abs, turn)))
+        return fastest
+
+    def rest(self) -> None:
+        """The motion sensors off again."""
+        for pad_id in self.sensing:
+            pad = self.sdl.SDL_GameControllerFromInstanceID(pad_id)
+            if pad:
+                self.sdl.SDL_GameControllerSetSensorEnabled(pad, SENSOR_GYRO, 0)
+        self.sensing.clear()
+
     def close(self) -> None:
+        self.rest()
         self.pads.clear()
         try:
             self.controller.quit()
@@ -165,6 +223,7 @@ class Gamepad(QObject):
         self.moved = [0.0, 0.0]                         # the pointer's move since the last poll
         self.right = False                              # the pad's press that is down is a right click
         self.touch_speed = TOUCH_SPEED                  # pixels for a finger across the pad, as the user set it
+        self.asked: float | None = None                 # when turning() was last asked; None: the sensor is off
         self.timer = QTimer(self)
         self.timer.setInterval(POLL_MS)
         self.timer.timeout.connect(self.poll)
@@ -184,9 +243,17 @@ class Gamepad(QObject):
         self.held.clear()
         self.stick = [0.0, 0.0]
         self.fingers.clear()
+        self.asked = None
         if self.source is not None:
             self.source.close()
             self.source = None
+
+    def turning(self) -> tuple[float, float, float]:
+        """How fast the controller turns (PygameSource.turning); STILL without one."""
+        if self.source is None or not hasattr(self.source, "turning"):
+            return STILL
+        self.asked = self.clock()
+        return self.source.turning()
 
     def poll(self) -> None:
         if self.source is None:
@@ -198,6 +265,9 @@ class Gamepad(QObject):
             self.moved = [0.0, 0.0]
             self.pointer_moved.emit(dx, dy)
         now = self.clock()
+        if self.asked is not None and now - self.asked > MOTION_REST:
+            self.asked = None
+            self.source.rest()
         for source, (direction, due) in list(self.held.items()):
             if now >= due:
                 self.held[source] = (direction, now + REPEAT)

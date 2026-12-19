@@ -13,7 +13,7 @@ import pytest
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 # The PyQt6 modules the app and its tests import later, imported before a widget exists: Python crashed when
 # the garbage collector destroyed a leftover widget inside such an import (tools/tests/test_qt_imports.py).
-for module in ("QtNetwork",):
+for module in ("QtNetwork", "QtTest"):
     try:
         importlib.import_module(f"PyQt6.{module}")
     except ImportError:                 # not in this environment: the code that imports it says so

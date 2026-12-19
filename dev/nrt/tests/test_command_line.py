@@ -231,3 +231,18 @@ def test_every_command_and_its_output_are_logged(app, tmp_path):
     assert log.index("echo first") < log.index("echo second")
     pane.shutdown()
     assert CommandLine(tmp_path, bash="").log_file() is None             # no log_dir: nothing written
+
+
+def test_the_logs_of_before_are_deleted(app, tmp_path):
+    """Commit starts a new log (owner, 15-12-2026): every command log goes, and no other file."""
+    logs = tmp_path / "logs"
+    pane = CommandLine(tmp_path, log_dir=logs)
+    pane.clear_logs()                                                   # no folder yet
+    logs.mkdir()
+    for name in ("commands-2026-12-12.log", pane.log_file().name, "notes.log"):
+        (logs / name).write_text("old", encoding="utf-8")
+    pane.clear_logs()
+    assert [path.name for path in logs.iterdir()] == ["notes.log"]
+    pane._log("new")
+    assert pane.log_file().read_text(encoding="utf-8") == "new"
+    CommandLine(tmp_path, bash="").clear_logs()                         # no log_dir: nothing to delete

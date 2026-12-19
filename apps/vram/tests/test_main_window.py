@@ -732,8 +732,8 @@ def test_a_profile_for_each_kind_of_game_and_the_notifications_question(qapp, sy
 
 
 def test_the_ps5_emulator_profile_and_back_to_games(qapp, sys_root, proc_root, answer):
-    """ACTION-LIST row 6: the 512 MB split, the 14 GiB limit and the GPU driver options, the limit and the options in
-    one helper call, with the screen's advice in the question; the Games profile then takes the options out."""
+    """The PS5 emulator profile: the 512 MB split, the 14 GiB limit and the GPU driver options, the limit
+    and the options in one helper call, with the screen's advice in the question; the Games profile then takes the options out."""
     board = Board()
     w = make(qapp, sys_root, proc_root, board)
     assert "PS5 emulator's GPU driver options" in w.profile_buttons["ps5"].toolTip()

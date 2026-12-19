@@ -41,9 +41,11 @@ def test_gunmetal_waves_is_gunmetal_with_waves():
     alone."""
     for themes in (theme.THEMES, theme.PORTAL_THEMES):
         waves = themes["gunmetal-waves"]
-        assert waves.label == "Gunmetal Waves" and waves.particles is None
-        assert replace(waves, label="Gunmetal", waves=None, particles=theme.PARTICLES) == themes["gunmetal"]
+        assert waves.label == "Gunmetal Waves" and waves.particles is None and waves.drift is None
+        assert replace(waves, label="Gunmetal", waves=None, particles=theme.PARTICLES, drift=theme.DRIFT) \
+            == themes["gunmetal"]
         assert [name for name, t in themes.items() if t.particles is not None] == ["gunmetal"]
+        assert [name for name, t in themes.items() if t.drift is not None] == ["gunmetal"]
         assert waves.waves is theme.WAVES
         assert [t.waves for name, t in themes.items() if name != "gunmetal-waves"] == [None] * 3
     look = theme.WAVES

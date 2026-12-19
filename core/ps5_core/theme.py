@@ -92,6 +92,31 @@ class ParticleLook:
 
 
 @dataclass(frozen=True)
+class DriftLook:
+    """Glowing particles in different sizes that drift behind the portal's view and follow the controller's motion
+    (owner, 16-12-2026: the Particles II pill, in Gunmetal alone). Core's drift.py draws them."""
+
+    head: str = "#ef6c00"                   # a particle's glow, the suite's orange
+    middle: str = "#ffb97f"                 # the bright ring of a small one, the middle of a big one
+    core: str = "#ffd9b0"                   # the hot core of a small one
+    sizes: tuple[tuple[float, float], ...] = (      # px: each radius, far to near, and its share of the particles
+        (1.6, 26), (2.4, 24), (3.6, 18), (5.5, 13), (8.5, 8), (13.0, 5), (20.0, 3), (30.0, 2))
+    soft: float = 6.0                       # px: from this radius on, a particle is a soft disc without a core
+    glow: float = 2.2                       # the glow's radius over the particle's, for a small one
+    soft_glow: float = 1.25                 # and for a soft disc
+    density: int = 8_500                    # px² of the view for each particle
+    speed: tuple[float, float] = (10.0, 40.0)   # px a second: the drift of its own
+    opacity: tuple[float, float] = (0.45, 0.95)
+    fade: float = 0.55                      # how much fainter the biggest is than the smallest
+    far: float = 0.3                        # how much the smallest follows the controller; the biggest follows it fully
+    gain: float = 520.0                     # px a second for each radian a second the controller turns or tilts
+    roll: float = 0.8                       # how much of the controller's roll turns the particles around the middle
+    least: float = 0.03                     # radians a second: slower is a controller at rest
+    friction: float = 1.6                   # how fast the push fades after a turn: e-fold a second
+    fps: int = 30                           # frames a second, only while the portal is active
+
+
+@dataclass(frozen=True)
 class Theme:
     label: str
     dark: bool
@@ -111,6 +136,7 @@ class Theme:
     portal: PortalColors | None = None  # the portal's own colors (PORTAL_THEMES); None in a theme the portal never uses
     waves: WaveLook | None = None       # slow wave lines behind the portal's view (core's waves.py); None: none
     particles: ParticleLook | None = None   # the falling particles the Particles pill offers; None: not offered
+    drift: DriftLook | None = None      # the drifting particles the Particles II pill offers; None: not offered
 
 
 # The dark themes' window is black, as CU Unlock's (owner, 04-12-2026). The light Silver keeps its own.
@@ -122,8 +148,10 @@ BLACK_SHEEN = ("#1a1a1a", "#0a0a0a")    # a pill's sheen, top and bottom, as CU 
 PORTAL_COLORS = PortalColors(tour_text=SILVER_TEXT)
 # The Particles pill's particles: in plain Gunmetal alone, without a wallpaper (owner, 14-12-2026).
 PARTICLES = ParticleLook()
+# The Particles II pill's: they follow the controller's motion, in plain Gunmetal alone too (owner, 16-12-2026).
+DRIFT = DriftLook()
 GUNMETAL = Theme("Gunmetal", True, "#000000", "#22262a", "#292d32", SILVER_TEXT, "#4a5058", "#3b4048", "#14171a",
-                 "#7e97ad", "#ffffff", "#c0c4c9", portal=PORTAL_COLORS, particles=PARTICLES)
+                 "#7e97ad", "#ffffff", "#c0c4c9", portal=PORTAL_COLORS, particles=PARTICLES, drift=DRIFT)
 # Gunmetal Waves: Gunmetal with six slow lines in the logo's purple and the suite's orange, each with a glow (owner,
 # 14-12-2026). Only the portal's main view draws them, without a wallpaper. The apps look as in Gunmetal.
 WAVE_PURPLE, WAVE_ORANGE = "#6a1b9a", "#ef6c00"     # PURPLE and ORANGE below
@@ -133,7 +161,7 @@ WAVES = WaveLook(
     glow=((44, 0.03), (32, 0.05), (22, 0.08), (14, 0.12), (8, 0.2), (4, 0.4)))
 PORTAL_THEMES: dict[str, Theme] = {
     "gunmetal": GUNMETAL,
-    "gunmetal-waves": replace(GUNMETAL, label="Gunmetal Waves", waves=WAVES, particles=None),
+    "gunmetal-waves": replace(GUNMETAL, label="Gunmetal Waves", waves=WAVES, particles=None, drift=None),
     "silver": Theme("Silver", False, "#d5d8dc", "#eceef0", "#e2e5e8", "#1e2226", "#eef0f2", "#c4c8cd",
                     "#8d9298", "#5f7f9c", "#ffffff", "#7d8389",      # a darker silver: light silver vanishes here
                     portal=PORTAL_COLORS),

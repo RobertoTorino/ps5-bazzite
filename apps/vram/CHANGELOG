@@ -1,3 +1,8 @@
+Changelog: 16-12-2026 08:14:03
+
+Fixed. Two comments and a test no longer name ACTION-LIST, which is gone (owner, 16-12-2026). Nothing the app does has
+changed.
+
 Changelog: 15-12-2026 00:11:29
 
 Release 2.2.0.

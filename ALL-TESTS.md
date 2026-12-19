@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-3771 test functions (4141 cases counting the parametrized ones) in 43 test folders, and 44 installer tests.
+3832 test functions (4202 cases counting the parametrized ones) in 43 test folders, and 44 installer tests.
 
 ## Summary
 
@@ -38,22 +38,22 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/vram](#appsvram) | 14 | 129 |  |
 | [apps/webcam](#appswebcam) | 12 | 114 | 2.5 s |
 | [apps/xenia](#appsxenia) | 9 | 90 | 4.2 s |
-| [core](#core) | 35 | 277 | 3.5 s |
-| [dev/dash](#devdash) | 6 | 48 | 2.3 s |
+| [core](#core) | 36 | 286 | 3.5 s |
+| [dev/dash](#devdash) | 6 | 49 | 2.3 s |
 | [dev/deps](#devdeps) | 7 | 139 | 2.1 s |
 | [dev/flight](#devflight) | 3 | 22 |  |
 | [dev/garbage](#devgarbage) | 1 | 11 |  |
-| [dev/improvements](#devimprovements) | 2 | 12 |  |
+| [dev/improvements](#devimprovements) | 3 | 39 |  |
 | [dev/itests](#devitests) | 1 | 15 | 0.3 s |
-| [dev/nrt](#devnrt) | 5 | 141 | 23.1 s |
+| [dev/nrt](#devnrt) | 5 | 150 | 23.1 s |
 | [dev/sounds](#devsounds) | 2 | 22 | 0.6 s |
 | [dev/studio](#devstudio) | 6 | 74 |  |
 | [dev/text](#devtext) | 5 | 44 |  |
 | [dev/textcheck](#devtextcheck) | 2 | 19 |  |
-| [dev/website](#devwebsite) | 2 | 31 |  |
-| [portal](#portal) | 21 | 272 | 30.2 s |
-| [tools](#tools) | 48 | 277 | 10.2 s |
-| **All** | | **3771** | **153 s** |
+| [dev/website](#devwebsite) | 2 | 32 |  |
+| [portal](#portal) | 22 | 285 | 30.2 s |
+| [tools](#tools) | 48 | 278 | 10.2 s |
+| **All** | | **3832** | **153 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a container, Python 3.12 and the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the shell checks (shellcheck), the native build (FFmpeg) and the wiki. A push runs the jobs of what it changed, not all of them.
 
@@ -2378,7 +2378,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_the_log_tab_lists_the_sessions_with_the_crash_report` |  |  | The owner's board, 27-11-2026: Steam, started from the suite, crashed in the suite's unit. |
 | `test_main_window.py` | `test_the_log_tab_says_when_nothing_is_recorded` |  |  | The log tab says when nothing is recorded. |
 | `test_main_window.py` | `test_a_profile_for_each_kind_of_game_and_the_notifications_question` |  |  | The window picks a profile for Steam's games and each manager's; --profile asks the profile's question, and after the write offers the restart (owner, 28-11-2026). |
-| `test_main_window.py` | `test_the_ps5_emulator_profile_and_back_to_games` |  |  | ACTION-LIST row 6: the 512 MB split, the 14 GiB limit and the GPU driver options, the limit and the options in one helper call, with the screen's advice in the question; the Games profile then takes the options out. |
+| `test_main_window.py` | `test_the_ps5_emulator_profile_and_back_to_games` |  |  | The PS5 emulator profile: the 512 MB split, the 14 GiB limit and the GPU driver options, the limit and the options in one helper call, with the screen's advice in the question; the Games profile then takes the options out. |
 | `test_main_window.py` | `test_the_header_holds_the_title_and_the_sub_header_only` |  |  | Owner, 12-12-2026: no text in the header besides the header and the sub header; the symbols at the right. |
 | `test_main_window.py` | `test_the_overview_names_the_profile_and_what_the_review_found` |  |  | The overview names the profile and what the review found. |
 | `test_main_window.py` | `test_a_note_about_a_change_shows_in_its_boot_only` |  |  | Owner's board, 12-12-2026: "The 6 GB split from the last change is active" under a board with 512 MB. |
@@ -2673,7 +2673,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## core
 
-277 tests in 35 files, 3.5 s in a local run.
+286 tests in 36 files, 3.5 s in a local run.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -2720,6 +2720,13 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_covers.py` | `test_no_lookup_after_a_refused_key_or_no_network` | 3 |  | No lookup after a refused key or no network. |
 | `test_covers.py` | `test_a_picture_that_does_not_download_is_asked_for_again` |  |  | A picture that does not download is asked for again. |
 | `test_covers.py` | `test_the_pictures_fitted_to_steams_sizes` |  | 0.3 s | The pictures fitted to steams sizes. |
+| `test_drift.py` | `test_only_once_shown_and_in_gunmetal_alone` |  |  | Nothing until the pill turns them on, and nothing in another theme. |
+| `test_drift.py` | `test_they_come_in_different_sizes` |  |  | A picture for each size, each wider than the one before; the view shows several of them. |
+| `test_drift.py` | `test_they_drift_without_a_controller` |  |  | Without a motion sensor each goes its own slow way. |
+| `test_drift.py` | `test_they_follow_the_controller` |  |  | Turned right or left, tilted up or down: they all go the same way, a big one further than a small one. |
+| `test_drift.py` | `test_a_roll_turns_them_around_the_middle` |  |  | Rolled counterclockwise: those right of the middle go up, those left of it go down. |
+| `test_drift.py` | `test_the_push_fades_and_they_stay_on_the_view` |  |  | They glide on after the turn, slower and slower; one that leaves comes back at the other side. |
+| `test_drift.py` | `test_a_game_stops_them` |  |  | Frames, and questions to the motion sensor, only while the window has the focus, as the falling ones. |
 | `test_drives.py` | `test_removable_drives_are_the_mount_points_under_the_media_folders` |  |  | udisks mounts a drive at /run/media/<user>/<drive>, Bazzite's media-automount at /run/media/system/<drive> (media-automount links to it): each mount point once, a plain folder never, a missing root skipped. |
 | `test_drives.py` | `test_game_folders_are_made_and_found` |  |  | Game folders are made and found. |
 | `test_exit_keys.py` | `test_escape_closes_the_window_from_the_widget_with_the_focus` |  |  | Escape closes the window from the widget with the focus. |
@@ -2785,6 +2792,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_particles.py` | `test_the_picture_is_a_head_under_a_long_tail` |  |  | The head glows brightest at the bottom; the tail above it is fainter, and longer than the picture is wide. |
 | `test_particles.py` | `test_they_fall_and_start_again_at_the_top` |  |  | They fall and start again at the top. |
 | `test_particles.py` | `test_frames_only_while_the_window_has_the_focus` |  |  | 20 frames a second while the window is active and they show; none hidden, in another theme or once another window has the focus. |
+| `test_particles.py` | `test_frames_after_a_theme_with_the_same_palette` |  |  | From Gunmetal Waves the frames start too (owner, 15-12-2026: the waves stood still). |
 | `test_particles.py` | `test_still_while_inactive` |  |  | Without the focus a frame moves nothing: the view keeps its picture. |
 | `test_platform.py` | `test_terminal_command_plain_keeps_window_open` |  |  | Terminal command plain keeps window open. |
 | `test_platform.py` | `test_terminal_command_exit_file_covers_whole_command` |  |  | Terminal command exit file covers whole command. |
@@ -2924,6 +2932,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_waves.py` | `test_a_view_with_a_wallpaper_has_none` |  |  | A view with a wallpaper has none. |
 | `test_waves.py` | `test_still_while_the_window_is_not_active` |  |  | The still picture: no frames while the window does not have the focus, and the same picture each paint. |
 | `test_waves.py` | `test_frames_only_while_the_window_has_the_focus` |  |  | Frames while the view's window is active in a theme with waves; none in another theme or once another window, as a game, has the focus. |
+| `test_waves.py` | `test_frames_after_a_theme_with_the_same_palette` |  |  | From Gunmetal the frames start too (owner, 15-12-2026: the waves stood still). |
 | `test_waves.py` | `test_the_cross_section_is_one_column_of_glow` |  |  | A line is its cross-section stamped along the wave: one column wide, brightest in the middle, without the rows too faint to show. |
 | `test_waves.py` | `test_a_paint_of_part_of_the_view_draws_that_part` |  |  | A label's repaint draws only the columns under it: the same pixels there as a full paint. |
 | `test_widgets.py` | `test_status_pill_colours` |  |  | The theme's surface; the state a colored left edge, the edge's color for neutral. |
@@ -2957,7 +2966,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## dev/dash
 
-48 tests in 6 files, 2.3 s in a local run.
+49 tests in 6 files, 2.3 s in a local run.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3008,6 +3017,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_tours.py` | `test_a_failed_run_is_named_and_the_next_one_still_runs` |  | 0.1 s | A failed run is named and the next one still runs. |
 | `test_tours.py` | `test_stop_ends_the_recording_and_what_it_started` |  |  | Stop ends the recording and what it started. |
 | `test_tours.py` | `test_the_portal_dialog_records_into_videos_with_the_wiki_copy_when_asked` |  |  | The portal dialog records into videos with the wiki copy when asked. |
+| `test_tours.py` | `test_the_portal_dialog_opens_the_newest_video_and_its_folder` |  |  | Play and Open folder work without a recording in this window (owner, 16-12-2026): Nexus Release Tool records only the wiki's copy, in the checkout, and the Videos folder stays empty. |
 | `test_tours.py` | `test_a_checkout_without_the_tour_scripts_gets_the_dialog_greyed_out` |  |  | Without record-tour.sh the dialog says so and records nothing. |
 
 ## dev/deps
@@ -3205,22 +3215,49 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## dev/improvements
 
-12 tests in 2 files.
+39 tests in 3 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
-| `test_main_window.py` | `test_the_app_reads_the_table_in_the_checkout` |  |  | The app reads the table in the checkout. |
-| `test_main_window.py` | `test_the_window_lists_the_apps_and_shows_the_first` |  |  | The window lists the apps and shows the first. |
-| `test_main_window.py` | `test_save_writes_the_row_and_marks_the_app` |  |  | Save writes the row and marks the app. |
-| `test_main_window.py` | `test_moving_on_with_changes_asks_first` |  |  | Moving on with changes asks first. |
-| `test_main_window.py` | `test_closing_with_changes_can_be_canceled` |  |  | Closing with changes can be canceled. |
-| `test_main_window.py` | `test_without_a_table_the_window_says_so` |  |  | Without a table the window says so. |
-| `test_table.py` | `test_the_rows_are_the_apps_without_the_heading` |  |  | The rows are the apps without the heading. |
-| `test_table.py` | `test_text_becomes_a_cell_on_one_line_and_back` |  |  | Text becomes a cell on one line and back. |
-| `test_table.py` | `test_an_empty_row_is_written_as_the_table_has_it` |  |  | An empty row is written as the table has it. |
-| `test_table.py` | `test_save_changes_only_the_apps_row` |  |  | Save changes only the apps row. |
-| `test_table.py` | `test_save_reads_the_file_again_so_other_changes_stay` |  |  | Save reads the file again so other changes stay. |
-| `test_table.py` | `test_save_of_an_app_without_a_row_changes_nothing` |  |  | Save of an app without a row changes nothing. |
+| `test_formatting.py` | `test_a_format_is_markdown_both_ways` |  |  | A format is markdown both ways. |
+| `test_formatting.py` | `test_a_sign_that_is_only_a_sign_stays` |  |  | A sign that is only a sign stays. |
+| `test_formatting.py` | `test_a_space_at_the_edge_stays_outside_the_signs` |  |  | A space at the edge stays outside the signs. |
+| `test_main_window.py` | `test_the_app_reads_its_own_issues` |  |  | The app reads its own issues. |
+| `test_main_window.py` | `test_the_pills_count_and_the_window_opens_on_the_open_issues` |  |  | The pills count and the window opens on the open issues. |
+| `test_main_window.py` | `test_the_other_lists_have_only_the_apps_with_something_in_them` |  |  | The other lists have only the apps with something in them. |
+| `test_main_window.py` | `test_closing_an_issue_asks_first` |  |  | Closing an issue asks first. |
+| `test_main_window.py` | `test_opening_an_issue_again_does_not_ask` |  |  | Opening an issue again does not ask. |
+| `test_main_window.py` | `test_checking_an_issue_moves_it_to_done_and_unchecking_brings_it_back` |  |  | Checking an issue moves it to done and unchecking brings it back. |
+| `test_main_window.py` | `test_an_empty_list_says_so` |  |  | An empty list says so. |
+| `test_main_window.py` | `test_add_issue_opens_a_window_for_the_chosen_app` |  |  | Add issue opens a window for the chosen app. |
+| `test_main_window.py` | `test_enter_saves_a_new_issue_and_shift_enter_starts_a_line` |  |  | Enter saves a new issue and shift enter starts a line. |
+| `test_main_window.py` | `test_a_new_issue_for_another_app_is_shown_from_every_list` |  |  | A new issue for another app is shown from every list. |
+| `test_main_window.py` | `test_close_adds_nothing` |  |  | Close adds nothing. |
+| `test_main_window.py` | `test_a_new_issue_that_cannot_be_saved_stays_in_its_window` |  |  | A new issue that cannot be saved stays in its window. |
+| `test_main_window.py` | `test_strikethrough_covers_the_whole_issue_or_the_chosen_words` |  |  | Strikethrough covers the whole issue or the chosen words. |
+| `test_main_window.py` | `test_the_menu_formats_and_marks_as_done` |  |  | The menu formats and marks as done. |
+| `test_main_window.py` | `test_the_open_issues_show_their_priority_and_the_other_lists_do_not` |  |  | The open issues show their priority and the other lists do not. |
+| `test_main_window.py` | `test_dragging_an_issue_by_its_dots_changes_its_priority` |  |  | Dragging an issue by its dots changes its priority. |
+| `test_main_window.py` | `test_esc_stops_a_drag` |  |  | Esc stops a drag. |
+| `test_main_window.py` | `test_a_click_on_the_dots_moves_nothing` |  |  | A click on the dots moves nothing. |
+| `test_main_window.py` | `test_the_menu_moves_an_issue` |  |  | The menu moves an issue. |
+| `test_main_window.py` | `test_an_issue_is_edited_in_place` |  |  | An issue is edited in place. |
+| `test_main_window.py` | `test_an_edit_is_saved_when_the_window_goes_on` |  |  | An edit is saved when the window goes on. |
+| `test_main_window.py` | `test_a_note_opens_and_is_changed` |  |  | A note opens and is changed. |
+| `test_main_window.py` | `test_an_issue_without_a_note_opens_to_type_one` |  |  | An issue without a note opens to type one. |
+| `test_main_window.py` | `test_delete_asks_first` |  |  | Delete asks first. |
+| `test_main_window.py` | `test_an_issue_deleted_elsewhere_says_so` |  |  | An issue deleted elsewhere says so. |
+| `test_main_window.py` | `test_a_missing_file_says_so_and_refresh_reads_it_again` |  |  | A missing file says so and refresh reads it again. |
+| `test_main_window.py` | `test_every_row_of_the_suites_own_issues_is_shown` |  |  | Every row of the suites own issues is shown. |
+| `test_store.py` | `test_each_issue_is_in_one_list` |  |  | Each issue is in one list. |
+| `test_store.py` | `test_writing_leaves_the_empty_values_out_and_no_other_file` |  |  | Writing leaves the empty values out and no other file. |
+| `test_store.py` | `test_a_new_issue_takes_the_next_number_and_no_number_comes_back` |  |  | A new issue takes the next number and no number comes back. |
+| `test_store.py` | `test_done_keeps_the_date_and_an_issue_to_copy_opens_as_one_to_copy` |  |  | Done keeps the date and an issue to copy opens as one to copy. |
+| `test_store.py` | `test_moving_an_issue_leaves_the_other_lists_in_their_places` |  |  | Moving an issue leaves the other lists in their places. |
+| `test_store.py` | `test_a_change_made_elsewhere_stays` |  |  | A change made elsewhere stays. |
+| `test_store.py` | `test_an_issue_deleted_elsewhere_is_gone` |  |  | An issue deleted elsewhere is gone. |
+| `test_store.py` | `test_a_file_that_holds_no_issues_is_a_value_error` |  |  | A file that holds no issues is a value error. |
+| `test_store.py` | `test_the_suites_own_issues` |  |  | Each number once and below the next one, each app once, and a text in every issue. |
 
 ## dev/itests
 
@@ -3246,7 +3283,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## dev/nrt
 
-141 tests in 5 files, 23.1 s in a local run.
+150 tests in 5 files, 23.1 s in a local run.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3263,6 +3300,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_command_line.py` | `test_history_with_up_and_down_kept_in_the_settings` |  |  | History with up and down kept in the settings. |
 | `test_command_line.py` | `test_run_now_runs_a_button_command` |  | 0.1 s | The window's git buttons: their command runs as if typed (in the history too), not while another runs; how it ended is kept, so a commit's message goes only when it passed. |
 | `test_command_line.py` | `test_every_command_and_its_output_are_logged` |  | 0.1 s | Every command and its output are logged. |
+| `test_command_line.py` | `test_the_logs_of_before_are_deleted` |  |  | Commit starts a new log (owner, 15-12-2026): every command log goes, and no other file. |
 | `test_flow.py` | `test_the_release_runs_on_github_through_release_yml` |  |  | The release runs on github through release yml. |
 | `test_flow.py` | `test_the_release_holds_the_changed_app_and_its_portal` |  | 0.1 s | The release holds the changed app and its portal. |
 | `test_flow.py` | `test_nothing_changed_nothing_to_release` |  | 0.1 s | Nothing changed nothing to release. |
@@ -3300,6 +3338,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_flow.py` | `test_the_portal_choice_holds_only_the_drafts` |  | 0.4 s | A tag published since the choice was filled leaves it (owner, 05-11-2026: the choice stayed on portal-v15.2.0, so Publish published it again): only the draft is left. |
 | `test_flow.py` | `test_not_ok_is_the_runs_and_a_fix_goes_on_from_commit` |  |  | Not ok is the runs and a fix goes on from commit. |
 | `test_flow.py` | `test_commit_offers_the_portal_bump_when_apps_toml_changed` |  | 1.2 s | apps.toml changed since the last portal release (an app added): the commit's manifest check would refuse the commit, so Commit offers the portal bump (owner, 02-11-2026) and writes it with its CHANGELOG entry on a yes; on a no nothing is committed and the output says why. |
+| `test_flow.py` | `test_commit_starts_a_new_log` |  |  | Commit starts a new log. |
 | `test_flow.py` | `test_a_commit_that_fails_says_so_and_nrt_keeps_running` |  |  | An error in Commit (30-11-2026: an apps.toml that did not read ended NRT on SIGABRT) commits nothing, and the Commands tab says the commit failed. |
 | `test_flow.py` | `test_the_step_being_done_says_a_command_runs` |  | 0.5 s | While its command runs (owner, 05-11-2026: Push stayed lit for its two minutes of CI's jobs, which read as "push again"), the step to do has a teal edge and says what runs, and its pill rests. |
 | `test_flow.py` | `test_ci_here_is_read_from_its_output` |  |  | The Push step's tools/ci-local.sh (owner, 15-11-2026: the push seemed to hang, a failed job went unseen). |
@@ -3308,17 +3347,23 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_flow.py` | `test_the_push_shows_ci_here_and_a_failure_stays_on_its_step` |  | 0.8 s | The push shows ci here and a failure stays on its step. |
 | `test_flow.py` | `test_a_push_github_has_no_runs_of_yet_shows_no_old_failure` |  | 0.4 s | Right after a push, GitHub's newest runs are the commit's before: one that failed showed this push as failed until GitHub had started its runs (owner, 15-11-2026). |
 | `test_flow.py` | `test_the_portal_video_check` |  |  | tools/portal_tour.py --check: "" when the video is current or the suite has none, else why it waits. |
+| `test_flow.py` | `test_the_website_check` |  |  | Nexus Website's --check: "" when the website is up to date or the suite has no website app, else its lines. |
 | `test_flow.py` | `test_githubs_time_of_a_release_is_its_ci_before_start_and_from_its_commit_to_the_end_of_its_run` |  |  | Two releases in the checkout, each a commit on top of the one CI passed on; a failed run and a run on a tag are no releases; what the owner waited between CI and Start is not counted. |
 | `test_flow.py` | `test_a_release_that_still_runs_counts_the_time_so_far_and_a_first_release_has_no_deviation` |  |  | A release that still runs counts the time so far and a first release has no deviation. |
 | `test_flow.py` | `test_times_and_deviations_in_words` |  |  | Times and deviations in words. |
-| `test_flow.py` | `test_the_clock_starts_with_the_first_step_pressed_and_ends_when_the_release_on_github_passed` |  |  | Owner, 20-11-2026: the current release is "the release that is NOW started with step 1 in NRT". |
-| `test_flow.py` | `test_the_clock_counts_the_work_and_not_the_waiting` |  |  | Owner, 20-11-2026 ("very bizarre numbers"): a window left open between Get up to date and Commit counted 40 minutes of waiting, 48 minutes against the 3 of the release before. |
-| `test_flow.py` | `test_the_page_shows_the_previous_release_the_current_one_and_the_deviation` |  |  | Owner, 20-11-2026: opened for a new release, what is out is the Previous release, with GitHub's own time (its CI and its release run) while this tool did not time it; the Current release is a dash until its first step is pressed, then counts; the deviation and its banner are the current one against the previous. |
+| `test_flow.py` | `test_the_clock_runs_from_the_first_step_to_finished_and_stands_still_at_the_device_test_only` |  |  | Owner, 15-12-2026: "Timer should ONLY! |
+| `test_flow.py` | `test_only_a_commit_or_a_push_starts_the_clock` |  |  | The owner, 15-12-2026: the recording of the portal video started the clock before Commit was pressed. |
+| `test_flow.py` | `test_a_push_with_nothing_to_release_ends_the_clock_once_github_is_done` |  |  | 15-12-2026: a push of development files only. |
+| `test_flow.py` | `test_the_clock_does_not_mix_this_computers_clock_with_githubs` |  |  | 15-12-2026: the end came from GitHub's clock, 25 s behind this computer's, and the release showed 25 s short. |
+| `test_flow.py` | `test_starting_the_release_does_not_start_the_clock_anew` |  |  | 15-12-2026: ten minutes into a release the header showed one. |
+| `test_flow.py` | `test_the_page_shows_the_previous_release_the_current_one_and_the_deviation` |  |  | Owner, 20-11-2026: opened for a new release, what is out is the Previous release, with GitHub's own time (its CI and its release run) while this tool did not time it; the Current release is a dash until its first step is pressed, then counts; the deviation and its banner are the current one against the previous, only when both were measured here (owner, 15-12-2026: GitHub's own time leaves out this computer and the waiting). |
+| `test_flow.py` | `test_a_push_with_nothing_to_release_is_not_compared` |  |  | Its time shows, and it is no release: nothing is written down and the deviation is a dash. |
 | `test_flow.py` | `test_a_clock_left_running_is_kept_and_one_that_ended_or_is_old_is_not` |  |  | A clock left running is kept and one that ended or is old is not. |
 | `test_flow.py` | `test_the_times_are_read_through_the_windows_source` |  |  | The build indicator asks with each look (check_times): the source runs off the GUI thread and its answer fills the boxes; a source that cannot reach GitHub leaves them as they were. |
 | `test_flow.py` | `test_the_time_boxes_are_in_the_header_as_wide_as_its_pills` |  |  | Owner, 11-12-2026: Previous release, Current release and Deviation on the header's row, after its pills. |
 | `test_flow.py` | `test_the_steps_are_numbered_pills` |  |  | Owner, 11-12-2026: "Just pills for the steps", in rows of five; no titles and no lines beside them. |
 | `test_flow.py` | `test_the_ticker_is_a_box_under_the_pills_with_every_run_and_its_jobs` |  |  | Owner, 11-12-2026: GitHub's runs at the bottom of the release tab, over its width, where they were one line under the header with the jobs in its tooltip. |
+| `test_flow.py` | `test_the_tickers_text_is_copied_and_a_click_opens_nothing` |  |  | Owner, 15-12-2026: a click opened GitHub, so the text of the box could not be copied. |
 | `test_flow.py` | `test_start_follows_by_itself_when_this_window_saw_ci_pass` |  |  | Owner, 20-11-2026: "If CI passes in NRT we autostart". |
 | `test_flow.py` | `test_start_does_not_follow_by_itself_when_the_settings_say_so_or_another_commit_waited` |  |  | Start does not follow by itself when the settings say so or another commit waited. |
 | `test_flow.py` | `test_the_last_step_waits_until_github_runs_nothing_more` |  |  | Owner, 20-11-2026: step 9 had its check while the wiki still ran on GitHub, git pull could be pressed while jobs still ran, and the tool said finished while git pull was still to press. |
@@ -3342,7 +3387,8 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_the_icons_are_the_nexus_drawing` |  |  | The app's icon and its menu icon are the Nexus drawing at 512 and 128 px, square. |
 | `test_main_window.py` | `test_remove_suite_runs_check_release_remove_on_the_board` |  | 0.4 s | Remove suite (owner, 15-11-2026): check-release.sh remove in a terminal, on the board. |
 | `test_main_window.py` | `test_remove_suite_with_the_box_ticked_leaves_nothing` |  |  | Remove suite left settings, history and results behind, and only a terminal could purge (owner, 13-12-2026): the box beside the button runs check-release.sh remove --purge. |
-| `test_main_window.py` | `test_an_old_portal_video_holds_the_release` |  | 0.6 s | An orange banner with Record new video now while the wiki's Portal Tour is older than the portal, and Start new release off until it is recorded (owner, 15-11-2026). |
+| `test_main_window.py` | `test_an_old_portal_video_holds_the_release` |  | 0.6 s | An orange banner with Record while the wiki's Portal Tour is older than the portal, and Start new release off until it is recorded (owner, 15-11-2026). |
+| `test_main_window.py` | `test_the_website_banner_holds_no_release` |  |  | An orange banner beside the video's while the website is behind, its reason in the tooltip (owner, 15-12-2026). |
 | `test_plan.py` | `test_a_suites_tags_carry_its_prefix` |  | 0.1 s | The suite's TAG_PREFIX starts its tags: the apps' and the portal's, never core's; a tag without it is not the suite's. |
 | `test_plan.py` | `test_units` |  | 0.1 s | Units. |
 | `test_plan.py` | `test_versions` |  |  | Versions. |
@@ -3581,7 +3627,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## dev/website
 
-31 tests in 2 files.
+32 tests in 2 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3616,10 +3662,11 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_only_this_suites_website_and_its_own_settings` |  |  | The twin publishes only to its own suite's website, and keeps its folders under its own name in the settings file both twins share (owner, 26-11-2026: the PS5 article was pushed to the BC-250 website). |
 | `test_main_window.py` | `test_each_suite_has_its_own_preview_file` |  |  | Both suites' twins have the same app ID, so the preview is named after the suite (owner, 25-11-2026). |
 | `test_main_window.py` | `test_the_pencil_opens_copy_md` |  |  | The pencil beside the line that names copy.md opens the file in the default editor (owner, 26-11-2026). |
+| `test_main_window.py` | `test_check_says_why_the_website_is_behind` |  |  | python -m nexus_website --check, for Nexus Release Tool's banner: a line per reason and exit 1, or exit 0. |
 
 ## portal
 
-272 tests in 21 files, 30.2 s in a local run.
+285 tests in 22 files, 30.2 s in a local run.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3642,6 +3689,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_bigpicture.py` | `test_no_pygame_means_no_controller_and_no_error` |  |  | No pygame means no controller and no error. |
 | `test_bigpicture.py` | `test_nearest_tile_in_a_direction` |  |  | Nearest tile in a direction. |
 | `test_bigpicture.py` | `test_view_has_a_tile_per_app_and_shows_each_state` |  | 0.2 s | View has a tile per app and shows each state. |
+| `test_bigpicture.py` | `test_every_mark_is_drawn_in_the_icons_lower_corners` |  |  | The triangle at the left, the dot, the circle or a symbol at the right, all in the orange. |
 | `test_bigpicture.py` | `test_the_view_is_the_window_with_the_suites_name` |  |  | One view (owner, 01-11-2026): the window's central widget, the header without an icon (owner, 04-12-2026), the suite's name as the title with the stage. |
 | `test_bigpicture.py` | `test_the_play_symbol_plays_the_portal_tour_and_the_book_opens_the_wiki` |  |  | Owner, 14-11-2026: the play symbol beside the book (owner, 04-12-2026: in place of the icon) plays the Portal Tour in the portal (the wiki's video), the book opens the wiki (owner, 29-11-2026: the name itself no longer does); a tour that cannot be played opens the wiki's Portal Tour page in the browser. |
 | `test_bigpicture.py` | `test_the_portal_opens_with_the_intro_and_its_sound` |  | 0.2 s | The intro plays before the portal shows itself (owner, 01-11-2026): dark from its first frame, the suite's name in capitals; its sound plays; when it ends the focus is on the first tile and the controller listens. |
@@ -3664,7 +3712,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_bigpicture.py` | `test_a_symbols_badge_and_its_disabled_look` |  | 0.2 s | The badge holds a short figure; a disabled symbol draws its glyph muted, an enabled one in the theme's text. |
 | `test_bigpicture.py` | `test_the_symbols_and_the_pills_work_as_before` |  | 0.2 s | The symbols and the pills work as before. |
 | `test_bigpicture.py` | `test_the_focus_reaches_the_symbols_and_back_with_the_controller` |  | 0.2 s | The focus reaches the symbols and back with the controller. |
-| `test_bigpicture.py` | `test_the_settings_page_holds_the_settings` |  | 0.2 s | The Settings page behind ☰ (owner, 04-11-2026, as the earlier implementation's portal): the ☰ pill or the controller's ☰ button shows it in place of the category strip and the tiles, under the same header; its pills (Desktop icons, Sound, the music and its track, the theme, the wallpaper, the clock, the weather and the touchpad, owner 05-11-2026 and 14-11-2026; Start at login and Particles, owner 14-12-2026), in rows of five, work as before; B, Escape or ☰ again go back to the tiles. |
+| `test_bigpicture.py` | `test_the_settings_page_holds_the_settings` |  | 0.2 s | The Settings page behind ☰ (owner, 04-11-2026, as the earlier implementation's portal): the ☰ pill or the controller's ☰ button shows it in place of the category strip and the tiles, under the same header; its pills (Desktop icons, Sound, the music and its track, the theme, the wallpaper, the clock, the weather and the touchpad, owner 05-11-2026 and 14-11-2026; Start at login and Particles, owner 14-12-2026; Particles II, owner 16-12-2026), in rows of five, work as before; B, Escape or ☰ again go back to the tiles. |
 | `test_bigpicture.py` | `test_the_arrow_keys_move_from_a_symbol_and_enter_presses_a_button` |  | 0.2 s | The arrow keys move from a symbol and enter presses a button. |
 | `test_bigpicture.py` | `test_the_local_build_banner_is_in_the_view` |  | 0.3 s | The local build banner is in the view. |
 | `test_bigpicture.py` | `test_arrow_keys_move_between_tiles_and_enter_opens` |  | 0.2 s | Arrow keys move between tiles and enter opens. |
@@ -3680,6 +3728,9 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_bigpicture.py` | `test_wallpaper_and_veil_reach_the_view` |  | 0.4 s | Wallpaper and veil reach the view. |
 | `test_bigpicture.py` | `test_the_waves_only_without_a_wallpaper` |  |  | A theme with waves draws them behind the portal's main view, only without a wallpaper (owner, 14-12-2026). |
 | `test_bigpicture.py` | `test_the_particles_pill` |  |  | The Particles pill (owner, 14-12-2026): off at first and remembered; on, the particles fall behind the main view. |
+| `test_bigpicture.py` | `test_the_particles_ii_pill` |  |  | The Particles II pill (owner, 16-12-2026): off at first and remembered, in Gunmetal alone and without a wallpaper, as Particles; turning one of the two on turns the other off. |
+| `test_bigpicture.py` | `test_the_motion_sensor_is_on_only_while_asked` |  |  | turning() passes the controller's turn on; MOTION_REST s after the last question the sensor goes off, as when a game takes the focus. |
+| `test_bigpicture.py` | `test_the_source_asks_sdl_for_the_pads_turn` |  |  | The motion sensor goes on at the first question, for a pad that has one; the pad that turns the most counts; rest() turns it off. |
 | `test_bigpicture.py` | `test_the_view_scales_down_for_a_handheld_screen` | 3 | 0.6 s | The view scales down for a handheld screen. |
 | `test_bigpicture.py` | `test_the_weather_symbol_fits_its_place_at_every_screen_scale` |  |  | The symbol is as large as a line of text at every scale of the screen (owner, 24-11-2026: at 150 % on a 3840 px wide screen it was drawn 1.5 times too large and cut off). |
 | `test_bigpicture.py` | `test_each_category_keeps_its_own_columns` |  | 0.2 s | Each category keeps its own columns. |
@@ -3758,6 +3809,15 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_shortcuts.py` | `test_github_opens_in_the_desktops_own_browser` |  |  | github.com with xdg-open; the browser's window is the one KWin brings to the front, when it can be asked. |
 | `test_shortcuts.py` | `test_the_settings_of_the_desktop_that_is_there` | 4 |  | KDE Plasma's System Settings, else the module alone, else GNOME's Settings (not only the owner's desktop). |
 | `test_shortcuts.py` | `test_the_screenshot_app_is_the_desktops` |  |  | Spectacle on KDE Plasma, else GNOME's Screenshot (owner, 02-12-2026); neither says what is looked for. |
+| `test_sound_log.py` | `test_it_keeps_the_last_starts` |  |  | KEPT starts in the file, each with its own lines; the oldest go. |
+| `test_sound_log.py` | `test_a_line_has_its_seconds_and_no_user_name` |  |  | A line has its seconds and no user name. |
+| `test_sound_log.py` | `test_pipewires_outputs_and_the_portals_own_streams` |  |  | The default output marked, a muted one named, and no other program's stream. |
+| `test_sound_log.py` | `test_the_kernels_devices_the_tv_and_the_screen` |  |  | An open device whose position stands still, the TV's name and the connected screen. |
+| `test_sound_log.py` | `test_the_journal_lines_of_the_sound_and_the_screen` |  |  | The journal lines of the sound and the screen. |
+| `test_sound_log.py` | `test_a_look_says_what_it_could_not_read` |  |  | A look says what it could not read. |
+| `test_sound_log.py` | `test_a_sound_that_qt_destroyed_raises_nothing` |  |  | Qt says "ended" while it destroys a playing sound as the portal closes; an error there hung the portal. |
+| `test_sound_log.py` | `test_a_file_that_cannot_be_written_stops_nothing` |  |  | A file that cannot be written stops nothing. |
+| `test_sound_log.py` | `test_the_sounds_write_down_what_was_asked` |  |  | A sound that was not played says why; an action's sound is not followed, and without a log nothing is. |
 | `test_sources.py` | `test_expected_sha256` |  |  | Expected sha256. |
 | `test_sources.py` | `test_release_download_verified_with_sha256sums` |  |  | Release download verified with sha256sums. |
 | `test_sources.py` | `test_pinned_sha256_wins_and_mismatch_refuses` |  |  | Pinned sha256 wins and mismatch refuses. |
@@ -3816,7 +3876,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_window.py` | `test_a_short_name_from_apps_toml_is_the_tiles` |  | 0.2 s | A short name from apps toml is the tiles. |
 | `test_window.py` | `test_a_tile_opens_only_an_installed_program` |  | 0.2 s | A tile opens only an installed program. |
 | `test_window.py` | `test_icon_is_greyed_until_installed` |  | 0.2 s | Icon is greyed until installed. |
-| `test_window.py` | `test_board_warning_under_the_icon` |  | 0.2 s | Board warning under the icon. |
+| `test_window.py` | `test_an_app_that_changes_the_board_has_a_triangle` |  |  | An app that changes the board has a triangle. |
 | `test_window.py` | `test_states_follow_detection_and_records` |  | 0.2 s | States follow detection and records. |
 | `test_window.py` | `test_bazzite_test_has_only_reinstall` |  | 0.2 s | With the arrow into a tray, as every app (owner, 14-10-2026), and the version it reinstalls. |
 | `test_window.py` | `test_board_change_needs_confirmation` |  | 0.2 s | Board change needs confirmation. |
@@ -3832,7 +3892,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_window.py` | `test_stop_waiting_ends_the_batch` |  | 0.2 s | Stop waiting ends the batch. |
 | `test_window.py` | `test_install_all_apps_is_a_symbol_that_fills_the_open_category` |  | 0.2 s | Install all apps (owner, 26-10-2026; in the header since the tabs went, 01-11-2026, a big symbol since 05-11-2026, the number of apps of the open category not installed yet in its tooltip). |
 | `test_window.py` | `test_no_updates_no_batch` |  | 0.2 s | No updates no batch. |
-| `test_window.py` | `test_updates_outside_the_suite` |  | 0.2 s | On the app's tile, in orange (owner, 02-12-2026: the orange notice beside the category strip is gone). |
+| `test_window.py` | `test_updates_outside_the_suite` |  | 0.2 s | The update's dot on the app's tile, and its name on hover (owner, 16-12-2026: no text on a tile). |
 | `test_window.py` | `test_circular_arrow_and_count_for_reinstalls` |  | 0.2 s | Circular arrow and count for reinstalls. |
 | `test_window.py` | `test_not_installed_and_withdrawn_need_no_reinstall` |  | 0.2 s | Not installed and withdrawn need no reinstall. |
 | `test_window.py` | `test_local_build_banner` |  | 0.3 s | Local build banner. |
@@ -3898,7 +3958,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## tools
 
-277 tests in 48 files, 10.2 s in a local run.
+278 tests in 48 files, 10.2 s in a local run.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -4166,6 +4226,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_tour_sync.py` | `test_a_part_without_a_caption_takes_its_time` |  |  | A part without a caption takes its time. |
 | `test_tour_sync.py` | `test_the_pace_takes_its_time_by_the_word` |  |  | The pace takes its time by the word. |
 | `test_tour_sync.py` | `test_the_portal_tour_is_in_sync_at_a_fast_and_a_slow_voice` |  |  | The real tour, run without recording. |
+| `test_tour_sync.py` | `test_the_portal_tours_header_shows_the_sample_values` |  |  | The recording computer's load, time and batteries are not in the video, also after a second, when the portal would read them again. |
 | `test_wiki_apps.py` | `test_every_app_has_a_chapter_and_no_chapter_is_left_over` |  |  | Every app has a chapter and no chapter is left over. |
 | `test_wiki_apps.py` | `test_the_overviews_list_exactly_the_apps` |  |  | The app overviews by each app's name; the home page links every app, by a name of its own. |
 | `test_wiki_apps.py` | `test_the_navigation_and_the_readme_name_every_app` |  |  | The navigation and the readme name every app. |

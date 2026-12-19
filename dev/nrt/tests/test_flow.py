@@ -186,7 +186,8 @@ def test_the_run_is_followed_stopped_and_resumed():
 def test_the_device_test_and_publish_work_on_the_portals_draft(suite):
     assert flow.waiting_portals(suite) == ["ps5-portal-v1.0.0"]
     assert flow.publish_command("ps5-portal-v1.1.0") == ("gh release edit ps5-portal-v1.1.0 --draft=false --latest"
-                                                        " && git fetch origin main tag ps5-portal-v1.1.0")   # seen at once
+                                                        " && git fetch origin main tag ps5-portal-v1.1.0"    # seen at once
+                                                        " && git pull --rebase --autostash")  # the pin commit too
     line = flow.device_test_line(suite, "ps5-portal-v1.1.0")
     assert line.endswith("tools/check-release.sh draft ps5-portal-v1.1.0")
 
@@ -638,6 +639,15 @@ def test_commit_offers_the_portal_bump_when_apps_toml_changed(release_window, mo
     assert rp.portal_offer(w.root, "HEAD")[0] == "2.0.0"
 
 
+def test_commit_starts_a_new_log(release_window, monkeypatch):
+    w, done = release_window, []
+    monkeypatch.setattr(w.commands, "clear_logs", lambda: done.append("logs"))
+    monkeypatch.setattr(w.release_page, "offer_portal_bumps", lambda: done.append("bump") or True)
+    monkeypatch.setattr(w, "run_git", lambda command: done.append("commit"))
+    w.release_page.commit()
+    assert done == ["logs", "bump", "commit"]
+
+
 def test_a_commit_that_fails_says_so_and_nrt_keeps_running(release_window, monkeypatch):
     """An error in Commit (30-11-2026: an apps.toml that did not read ended NRT on SIGABRT) commits nothing, and
     the Commands tab says the commit failed."""
@@ -669,7 +679,7 @@ def test_the_step_being_done_says_a_command_runs(release_window, monkeypatch):
     monkeypatch.setattr(w.commands, "is_running", lambda: False)
     page.show_state()
     assert page.states[now] == "now"
-    assert "Pushing: CI's jobs run here first" in release_page.RUNNING["push"]
+    assert "Pushing. CI's jobs run here first" in release_page.RUNNING["push"]
 
 
 CI_OUTPUT = ("Current branch main is up to date.\n46 jobs from ci.yml, 6 at a time, on Python 3.12.16\n"
@@ -685,7 +695,7 @@ def test_ci_here_is_read_from_its_output():
     assert (progress.total, progress.done, progress.failed) == (46, 3, ("pytest/apps/pcsx2",))
     assert progress.line() == "CI's jobs here, before the push: 3 of 46 done; failed: pytest/apps/pcsx2."
     waiting = flow.local_ci("==> Another ci-local.sh run is going on this computer: waiting until it ends\n")
-    assert waiting.started and "the push waits until it ends" in waiting.line()
+    assert waiting.started and "The push waits until it ends" in waiting.line()
 
 
 def test_a_run_asked_to_run_again_is_not_asked_twice():
@@ -731,7 +741,6 @@ def test_the_push_shows_ci_here_and_a_failure_stays_on_its_step(release_window):
     commands.is_running = lambda: True
     page.command_output("x")
     assert w.ticker.isVisibleTo(w) and w.ticker.local.startswith("CI's jobs here, before the push: 3 of 46 done")
-    assert w.ticker.target() == ""                                  # nothing on GitHub to open yet
     assert page.lines["push"].startswith("CI's jobs here, before the push: 3 of 46 done; failed: ")
     commands.is_running = monkey_running
     commands.last_command, commands.running, commands.last_code = rp.push_command(), "", 1
@@ -777,6 +786,23 @@ def test_the_portal_video_check(tmp_path):
     script.write_text("import sys\nsys.exit(0)\n")
     assert flow.video_reason(tmp_path, sys.executable) == ""
     assert "could not run" in flow.video_reason(tmp_path, str(tmp_path / "no-python"))
+
+
+def test_the_website_check(tmp_path):
+    """Nexus Website's --check: "" when the website is up to date or the suite has no website app, else its lines."""
+    import sys
+    from nexus_release_tool import flow
+    assert flow.website_reason(tmp_path) == ""                                 # no website app in this suite
+    main = tmp_path / "dev" / "website" / "nexus_website" / "__main__.py"
+    main.parent.mkdir(parents=True)
+    main.write_text("import sys\nprint('3 files to publish.')\nsys.exit(1)\n")
+    assert flow.website_reason(tmp_path, sys.executable) == "3 files to publish."
+    main.write_text("import sys\nsys.exit(0)\n")
+    assert flow.website_reason(tmp_path, sys.executable) == ""
+    main.write_text("raise ValueError('no such thing')\n")                     # a crash is not "behind"
+    assert flow.website_reason(tmp_path, sys.executable) == \
+        "The website check could not run (ValueError: no such thing)."
+    assert "could not run" in flow.website_reason(tmp_path, str(tmp_path / "no-python"))
 
 
 # --- how long a release takes ---------------------------------------------------------------------------------------
@@ -834,56 +860,105 @@ def test_times_and_deviations_in_words():
     assert [flow.deviation_text(s) for s in (185, -42, 0, 0.2)] == ["+3 min 05 s", "−42 s", "0 s", "0 s"]
 
 
-def test_the_clock_starts_with_the_first_step_pressed_and_ends_when_the_release_on_github_passed():
-    """Owner, 20-11-2026: the current release is "the release that is NOW started with step 1 in NRT"."""
+def test_the_clock_runs_from_the_first_step_to_finished_and_stands_still_at_the_device_test_only():
+    """Owner, 15-12-2026: "Timer should ONLY! stop on device test NOTHING! else". From the first step pressed
+    (Commit, Push or Start new release) to Finished, every other wait included."""
     none = flow.Facts()
     assert flow.clock_step(flow.NO_CLOCK, "commit", False, none, 100) == flow.NO_CLOCK   # nothing pressed yet
-    assert flow.clock_step(flow.NO_CLOCK, "commit", True, none, 100) == (100, 0, 0, 100)    # Commit runs: it starts
-    assert flow.clock_step((100, 0, 0, 100), "push", True, none, 160) == (100, 0, 0, 100)   # on through the steps
-    running = flow.Facts(run=_timed("abc", "release.yml", 300, 0))
-    assert flow.clock_step((100, 0, 0, 100), "run", False, running, 400) == (100, 0, 0, 100)
-    passed = flow.Facts(run=_timed("abc", "release.yml", 300, 520), drafts=["x"])
-    done = flow.clock_step((100, 0, 0, 100), "test", False, passed, 530)        # the run's end, as GitHub has it
-    assert done == (100, 520, 420, 0) and flow.clock_time(done, 9000) == 420
-    assert flow.clock_step(done, "ready", False, passed, 900) == done           # the later steps add nothing
-    assert flow.clock_step(done, "finish", True, passed, 900) == done           # nor does its git pull
+    assert flow.clock_step(flow.NO_CLOCK, "pull", True, none, 100) == flow.NO_CLOCK     # Get up to date: not yet
+    clock = flow.clock_step(flow.NO_CLOCK, "commit", True, none, 100)           # Commit runs: it starts
+    assert clock == (100, 0, 0, 100) and flow.clock_time(clock, 106) == 6
+    failed = flow.Facts(run=_timed("abc", "release.yml", 110, 120, conclusion="failure"))
+    for step, running, facts in (("push", False, none), ("push", True, none), ("ci", False, none),
+                                 ("ci", False, flow.Facts(ci="building")), ("ci", False, flow.Facts(ci="failed")),
+                                 ("start", False, flow.Facts(ci="passed", something=True)),      # waits for a press
+                                 ("", False, flow.Facts(ci="unknown")),                          # GitHub not reached
+                                 ("run", False, flow.Facts(run=_timed("abc", "release.yml", 410, 0))),
+                                 ("run", False, failed), ("finish", False, flow.Facts(behind=1))):
+        clock = flow.clock_step(clock, step, running, facts, 400)
+        assert clock == (100, 0, 0, 100), step                                  # it goes on
+    passed = flow.Facts(run=_timed("abc", "release.yml", 410, 700), drafts=["x"])
+    clock = flow.clock_step(clock, "test", False, passed, 705)
+    assert clock == (100, 0, 605, 0) and flow.clock_time(clock, 5000) == 605    # the device test: it stands still
+    published = flow.Facts(run=passed.run, building=("Wiki on main",))
+    clock = flow.clock_step(clock, "publish", True, published, 800)             # Publish, with its pull
+    clock = flow.clock_step(clock, "ready", False, published, 804)              # GitHub's runs after Publish
+    done = flow.clock_step(clock, "", False, flow.Facts(run=passed.run), 880)   # Finished, as this window saw it
+    assert done == (100, 880, 685, 0) and flow.clock_time(done, 9000) == 685
+    assert flow.clock_step(done, "", False, flow.Facts(run=passed.run), 1500) == done
     assert flow.clock_step(done, "commit", True, none, 2000) == (2000, 0, 0, 2000)       # the next release: anew
-    failed = flow.Facts(run=_timed("abc", "release.yml", 300, 520, conclusion="failure"))
-    assert flow.clock_step((100, 0, 50, 0), "run", False, failed, 530) == (100, 0, 50, 0)   # its fix: this release
 
 
-def test_the_clock_counts_the_work_and_not_the_waiting():
-    """Owner, 20-11-2026 ("very bizarre numbers"): a window left open between Get up to date and Commit counted 40
-    minutes of waiting, 48 minutes against the 3 of the release before. Only what works counts: a command here,
-    GitHub's CI on the commit, the release run."""
-    none, building = flow.Facts(), flow.Facts(ci="building")
-    clock = flow.clock_step(flow.NO_CLOCK, "pull", True, none, 1000)            # Get up to date runs, 10 s
-    clock = flow.clock_step(clock, "commit", False, none, 1010)                 # done: the tool waits for the owner
-    assert clock == (1000, 0, 10, 0) and flow.clock_time(clock, 3000) == 10     # 40 minutes later: still 10 s
-    assert flow.clock_step(clock, "commit", False, none, 3400) == clock
-    clock = flow.clock_step(clock, "commit", True, none, 3400)                  # Commit runs, 5 s
-    assert clock == (1000, 0, 10, 3400) and flow.clock_time(clock, 3403) == 13  # counting while it runs
-    clock = flow.clock_step(clock, "push", False, none, 3405)
-    clock = flow.clock_step(clock, "push", True, none, 3500)                    # Push, with CI's jobs here: 300 s
-    clock = flow.clock_step(clock, "ci", False, building, 3800)                 # GitHub's CI goes on: no gap
-    assert clock == (1000, 0, 15, 3500)
-    clock = flow.clock_step(clock, "start", False, flow.Facts(ci="passed", something=True), 4400)   # CI passed
-    assert clock == (1000, 0, 915, 0)                                           # waiting for Start: not counted
-    clock = flow.clock_step(clock, "start", True, none, 4500)
-    running = flow.Facts(run=_timed("abc", "release.yml", 4510, 0))
-    clock = flow.clock_step(clock, "run", False, running, 4520)                 # the release run: no gap either
-    passed = flow.Facts(run=_timed("abc", "release.yml", 4510, 4700), drafts=["x"])
-    clock = flow.clock_step(clock, "test", False, passed, 4730)
-    assert clock == (1000, 4700, 1115, 0) and flow.clock_time(clock, 9999) == 1115
-    assert not flow.clock_working("ci", False, flow.Facts(ci="failed"))         # a failed CI waits for its fix
-    assert not flow.clock_working("run", False, failed := flow.Facts(run=_timed("a", "release.yml", 1, 2,
-                                                                               conclusion="failure"))) and failed
+def test_only_a_commit_or_a_push_starts_the_clock(release_window, monkeypatch):
+    """The owner, 15-12-2026: the recording of the portal video started the clock before Commit was pressed."""
+    w, page = release_window, release_window.release_page
+    for command in (rp.commit_command("x", "origin/main"), rp.push_command(), flow.start_command("Release a-v1.0.0")):
+        assert flow.starts_clock(command)
+    for command in (flow.RECORD_VIDEO, "git status", rp.pull_command(), ""):
+        assert not flow.starts_clock(command)
+    monkeypatch.setattr(page, "read_facts", lambda: flow.Facts(dirty=True))
+    monkeypatch.setattr(w.commands, "is_running", lambda: True)
+    w.commands.running = flow.RECORD_VIDEO
+    page.show_state()
+    assert page.clock == flow.NO_CLOCK
+    w.commands.running = rp.commit_command("x", "origin/main")
+    page.show_state()
+    assert page.clock[0] and not page.clock[1]
+    monkeypatch.setattr(w.commands, "is_running", lambda: False)               # the window closes after the test
+
+
+def test_a_push_with_nothing_to_release_ends_the_clock_once_github_is_done():
+    """15-12-2026: a push of development files only. The clock would run on until the next release otherwise."""
+    clock = flow.clock_step(flow.NO_CLOCK, "commit", True, flow.Facts(), 100)
+    wiki = flow.Facts(ci="passed", building=("Wiki on main",))
+    assert flow.clock_step(clock, "", False, wiki, 300) == clock                # GitHub still runs something
+    assert flow.clock_step(clock, "", False, flow.Facts(ci="passed"), 360) == (100, 360, 260, 0)
+
+
+def test_the_clock_does_not_mix_this_computers_clock_with_githubs():
+    """15-12-2026: the end came from GitHub's clock, 25 s behind this computer's, and the release showed 25 s
+    short. Every time is this computer's now; GitHub's times only say which run is this release's."""
+    clock = flow.clock_step(flow.NO_CLOCK, "start", True, flow.Facts(), 1000)   # Start pressed, nothing to commit
+    passed = flow.Facts(run=_timed("abc", "release.yml", 1000 - 25, 1300))     # GitHub's clock 25 s behind
+    assert flow.clock_step(clock, "", False, passed, 1340) == (1000, 1340, 340, 0)
+    old = flow.Facts(run=_timed("old", "release.yml", 1000 - 900, 600))         # the release before: not this one
+    assert flow.clock_step(clock, "", False, old, 1340)[1] == 0                 # no end
+
+
+def test_starting_the_release_does_not_start_the_clock_anew():
+    """15-12-2026: ten minutes into a release the header showed one. Start new release writes the versions and
+    commits them, so while its command runs the step reads Commit, then Push, with CI passed on the commit before.
+    The clock goes on, stops at the device test and goes on with Publish (owner, 15-12-2026)."""
+    passed = flow.Facts(ci="passed", something=True)
+    clock = flow.clock_step(flow.NO_CLOCK, "commit", True, flow.Facts(), 1000)
+    clock = flow.clock_step(clock, "ci", False, flow.Facts(ci="building"), 1033)
+    clock = flow.clock_step(clock, "start", False, passed, 1520)                # CI passed
+    for step in ("commit", "push"):                                             # Start writes, commits and pushes
+        clock = flow.clock_step(clock, step, True, passed, 1522)
+    assert clock == (1000, 0, 0, 1000)
+    run = flow.Facts(run=_timed("abc", "release.yml", 1527, 0))
+    clock = flow.clock_step(clock, "run", False, run, 1530)
+    assert flow.clock_time(clock, 1622) == 622
+    out = flow.Facts(run=_timed("abc", "release.yml", 1527, 2000), drafts=["x"])
+    clock = flow.clock_step(clock, "test", False, out, 2022)
+    assert clock == (1000, 0, 1022, 0) and flow.clock_time(clock, 5000) == 1022     # the device test: it stands still
+    clock = flow.clock_step(clock, "publish", True, out, 5000)
+    assert flow.clock_time(clock, 5010) == 1032                                     # Publish: it goes on
+    done = flow.Facts(run=_timed("abc", "release.yml", 1527, 2000))
+    clock = flow.clock_step(clock, "", False, done, 5010)
+    assert clock == (1000, 5010, 1032, 0)                                           # Finished
+    late = flow.Facts(run=done.run, building=("Wiki on main",))                     # GitHub lists the wiki's run now
+    going = flow.clock_step(clock, "ready", False, late, 5015)
+    assert going == (1000, 0, 1037, 5015)
+    assert flow.clock_step(going, "", False, done, 5085) == (1000, 5085, 1107, 0)
+    assert flow.clock_step(clock, "ready", False, late, 9000) == clock              # a run of much later is not its own
 
 
 def test_the_page_shows_the_previous_release_the_current_one_and_the_deviation(release_window, monkeypatch):
     """Owner, 20-11-2026: opened for a new release, what is out is the Previous release, with GitHub's own time
     (its CI and its release run) while this tool did not time it; the Current release is a dash until its first
-    step is pressed, then counts; the deviation and its banner are the current one against the previous."""
+    step is pressed, then counts; the deviation and its banner are the current one against the previous, only when
+    both were measured here (owner, 15-12-2026: GitHub's own time leaves out this computer and the waiting)."""
     from nexus_release_tool import release_page
     page = release_window.release_page
     assert page.time_before.isHidden() and page.slow_banner.isHidden()            # nothing read yet
@@ -899,27 +974,48 @@ def test_the_page_shows_the_previous_release_the_current_one_and_the_deviation(r
     monkeypatch.setattr(release_page.time, "time", lambda: 10_090.0)
     page.show_times()
     assert page.time_now.value.text() == "1m 30s" and page.time_deviation.value.text() == "—"
-    assert page.time_now.caption.text() == "Current release"
-    assert page.time_before.value.text() == "8m 20s"
+    assert "during the device test only" in page.time_now.toolTip()
     new = flow.ReleaseTime("c" * 40, 60, 30, running=True, at=10_200)           # Start made its commit: not previous
     monkeypatch.setattr(release_page.time, "time", lambda: 10_700.0)
     page.times_checked([new, out])
     assert page.time_before.value.text() == "8m 20s" and page.time_now.value.text() == "11m 40s"
-    assert "is taking 3 min 20 s longer" in page.slow_note.text() and not page.slow_banner.isHidden()
-    passed = flow.Facts(run=_timed("c" * 40, "release.yml", 10_210, 10_400), drafts=["x"])
-    page.run_clock("test", False, passed)                                       # the release on GitHub passed
-    assert page.clock == (10_000.0, 10_400.0, 400.0, 0.0) and not page.ticking.isActive()
-    page.times_checked([flow.ReleaseTime("c" * 40, 60, 200, at=10_200), out])
-    assert page.time_now.value.text() == "6m 40s" and page.time_before.value.text() == "8m 20s"
-    assert page.time_deviation.value.text() == "−1m 40s" and page.slow_banner.isHidden()
-    assert page.recorded() == {"c" * 40: 400.0}
+    assert page.time_deviation.value.text() == "—" and page.slow_banner.isHidden()   # GitHub's own: not compared
+    passed = flow.Facts(run=_timed("c" * 40, "release.yml", 10_210, 10_400))
+    page.run_clock("", False, passed)                                           # Finished
+    assert page.clock == (10_000.0, 10_700.0, 700.0, 0.0) and not page.ticking.isActive()
+    assert page.time_now.value.text() == "11m 40s" and page.recorded() == {"c" * 40: 700.0}
     page.times_checked(OSError("offline"))                                      # GitHub not reached: as it was
-    assert len(page.times) == 2 and page.time_now.value.text() == "6m 40s"
+    assert len(page.times) == 2 and page.time_now.value.text() == "11m 40s"
+    page.times_checked([flow.ReleaseTime("c" * 40, 60, 200, at=10_200), out])
     page.clock, page.clock_sha = flow.NO_CLOCK, ""                              # the tool opened for the next release
     page.show_times()
-    assert page.time_before.value.text() == "6m 40s" and "Measured here" in page.time_before.toolTip()
+    assert page.time_before.value.text() == "11m 40s" and "Measured here" in page.time_before.toolTip()
     assert page.time_now.value.text() == "—"
+    monkeypatch.setattr(release_page.time, "time", lambda: 20_000.0)
+    page.run_clock("commit", True, flow.Facts())                                # the next one, measured here too
+    page.run_clock("ci", False, flow.Facts(ci="building"))                      # working all along
+    monkeypatch.setattr(release_page.time, "time", lambda: 20_000.0 + 700 + flow.DEVIATION_LIMIT + 60)
+    page.show_times()
+    assert page.time_deviation.value.text().startswith("+") and not page.slow_banner.isHidden()
+    assert "longer than the previous one (" in page.slow_note.text()
     assert page.deviation_limit() == flow.DEVIATION_LIMIT and release_window.times_source is None
+
+
+def test_a_push_with_nothing_to_release_is_not_compared(release_window, monkeypatch):
+    """Its time shows, and it is no release: nothing is written down and the deviation is a dash. The release before
+    it stays the previous one."""
+    from nexus_release_tool import release_page
+    page = release_window.release_page
+    out, older = flow.ReleaseTime("a" * 40, 100, 400, at=5000), flow.ReleaseTime("b" * 40, 100, 200, at=1000)
+    page.recorded_here.extend([f"{'a' * 40}:600", f"{'b' * 40}:300"])
+    page.times_checked([out, older])
+    page.clock, page.clock_sha = (4000.0, 5600.0, 600.0, 0.0), out.sha          # the release this window just made
+    monkeypatch.setattr(release_page.time, "time", lambda: 10_000.0)
+    page.run_clock("commit", True, flow.Facts())
+    monkeypatch.setattr(release_page.time, "time", lambda: 10_240.0)
+    page.run_clock("", False, flow.Facts(ci="passed"))
+    assert page.time_now.value.text() == "4m 00s" and page.time_before.value.text() == "10m 00s"
+    assert page.time_deviation.value.text() == "—" and len(page.recorded()) == 2
 
 
 def test_a_clock_left_running_is_kept_and_one_that_ended_or_is_old_is_not(release_window):
@@ -931,7 +1027,9 @@ def test_a_clock_left_running_is_kept_and_one_that_ended_or_is_old_is_not(releas
     w.settings = QSettings(QSettings.Format.IniFormat, QSettings.Scope.UserScope, "nexus", "nrt-test")
     start = clock.time() - 60
     w.settings.setValue(release_page.CLOCK_KEY, f"{start} 0.0 25.0 {start + 40}")
-    assert page.kept_clock() == (start, 0.0, 25.0, 0.0)     # restarted during a release: its work, not the closed time
+    assert page.kept_clock() == (start, 0.0, 25.0, start + 40)      # restarted during a release: it goes on
+    w.settings.setValue(release_page.CLOCK_KEY, f"{start} 0.0 25.0 0.0")
+    assert page.kept_clock() == (start, 0.0, 25.0, 0.0)             # restarted during the device test: it stands still
     w.settings.setValue(release_page.CLOCK_KEY, f"{start} {start + 30} 30.0 0.0")
     assert page.kept_clock() == flow.NO_CLOCK                                   # ended: the next release is new
     w.settings.setValue(release_page.CLOCK_KEY, f"{start - flow.CLOCK_STALE} 0.0 5.0 0.0")
@@ -990,7 +1088,7 @@ def test_the_time_boxes_are_in_the_header_as_wide_as_its_pills(release_window):
 
 def test_the_steps_are_numbered_pills(release_window, monkeypatch):
     """Owner, 11-12-2026: "Just pills for the steps", in rows of five; no titles and no lines beside them. Finished
-    and CI passes are boxes with nothing to press, and no pill is number 13, so the last ones are 14 and 15. A pill
+    and CI passes are boxes with nothing to press, and no pill is number 13, so the last ones are 14 to 16. A pill
     keeps its name whatever its step does now, its caption says that, and the text that stood beside a step is its
     tooltip. Open the run opens the last release's run."""
     from PyQt6.QtGui import QDesktopServices
@@ -1000,10 +1098,10 @@ def test_the_steps_are_numbered_pills(release_window, monkeypatch):
     page = w.release_page
     assert [pill.text() for pill in page.pills] == [
         "1. Git pull", "2. Commit", "3. Push", "4. CI passes", "5. Run CI again", "6. Start release", "7. Stop run",
-        "8. Resume run", "9. Device test", "10. Publish", "11. Not OK", "12. Finished", "14. Pull",
-        "15. Open run"]
-    assert [release_page.pill_number(place) for place in (1, 12, 13, 14)] == [1, 12, 14, 15]
-    boxes = (page.ci_box, page.ready_box)
+        "8. Resume run", "9. Device test", "10. Publish", "11. Not OK", "12. Finishing", "14. Finished",
+        "15. Pull", "16. Open run"]
+    assert [release_page.pill_number(place) for place in (1, 12, 13, 14, 15)] == [1, 12, 14, 15, 16]
+    boxes = (page.ci_box, page.ready_box, page.finished_box)
     assert all(type(pill).__name__ == "ActionPill" for pill in page.pills if pill not in boxes)
     assert all(type(box).__name__ == "StepBox" and not hasattr(box, "clicked") for box in boxes)
     grid = page.findChild(QGridLayout)
@@ -1049,8 +1147,9 @@ def test_the_ticker_is_a_box_under_the_pills_with_every_run_and_its_jobs(release
     assert w.ticker.parent() is page and page.layout().indexOf(w.ticker) > page.layout().indexOf(page.banners)
     # The banners' place is kept while none shows, so the pills stay where they are
     assert page.video_banner.isHidden() and page.slow_banner.isHidden()
-    assert page.banners.minimumHeight() == page.video_banner.sizeHint().height() > 0
-    assert page.video_banner.parent() is page.slow_banner.parent() is page.why_not.parent() is page.banners
+    assert page.banners.minimumHeight() == page.video_banner.height() == page.website_banner.height() == 28
+    assert page.video_banner.parent() is page.website_banner.parent() is page.banners
+    assert page.slow_banner.parent() is page.why_not.parent() is page.banners
     # The pills are at the same height before GitHub's runs are in (the ticker hidden) and after (owner,
     # 11-12-2026: they jumped up when the window opened)
     from PyQt6.QtWidgets import QApplication
@@ -1075,16 +1174,41 @@ def test_the_ticker_is_a_box_under_the_pills_with_every_run_and_its_jobs(release
     QApplication.processEvents()
     assert w.ticker.scroll.widget() is w.ticker.text and w.ticker.minimumSizeHint().height() == low
     assert w.ticker.scroll.verticalScrollBar().maximum() > 0
-    # A click on the lines still opens the run, as a click on the box
-    from PyQt6.QtCore import QPoint, Qt
-    from PyQt6.QtTest import QTest
-    opened = []
-    monkeypatch.setattr(main_window, "open_url", opened.append)
-    QTest.mouseClick(w.ticker.scroll.viewport(), Qt.MouseButton.LeftButton, pos=QPoint(20, 10))
-    assert opened == [run.url]
     row = w.header.title_row
     assert row.itemAt(row.count() - 1).widget() is page.info
     assert page.info.text_.startswith("The release's steps in their order")
+
+
+def test_the_tickers_text_is_copied_and_a_click_opens_nothing(release_window, monkeypatch):
+    """Owner, 15-12-2026: a click opened GitHub, so the text of the box could not be copied. A selection stays while
+    the text is written anew every second, and the newest text follows once it ends."""
+    from PyQt6.QtCore import QPoint, Qt
+    from PyQt6.QtGui import QDesktopServices
+    from PyQt6.QtTest import QTest
+    from PyQt6.QtWidgets import QApplication
+    w = release_window
+    opened = []
+    monkeypatch.setattr(QDesktopServices, "openUrl", lambda url: opened.append(url) or True)
+    going = _run("a" * 40, "ci.yml", "CI", status="in_progress", conclusion="")
+    w.ticker.show_runs([going], True)
+    w.show()
+    QApplication.processEvents()
+    text = w.ticker.text
+    QTest.mouseClick(text, Qt.MouseButton.LeftButton, pos=QPoint(20, 10))
+    assert opened == [] and w.ticker.cursor().shape() == Qt.CursorShape.ArrowCursor
+    QTest.mousePress(text, Qt.MouseButton.LeftButton, pos=QPoint(0, 5))
+    QTest.mouseMove(text, QPoint(text.width() - 1, 5))
+    QTest.mouseRelease(text, Qt.MouseButton.LeftButton, pos=QPoint(text.width() - 1, 5))
+    selected = text.selectedText()
+    assert selected and selected in text.text()
+    before = text.text()
+    w.ticker.show_runs([_run("a" * 40, "ci.yml", "CI")], True)      # it passed meanwhile: the selection stays
+    assert text.selectedText() == selected and text.text() == before and w.ticker.clock.isActive()
+    QTest.keyClick(text, Qt.Key.Key_C, Qt.KeyboardModifier.ControlModifier)
+    assert QApplication.clipboard().text() == selected
+    text.setSelection(0, 0)
+    w.ticker.render()                                               # the clock's next look
+    assert text.text() != before and "passed" in text.text() and not w.ticker.clock.isActive()
 
 
 def test_start_follows_by_itself_when_this_window_saw_ci_pass(release_window, monkeypatch):
@@ -1142,8 +1266,9 @@ def test_start_does_not_follow_by_itself_when_the_settings_say_so_or_another_com
 
 def test_the_last_step_waits_until_github_runs_nothing_more(release_window, monkeypatch):
     """Owner, 20-11-2026: step 9 had its check while the wiki still ran on GitHub, git pull could be pressed while
-    jobs still ran, and the tool said finished while git pull was still to press. All runs finished is the ninth
-    step and waits; git pull, the tenth, lights only after it; ready is said once the pull is in."""
+    jobs still ran, and the tool said finished while git pull was still to press. Finishing is the ninth step and
+    waits; git pull, the tenth, lights only after it; ready is said once the pull is in."""
+    from nexus_release_tool import release_page
     w = release_window
     page = w.release_page
     head = sh(w.root, "rev-parse", "HEAD").strip()
@@ -1154,13 +1279,16 @@ def test_the_last_step_waits_until_github_runs_nothing_more(release_window, monk
     monkeypatch.setattr(w.build, "runs", [wiki, release])
     page.show_state()
     assert flow.current_step(page.facts) == "ready" and page.states["ready"] == "now"
-    # All runs finished is the box Finished, with nothing to press: lit, with an orange edge, while it is the step
-    assert page.ready_box.toolTip().startswith("All runs finished: GitHub still runs Wiki on main: wait")
+    # Finishing is a box with nothing to press: lit, with an orange edge, while it is the step. Finished is not
+    # done while anything runs (owner, 15-12-2026)
+    assert page.ready_box.toolTip().startswith("Finishing: GitHub still runs Wiki on main.")
     assert page.ready_box.isEnabled() and ORANGE in page.ready_box.styleSheet()
     assert page.ready_box.caption.text() == "Waiting for 1 run"
+    assert not page.finished_box.isEnabled() and page.finished_box.caption.text() == "Nothing to press"
+    assert page.edges[page.finished_box] == release_page.EDGES["later"]
     assert page.finish_button.toolTip().startswith("Bring in the pin commit: ")
     assert page.states["finish"] != "done"
-    assert page.lines["ready"] == "GitHub still runs Wiki on main: wait until it finished. Nothing to press."
+    assert page.lines["ready"] == "GitHub still runs Wiki on main. Wait until it finishes. Nothing to press."
     assert not page.finish_button.isEnabled() and page.lines["finish"] != flow.READY
     pin = _run("f" * 40, "ci.yml", "CI", status="in_progress", conclusion="")    # the pin commit, not pulled yet
     monkeypatch.setattr(w.build, "runs", [pin, wiki, release])
@@ -1171,8 +1299,11 @@ def test_the_last_step_waits_until_github_runs_nothing_more(release_window, monk
     page.show_state()
     assert flow.current_step(page.facts) == "finish" and page.finish_button.isEnabled()     # all finished: pull
     assert page.states["ready"] == "done" and page.lines["finish"] != flow.READY
+    assert page.edges[page.finished_box] == release_page.EDGES["done"] and not page.finished_box.isEnabled()
+    assert page.finished_box.caption.text() == "All runs finished"
     monkeypatch.setattr(w.build, "runs", [_run(head, "docs.yml", "Wiki"), release])         # pulled
     page.show_state()
     assert page.states["finish"] == "done" and page.lines["finish"] == flow.READY == \
-        "The release is out and pulled in: ready."
+        "The release is out and pulled in. Ready."
+    assert page.finished_box.isEnabled()
     assert flow.still_running([wiki, wiki, release]) == ("Wiki on main",)

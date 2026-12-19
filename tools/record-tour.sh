@@ -69,7 +69,8 @@ fi
 # Qt's notes about the offscreen platform (no raise, no keyboard grab) are left out.
 "$PY" "$SUITE/tools/portal_tour.py" "$out" "$@" 2> >(grep -v -e "does not support" -e "propagateSizeHints" >&2)
 if $wiki_only; then
-    echo "Done: docs/videos/portal-tour.mp4"
+    echo "Done: $(basename "$SUITE")/docs/videos/portal-tour.mp4, the wiki's copy in this checkout."
+    echo "Nothing is stored in your own Videos folder."
 else
     echo "Done: $out"
 fi

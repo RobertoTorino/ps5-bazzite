@@ -81,6 +81,8 @@ class WaveSurface(QObject):
         if event.type() == QEvent.Type.Paint:
             look = self.look()
             if look is not None:
+                if not self.timer.isActive():   # from a theme with the same palette no PaletteChange comes
+                    self.refresh()
                 painter = QPainter(self.widget)
                 self.draw(painter, look, self.widget.width(), self.widget.height(), self.clock, event.rect())
                 painter.end()

@@ -1,3 +1,60 @@
+Changelog: 19-12-2026 00:34:19
+
+Fixed. CLAUDE.md lost its rule on how an app window looks (owner, 19-12-2026), and its rules are numbered again.
+
+Changelog: 16-12-2026 09:30:38
+
+Fixed. The wiki's Portal chapter and home page describe the marks on a tile's icon, where the text under the name was
+(owner, 16-12-2026). The home page's picture of the portal is made again. The Portal Tour's script says that a gray icon
+is an app that is not installed, and that an orange triangle marks an app that changes the board. It shows Fan Controller
+as installed and points at its triangle. The sentence on those apps was skipped before, as the video had none of them
+installed. DESIGN.md has the portal's new sizes.
+
+Changelog: 16-12-2026 08:14:03
+
+Fixed. The notes in Nexus Improvements name an issue by its title where they named a row of a deleted list (owner,
+16-12-2026).
+
+Changelog: 16-12-2026 08:10:59
+
+Fixed. CONTRIBUTING.md is gone (owner, 16-12-2026). The pull request template names the folder's LICENSE in its place,
+and the /rewrite-text command no longer lists the file.
+
+Changelog: 16-12-2026 08:05:25
+
+Fixed. IMPROVEMENTS.md, ACTION-LIST.md, COMPARISON.md and PS5-ANALYSIS.md are gone (owner, 16-12-2026). Their open
+work is in Nexus Improvements for PS5, in dev/improvements/issues.json. Each row of COMPARISON.md's Yes table is an
+issue of its app with the word Compare. The rows of ACTION-LIST.md that are only for the BC-250, Windows or Nexus are
+left out, as bc250-bazzite has them. CLAUDE.md and the wiki name the new place.
+
+Changelog: 16-12-2026 07:20:51
+
+Fixed. The Portal Tour shows a sample load and time in the header (tools/portal_tour.py; owner, 16-12-2026). It showed
+those of the recording computer.
+
+Changelog: 16-12-2026 07:14:55
+
+Added. The Portal Tour names the battery indicator, with its tip (tools/portal_tour.py; owner, 16-12-2026). It shows a
+sample DualSense controller, not the devices of the recording computer.
+
+Changelog: 16-12-2026 06:52:27
+
+Fixed. tools/record-tour.sh --wiki-only, which Nexus Release Tool runs, says that the video is in the checkout and that
+nothing is stored in your own Videos folder (owner, 16-12-2026). It named only docs/videos, which read as the Videos
+folder.
+
+Changelog: 16-12-2026 06:32:39
+
+Fixed. The Portal Tour's voice says "Particles two" (owner, 16-12-2026). Its captions say that the particles follow the
+motion sensor of a DualSense controller, and that X opens an app's menu and Y updates the app. The caption of
+the themes only names the four. The video must be recorded again. The wiki's Development chapter says how the voice reads the pill's name.
+
+Changelog: 16-12-2026 02:29:08
+
+Added. tools/make_design.py lists Gunmetal's drifting particles (owner, 16-12-2026), and DESIGN.md with them. The
+Portal Tour names the Particles II pill, so the video must be recorded again. The wiki's Portal chapter describes the
+pill and the motion sensor. Its Architecture and Development pages name the new code.
+
 Changelog: 15-12-2026 10:20:16
 
 Added. The Portal Tour (tools/portal_tour.py) shows what the portal gained since it was recorded (owner,

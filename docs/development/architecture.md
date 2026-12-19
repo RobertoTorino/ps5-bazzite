@@ -244,6 +244,14 @@ The portal's view has one. It shows the particles only while the pill is on and 
 is a picture drawn once, its head under a tail of soft puffs. A frame only moves the pictures and draws them.
 Frames come 20 times a second, and only while the portal has the focus. Otherwise the view keeps its last frame.
 
+Gunmetal's second kind is the drifting particles, which the **Particles II** pill turns on. They are `DRIFT`, a
+`DriftLook` in `theme.py`. They hold the colors, the sizes and the share of each. They also hold how much the
+particles follow the controller. Core's `DriftSurface` in `drift.py` is a `ParticleSurface`, so the same rules stop
+its frames. Frames come 30 times a second. Each frame asks its `motion` how fast the controller turns. In the portal,
+that is `Gamepad.turning()` in `gamepad.py`. pygame-ce has no call for the motion sensor. So `gamepad.py` asks the
+SDL that pygame-ce has loaded, through ctypes. The sensor goes on at the first question. It goes off half a second
+after the last one.
+
 Every color of the portal is in `PORTAL_THEMES`. Its own colors are `PORTAL_COLORS`, the same in each of its
 themes. They hold the white boxes, the tab strip's frame, the marks on a tile and the intro's and the tour's colors.
 The portal reads them with `colors()` in its `looks.py`. No color is written into the portal's code.

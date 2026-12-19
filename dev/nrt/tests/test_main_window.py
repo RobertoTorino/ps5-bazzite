@@ -426,14 +426,15 @@ def test_remove_suite_with_the_box_ticked_leaves_nothing(window):
 
 
 def test_an_old_portal_video_holds_the_release(window, monkeypatch):
-    """An orange banner with Record new video now while the wiki's Portal Tour is older than the portal, and Start
+    """An orange banner with Record while the wiki's Portal Tour is older than the portal, and Start
     new release off until it is recorded (owner, 15-11-2026)."""
     from nexus_release_tool import flow
     w, _app = window
     page = w.release_page
     monkeypatch.setattr(flow, "video_reason", lambda root, python=None: flow.VIDEO_STALE)
     page.fill()
-    assert not page.video_banner.isHidden() and page.video_note.text() == flow.VIDEO_STALE
+    assert not page.video_banner.isHidden() and page.video_note.text() == "Record new video"
+    assert page.video_note.toolTip() == flow.VIDEO_STALE
     assert not page.start_button.isEnabled()
     ran = []
     monkeypatch.setattr(w, "run_git", ran.append)
@@ -443,3 +444,23 @@ def test_an_old_portal_video_holds_the_release(window, monkeypatch):
     w.commands.last_command = flow.RECORD_VIDEO
     page.command_ended()                        # the recording ended: the banner goes
     assert page.video_banner.isHidden() and page.video_reason == ""
+
+
+def test_the_website_banner_holds_no_release(window, monkeypatch):
+    """An orange banner beside the video's while the website is behind, its reason in the tooltip (owner,
+    15-12-2026). Nexus Website publishes it: no button, and the release does not wait for it."""
+    from nexus_release_tool import flow
+    w, _app = window
+    page = w.release_page
+    monkeypatch.setattr(flow, "video_reason", lambda root, python=None: "")
+    monkeypatch.setattr(flow, "website_reason", lambda root, python=None: "3 files to publish.")
+    page.fill()
+    assert not page.website_banner.isHidden() and page.website_note.text() == "Release the website"
+    assert page.website_note.toolTip().startswith("3 files to publish.") and page.video_reason == ""
+    assert page.video_banner.isHidden()
+    monkeypatch.setattr(flow, "website_reason", lambda root, python=None: "The website check could not run (x).")
+    page.fill()
+    assert page.website_note.text() == "Website check failed"
+    monkeypatch.setattr(flow, "website_reason", lambda root, python=None: "")
+    page.fill()
+    assert page.website_banner.isHidden()

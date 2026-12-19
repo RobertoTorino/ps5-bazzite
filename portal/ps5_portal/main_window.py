@@ -18,7 +18,7 @@ second) and, with a place chosen, the weather (weather.py, from Open-Meteo every
 place's name, the temperature and the sky; a click opens its forecast at yr.no in Brave Browser. ☰ opens the Settings page (owner, 04-11-2026, as the earlier implementation's portal;
 the ☰ button on the controller too, B back): the Desktop icons (Yes or No; a click switches), Sound, the theme (a
 click goes to the next one), the wallpaper, the clock (12 or 24 hours, the seconds, the system's time zone, CET or
-UTC), the weather's place, the touchpad's speed and Start at login (autostart.py), each pill with a short line. Then a category strip (the category of the apps' icons, apps.toml) with the notice of updates beside it, and the tiles of
+UTC), the weather's place, the two kinds of particles, the touchpad's speed and Start at login (autostart.py), each pill with a short line. Then a category strip (the category of the apps' icons, apps.toml) with the notice of updates beside it, and the tiles of
 the open category; check is the first tile on Sustainable (owner, 20-10-2026). The portal always opens on the
 first category (owner, 20-10-2026). Everything is reached with the keyboard, the mouse or a controller
 (gamepad.py).
@@ -174,6 +174,9 @@ PLACE_KEY = "portal/weather_place"
 TOUCH_KEY = "portal/touchpad_speed"
 PARTICLES_TIP = ("Small orange particles that fall behind the main view. They move only while the portal is in "
                  "front. Click to switch.")
+DRIFT_KEY = "portal/particles_2"            # the Particles II pill (owner, 16-12-2026)
+DRIFT_TIP = ("Orange particles in different sizes that drift behind the main view. They follow a DualSense or a "
+             "DualShock 4 as you move it, while the portal is in front. It turns Particles off. Click to switch.")
 PARTICLES_OFF = "Only in the Gunmetal theme, without a wallpaper."
 WEBSITE_URL = "https://robertotorino.github.io/ps5-bazzite-suite/"     # the suite's website (owner, 29-11-2026)
 TOUCH_SPEEDS = (50, 75, 100, 125, 150)    # % of gamepad.TOUCH_SPEED: the Touchpad pill's steps, a click the next
@@ -236,8 +239,8 @@ def short_name(name: str) -> str:
 
 class AppState:
     """What the portal knows of one app, as its tile shows it: its short name, whether it is installed, its state
-    (Not installed, Installed, Update, Reinstall needed, App not available, or what runs on it), the orange dot (an
-    update) or the orange circular arrow (a reinstall is needed), what its menu offers, and the text on hover."""
+    (Not installed, Installed, Update, Reinstall needed, App not available, or what runs on it), its mark on the icon,
+    what its menu offers, and the text on hover."""
 
     def __init__(self, entry: AppEntry):
         self.entry = entry
@@ -246,6 +249,7 @@ class AppState:
         self.status = ""
         self.detail = ""
         self.busy = ""                      # "Downloading…", "Installing…", ...: what runs on it
+        self.runs = ""                      # the same as its symbol: "updating", "installing" or "removing"
         self.update = False
         self.reinstall = False
         self.opens = False                  # installed, idle, a program: a click opens it
@@ -262,9 +266,10 @@ class AppState:
         own = APP_ICONS / f"{LAUNCH_ICON_FILES.get((self.entry.key, label), '')}.webp"
         return QIcon(str(own)) if (self.entry.key, label) in LAUNCH_ICON_FILES and own.is_file() else self.icon
 
-    def show_state(self, installed: bool, installed_tag: str, busy: str = "", from_checkout: bool = False) -> str:
+    def show_state(self, installed: bool, installed_tag: str, busy: str = "", from_checkout: bool = False,
+                   removing: bool = False) -> str:
         """Take the app's state; "update" when an update is available, "reinstall" when a reinstall is needed, else
-        "". *from_checkout*: this portal runs from a checkout."""
+        "". *from_checkout*: this portal runs from a checkout. *removing*: what runs uninstalls the app."""
         entry = self.entry
         # An update needs a known, different version. An app installed some other way (by hand, or under an earlier
         # name of the app) has none recorded: its version is unknown, so it needs a reinstall. An app installed from
@@ -304,6 +309,8 @@ class AppState:
             detail = f"Installed {installed_from(installed_tag)}."
         self.detail = detail
         self.busy = busy
+        # By the record, not by *installed*: an installer writes the launcher while it still runs
+        self.runs = "" if not busy else "removing" if removing else "updating" if installed_tag else "installing"
         self.installed = installed
         self.opens = installed and not busy and bool(entry.launch) and not entry.withdrawn
         how = ("Press it to open it." if len(entry.launch) == 1 else
@@ -311,7 +318,7 @@ class AppState:
                "Not a program: nothing to open.")
         source = entry.tag or "runs from the suite checkout"
         # An app that changes the board says on hover what it touches and how that is undone (apps.toml's
-        # board_change), under the orange line its tile shows.
+        # board_change), in orange as the triangle on its tile.
         board = (f"<p style='color:{ORANGE};'><b>Changes the board.</b> {escape(entry.board_change)}</p>"
                  if entry.changes_board and entry.board_change else "")
         self.tooltip = (f"<p><b>{escape(entry.name)}</b></p><p>{escape(entry.summary)}</p>" + board
@@ -321,6 +328,17 @@ class AppState:
         self.action_tip = (f"{self.action} {entry.release_name}" + (f" v{entry.version}" if entry.tag else "")
                            if not entry.withdrawn else f"App not available: {entry.withdrawn}")
         return "update" if update else "reinstall" if reinstall else ""
+
+    def mark(self) -> str:
+        """The mark at the lower right of the tile's icon: what runs, an update, a reinstall, or an update outside the
+        suite, which has the update's dot."""
+        if self.runs or self.entry.withdrawn:
+            return self.runs
+        return "update" if self.update else "reinstall" if self.reinstall else "update" if self.outside else ""
+
+    def tip(self) -> str:
+        """The text on hover, with the update outside the suite."""
+        return self.tooltip + (f"<p style='color:{ORANGE};'>{escape(self.outside)}</p>" if self.outside else "")
 
 
 class TogglePill(HeaderPill):
@@ -829,6 +847,11 @@ class MainWindow(QMainWindow):
         self.particles_on = self.settings.value(PARTICLES_KEY, False, type=bool)
         self.particles_box = TogglePill("Particles", PARTICLES_TIP, self.particles_on)
         self.particles_box.toggled.connect(self._set_particles)
+        # Particles II (owner, 16-12-2026): they follow the controller's motion; one of the two is on at a time
+        self.drift_on = self.settings.value(DRIFT_KEY, False, type=bool)
+        self.drift_box = TogglePill("Particles II", DRIFT_TIP, self.drift_on)
+        self.drift_box.toggled.connect(self._set_drift)
+        self.big.drift.motion = self.gamepad.turning
         self.clock_pill = HeaderPill("12 h", "Clock")
         self.clock_pill.clicked.connect(self._clock_menu)
         self.weather_pill = HeaderPill("None", "Weather")
@@ -868,8 +891,8 @@ class MainWindow(QMainWindow):
         self.weather_job.finished.connect(self._weather_came)
         self.weather_job.failed.connect(self._weather_failed)
         self.setting_pills = [self.icons_box, self.sound_box, self.music_box, self.track_pill, self.theme_pill,
-                              self.wallpaper_pill, self.particles_box, self.clock_pill, self.weather_pill,
-                              self.touch_pill, self.login_box]
+                              self.wallpaper_pill, self.particles_box, self.drift_box, self.clock_pill,
+                              self.weather_pill, self.touch_pill, self.login_box]
         self.big.place_settings(self.setting_pills)
 
         self._show_sound()
@@ -980,13 +1003,16 @@ class MainWindow(QMainWindow):
     def refresh(self) -> None:
         marked: list[tuple[AppEntry, str]] = []
         for entry in self.entries:
-            busy = ""
+            busy, action = "", ""
             if self._job and self._job[0] is entry:
+                action = self._job[1]
                 busy = f"Downloading…{self.downloaded_text(entry)}" if not self.sources.local else "Preparing…"
             elif self.pending and self.pending.entry is entry:
-                busy = "Installing…" if self.pending.action == "install" else "Removing…"
+                action = self.pending.action
+                busy = "Installing…" if action == "install" else "Removing…"
             shown = [tile.show_state(is_installed(entry), self.records.get(entry.key), busy,
-                                     from_checkout=self.sources.local) for tile in self.tile_states(entry)]
+                                     from_checkout=self.sources.local, removing=action == "uninstall")
+                     for tile in self.tile_states(entry)]
             state = shown[0] if shown else ""
             if state:
                 marked.append((entry, state))
@@ -1890,20 +1916,32 @@ class MainWindow(QMainWindow):
         self._sync_wake()
 
     def _show_particles(self) -> None:
-        """The Particles pill: the user's choice, or No and grayed out in a theme without particles or with a
-        wallpaper, its tooltip saying why. The view's particles follow it."""
-        available = current_theme().particles is not None and wallpaper.shown() is None
-        on = self.particles_on and available
-        self.particles_box.blockSignals(True)
-        self.particles_box.setChecked(on)
-        self.particles_box.blockSignals(False)
-        self.particles_box.set_value("Yes" if on else "No", PARTICLES_TIP if available else PARTICLES_OFF)
-        self.particles_box.setEnabled(available)
-        self.big.set_particles(on)
+        """The Particles and Particles II pills: the user's choice, or No and grayed out in a theme without them or
+        with a wallpaper, the tooltip saying why. The view's particles follow them."""
+        theme, plain = current_theme(), wallpaper.shown() is None
+        for pill, look, chosen, tip, show in (
+                (self.particles_box, theme.particles, self.particles_on, PARTICLES_TIP, self.big.set_particles),
+                (self.drift_box, theme.drift, self.drift_on, DRIFT_TIP, self.big.set_drift)):
+            available = look is not None and plain
+            on = chosen and available
+            pill.blockSignals(True)
+            pill.setChecked(on)
+            pill.blockSignals(False)
+            pill.set_value("Yes" if on else "No", tip if available else PARTICLES_OFF)
+            pill.setEnabled(available)
+            show(on)
 
     def _set_particles(self, on: bool) -> None:
-        self.particles_on = on
-        self.settings.setValue(PARTICLES_KEY, on)
+        self._choose_particles(on, self.drift_on and not on)
+
+    def _set_drift(self, on: bool) -> None:
+        self._choose_particles(self.particles_on and not on, on)
+
+    def _choose_particles(self, particles: bool, drift: bool) -> None:
+        """One kind at a time: turning one on turns the other off (owner, 16-12-2026)."""
+        self.particles_on, self.drift_on = particles, drift
+        self.settings.setValue(PARTICLES_KEY, particles)
+        self.settings.setValue(DRIFT_KEY, drift)
         self._show_particles()
 
     def _track_menu(self) -> None:

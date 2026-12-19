@@ -12,7 +12,7 @@ from PyQt6.QtCore import QEvent, QRect, Qt
 from PyQt6.QtGui import QColor, QKeyEvent
 from PyQt6.QtWidgets import QApplication, QLabel, QMessageBox
 
-from ps5_portal import APP_NAME, MANIFEST, audio, bigpicture, glyphs
+from ps5_portal import APP_NAME, MANIFEST, audio, bigpicture, design, glyphs
 from ps5_portal import main_window as mw
 from ps5_portal.gamepad import DEADZONE, FIRST_REPEAT, Gamepad, stick_direction
 from ps5_portal.manifest import load
@@ -257,16 +257,57 @@ def test_view_has_a_tile_per_app_and_shows_each_state(made):
     assert board.name == "Board Test" and board.pixmap and not board.pixmap.isNull()
     window.states["board"].show_state(False, "")
     window.big.sync(window.states)
-    assert window.big.tiles["board"].status == "Not installed"
+    assert window.big.tiles["board"].marker == "" and not window.big.tiles["board"].board
+    assert window.big.tiles["board"].pixmap.cacheKey() == window.big.art("sustainable", "board", False).cacheKey()   # gray
     window.states["board"].show_state(True, "board-v0.0.1")     # not the pinned tag
     window.big.sync(window.states)
-    assert window.big.tiles["board"].marker == "update" and window.big.tiles["board"].status == "Update"
+    assert window.big.tiles["board"].marker == "update"
     window.states["board"].show_state(True, "")
     window.big.sync(window.states)
     assert window.big.tiles["board"].marker == "reinstall"
     window.states["board"].show_state(True, "local", busy="Installing…")
     window.big.sync(window.states)
-    assert window.big.tiles["board"].status == "Installing…" and window.big.tiles["board"].status_colour == bigpicture.BLUE
+    assert window.big.tiles["board"].marker in ("installing", "updating")
+    # What runs is a symbol at the dot's place, and words only on hover (owner, 16-12-2026)
+    for installed, tag, removing, marker in ((False, "", False, "installing"), (True, "", False, "installing"),
+                                             (True, "board-v0.0.1", False, "updating"),
+                                             (True, "board-v0.0.1", True, "removing")):
+        window.states["board"].show_state(installed, tag, busy="Busy…", removing=removing)
+        window.big.sync(window.states)
+        assert window.big.tiles["board"].marker == marker and marker in bigpicture.RUNS
+        assert "Busy…" in window.big.tiles["board"].toolTip()
+
+
+def test_every_mark_is_drawn_in_the_icons_lower_corners(made):
+    """The triangle at the left, the dot, the circle or a symbol at the right, all in the orange."""
+    window, _ = made()
+    tile = window.big.tiles["board"]
+    orange = bigpicture.QColor(bigpicture.RED)
+
+    def seen():
+        image = tile.grab().toImage()
+        spots = {"left": 0, "right": 0}
+        for x in range(image.width()):
+            for y in range(image.height()):
+                if image.pixelColor(x, y) == orange:
+                    assert y > image.height() / 2
+                    spots["left" if x < image.width() / 2 else "right"] += 1
+        return spots["left"] > 20, spots["right"] > 20
+
+    blank = bigpicture.QPixmap(64, 64)
+    blank.fill(bigpicture.QColor(0, 0, 0))
+    tile.set_look("Board Test", blank, "", True)
+    tile.grab()                                 # the first picture lays the window out, which sets the scale
+    mark, side = round(design.MARK_PX * tile.scale), round(design.ICON_PX * tile.scale)
+    left = (tile.width() - side) // 2 + 2
+    bottom = round(design.ICON_TOP * tile.scale) + side - 3
+    image = tile.grab().toImage()
+    bar = image.pixelColor(int(left + mark / 2), int(bottom - mark / 2))       # the ! in the middle of the triangle
+    assert bar.lightness() < 60 and image.pixelColor(left + mark // 4, bottom - 4) == orange
+    for marker in ("", "update", "reinstall", *bigpicture.RUNS):
+        for board in (False, True):
+            tile.set_look("Board Test", blank, marker, board)
+            assert seen() == (board, bool(marker)), (marker, board)
 
 
 def test_the_view_is_the_window_with_the_suites_name(made):
@@ -654,7 +695,7 @@ def test_the_settings_page_holds_the_settings(made, monkeypatch):
     """The Settings page behind ☰ (owner, 04-11-2026, as the earlier implementation's portal): the ☰ pill or the
     controller's ☰ button shows it in place of the category strip and the tiles, under the same header; its pills
     (Desktop icons, Sound, the music and its track, the theme, the wallpaper, the clock, the weather and the touchpad,
-    owner 05-11-2026 and 14-11-2026; Start at login and Particles, owner 14-12-2026), in
+    owner 05-11-2026 and 14-11-2026; Start at login and Particles, owner 14-12-2026; Particles II, owner 16-12-2026), in
     rows of five, work as before; B, Escape or ☰ again go back to the tiles."""
     window, pad = made()
     start(window)
@@ -662,13 +703,13 @@ def test_the_settings_page_holds_the_settings(made, monkeypatch):
     QApplication.processEvents()
     big = window.big
     assert window.setting_pills == [window.icons_box, window.sound_box, window.music_box, window.track_pill,
-                                    window.theme_pill, window.wallpaper_pill, window.particles_box, window.clock_pill,
-                                    window.weather_pill, window.touch_pill, window.login_box]
+                                    window.theme_pill, window.wallpaper_pill, window.particles_box, window.drift_box,
+                                    window.clock_pill, window.weather_pill, window.touch_pill, window.login_box]
     assert not any(p in window.header_buttons for p in window.setting_pills)
     assert all(big.settings_page.isAncestorOf(p) for p in window.setting_pills)
     # Rows of five from the left, no line beside them (owner, 04-12-2026): what each does is in its tooltip
     places = [big.settings_grid.getItemPosition(big.settings_grid.indexOf(p))[:2] for p in window.setting_pills]
-    assert places == [(n // 5, n % 5) for n in range(11)]
+    assert places == [(n // 5, n % 5) for n in range(12)]
     assert all(any(p.isAncestorOf(label) for p in window.setting_pills) for label in big.settings_page.findChildren(QLabel))
     assert not big.in_settings() and big.keys.text() == bigpicture.LEGEND
     window.settings_button.click()
@@ -924,7 +965,7 @@ def test_an_install_stays_in_the_view(made, monkeypatch):
     monkeypatch.setattr(window.worker, "start", lambda job: None)
     window._start(window.entries[0], "install")
     assert window.centralWidget() is window.big and window.states["board"].busy == "Downloading…"
-    assert window.big.tiles["board"].status == "Downloading…"
+    assert window.states["board"].busy == "Downloading…" and window.big.tiles["board"].marker in bigpicture.RUNS
 
 
 def test_the_legend_names_the_keys(made):
@@ -979,6 +1020,101 @@ def test_the_particles_pill(made):
     assert window.settings.value(mw.PARTICLES_KEY, type=bool)     # the choice stays through the other themes
     pill.click()
     assert not view.particles.shown and not window.settings.value(mw.PARTICLES_KEY, type=bool)
+
+
+def test_the_particles_ii_pill(made):
+    """The Particles II pill (owner, 16-12-2026): off at first and remembered, in Gunmetal alone and without a
+    wallpaper, as Particles; turning one of the two on turns the other off. They follow the portal's controller."""
+    window, _ = made()
+    first, second, view = window.particles_box, window.drift_box, window.big
+    assert second.isEnabled() and not second.isChecked() and not view.drift.shown
+    assert view.drift.motion == window.gamepad.turning
+    first.click()
+    second.click()
+    assert second.value.text() == "Yes" and view.drift.shown
+    assert first.value.text() == "No" and not view.particles.shown
+    assert window.settings.value(mw.DRIFT_KEY, type=bool) and not window.settings.value(mw.PARTICLES_KEY, type=bool)
+    window.apply_wallpaper(Path(mw.wallpaper.EXAMPLE))
+    assert not second.isEnabled() and second.value.text() == "No" and not view.drift.shown
+    assert mw.PARTICLES_OFF in second.toolTip()
+    window.remove_wallpaper()
+    assert second.value.text() == "Yes" and view.drift.shown
+    window._next_theme()
+    assert not second.isEnabled() and not view.drift.shown
+    for _ in range(3):
+        window._next_theme()
+    assert view.drift.shown and not view.particles.shown
+    first.click()
+    assert view.particles.shown and not view.drift.shown and second.value.text() == "No"
+    assert not window.settings.value(mw.DRIFT_KEY, type=bool)
+
+
+def test_the_motion_sensor_is_on_only_while_asked(qapp):
+    """turning() passes the controller's turn on; MOTION_REST s after the last question the sensor goes off, as when
+    a game takes the focus. Without a controller, or with a source without a sensor, nothing turns."""
+    from ps5_portal.gamepad import MOTION_REST, STILL
+
+    class Sensor(FakePad):
+        rests = 0
+
+        def turning(self):
+            return (0.0, 1.5, 0.0)
+
+        def rest(self):
+            self.rests += 1
+
+    pad, clock = Sensor(), Clock()
+    gamepad = Gamepad(source_factory=lambda: pad, clock=clock)
+    assert gamepad.turning() == STILL
+    gamepad.start()
+    assert gamepad.turning() == (0.0, 1.5, 0.0)
+    clock.now = MOTION_REST / 2
+    gamepad.poll()
+    assert pad.rests == 0
+    clock.now = MOTION_REST * 2
+    gamepad.poll()
+    gamepad.poll()
+    assert pad.rests == 1
+    gamepad.stop()
+    plain = Gamepad(source_factory=FakePad, clock=clock)
+    plain.start()
+    assert plain.turning() == STILL
+    plain.stop()
+
+
+def test_the_source_asks_sdl_for_the_pads_turn():
+    """The motion sensor goes on at the first question, for a pad that has one; the pad that turns the most counts;
+    rest() turns it off."""
+    from ps5_portal.gamepad import SENSOR_GYRO, STILL, PygameSource
+
+    class Sdl:
+        turns = {1: (0.1, 0.0, 0.0), 2: (0.0, -2.0, 0.5)}
+
+        def __init__(self):
+            self.switched = []
+
+        def SDL_GameControllerFromInstanceID(self, pad):    # noqa: N802 (SDL's name)
+            return pad
+
+        def SDL_GameControllerHasSensor(self, pad, sensor):     # noqa: N802
+            return int(sensor == SENSOR_GYRO and pad in self.turns)
+
+        def SDL_GameControllerSetSensorEnabled(self, pad, _sensor, on):     # noqa: N802
+            self.switched.append((pad, on))
+            return 0
+
+        def SDL_GameControllerGetSensorData(self, pad, _sensor, data, _count):  # noqa: N802
+            data[:] = self.turns[pad]
+            return 0
+
+    source = PygameSource.__new__(PygameSource)
+    source.sdl, source.sensing, source.pads = Sdl(), set(), {1: None, 2: None, 3: None}     # 3 has no sensor
+    assert source.turning() == source.turning() == (0.0, -2.0, 0.5)
+    assert source.sdl.switched == [(1, 1), (2, 1)]
+    source.rest()
+    assert sorted(source.sdl.switched[2:]) == [(1, 0), (2, 0)] and not source.sensing
+    source.sdl = None
+    assert source.turning() == STILL
 
 
 # ------------------------------------------------------------------------------------- a handheld's 1280 px screen
@@ -1159,7 +1295,7 @@ def test_the_settings_page_scrolls_to_the_pill_with_the_focus(made, monkeypatch)
         pad.queue = [("button", move, True), ("button", move, False)]
         window.gamepad.poll()
     QApplication.processEvents()
-    assert window.focusWidget() is window.touch_pill
+    assert window.focusWidget() is window.weather_pill
     viewport = window.big.settings_scroll.viewport()
-    top = window.touch_pill.mapTo(viewport, window.touch_pill.rect().topLeft()).y()
-    assert 0 <= top and top + window.touch_pill.height() <= viewport.height()      # in sight
+    top = window.weather_pill.mapTo(viewport, window.weather_pill.rect().topLeft()).y()
+    assert 0 <= top and top + window.weather_pill.height() <= viewport.height()    # in sight

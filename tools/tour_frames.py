@@ -77,9 +77,9 @@ def add_music(video: Path, music: Path, out: Path, seconds: float, fade: float =
 # What the voice says in place of a word it says wrong (owner, 24-11-2026: tried in Nexus TTS). The caption keeps the
 # word as it is written. The A button is named with what follows it, so the article "A" stays as it is: alone, the
 # voice says the button as the article. ☰ it does not say at all, and CEC it says as one word, "sek" (owner,
-# 06-12-2026).
+# 06-12-2026). The II of Particles II it reads as "Roman two" (owner, 16-12-2026).
 SPOKEN = {"async": "A-sync", "BC-250": "BC twofifty", "BC250": "BC twofifty", "A or Enter": "Eh or Enter",
-          "☰": "Settings", "CEC": "C E C"}
+          "☰": "Settings", "CEC": "C E C", "Particles II": "Particles two"}
 VOICE = "af_heart"                                  # Nexus TTS's default voice and speed
 SPEED = 0.85
 

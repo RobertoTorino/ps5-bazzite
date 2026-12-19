@@ -79,17 +79,16 @@ TAB_EDGE = Size(2, 1)           # the white frame of the open category
 TAB_GAP = 6                     # between the tabs, not scaled
 
 # The tiles
-TILE_W, TILE_H = 244, 294       # the state under the name about half as far from it as before (owner, 02-12-2026)
+TILE_W, TILE_H = 244, 270       # no text under the name: marks on the icon say its state (owner, 16-12-2026)
 ICON_PX = 184                   # the icon on a tile
 GAP = 20                        # between the tiles
 TILE_RADIUS = 22                # the frame with the focus or under the mouse
 ICON_TOP = 18                   # the icon's distance from the tile's top
-UPDATE_DOT = 28                 # the orange dot of an update on the icon
+MARK_PX = 28                    # a mark in the icon's lower corners: the triangle with a ! of an app that changes the
+                                # board at the left, and the dot of an update or the symbol of what runs at the right
 REINSTALL_BADGE = 36            # the circle of a reinstall on the icon
 NAME_FONT = Size(22, 15)        # the app's name on its tile
 NAME_GAP, NAME_H = 12, 56       # the name under the icon: its distance from it and its room (two lines)
-STATE_FONT = Size(15, 12)       # the state under the name, as Update
-STATE_BOTTOM, STATE_H = 38, 24  # the state's line: its distance from the tile's bottom and its height
 
 # The Settings page
 PILL_W = 300                    # a pill on the Settings page: a rounded rectangle (owner, 01-11-2026) as wide as an

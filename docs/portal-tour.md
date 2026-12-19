@@ -4,13 +4,15 @@
 
 # Portal Tour
 
-The video takes five minutes through the portal. It starts with the header and its symbols and every pill on the
-Settings page. A place is chosen for the weather, which then shows in the header, and a click on it opens the
+The video takes five minutes through the portal. It starts with the header and its symbols, the battery
+indicator among them, which also shows the battery level of your controllers. Every pill on the Settings page
+follows. A place is chosen for the weather, which then shows in the header, and a click on it opens the
 forecast at yr.no. Then come the notice of updates, the tiles with their icons, the tip over a tile and its menu,
 and the categories. After them come the wallpaper picker with the portal's two pictures and the transparency, the
 focus moved as a controller moves it, and the four themes. The particles fall behind the view from the start. They
 stop while a wallpaper shows and come back without one. A click on the play symbol beside the book plays this tour
-in the portal. The book opens this wiki. The tour makes up its own weather and sends nothing to Open-Meteo.
+in the portal. The book opens this wiki. The loads, the time, the battery and the weather
+in the video are examples. The tour sends nothing to Open-Meteo.
 
 A voice reads every caption out. The intro plays with its own sound, and the welcome follows it.
 

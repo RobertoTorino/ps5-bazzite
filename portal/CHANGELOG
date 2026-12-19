@@ -1,3 +1,32 @@
+Changelog: 16-12-2026 09:30:38
+
+Added. A tile has marks on its icon in place of the text under its name, as in bc250-bazzite (owner, 16-12-2026). They
+are orange and stand in the icon's lower corners. A triangle with an exclamation mark at the left marks an app that
+changes the board, installed or not. At the right, a dot means an update, and a symbol shows that the app installs,
+updates or is removed. The circle of a reinstall stays. An app that is not available has a gray icon only. The words are
+in the text on hover, with the download's megabytes and a newer program outside the suite. A tile is 24 px lower, so the
+rows under the first move up.
+
+Changelog: 16-12-2026 02:55:29
+
+Added. A log of the portal's sounds at each start (owner, 16-12-2026). Now and then, at random, the portal opens without
+the intro's sound and the welcome. The log shows what differs between such a start and a good one. It is
+~/.local/share/ps5-bazzite-suite/state/sound.log, with the last 50 starts. It holds what the portal asked of the intro's
+sound, the welcome and the silence, and what Qt said of them. It also holds PipeWire's outputs, the portal's own
+streams, the kernel's playback devices, the TV on HDMI, the screen, and the journal's lines of the sound services and
+drivers. The new module is sound_log.py. It reads on a thread of its own and changes no sound. audio.Sounds takes it as
+log, and only the portal itself gives it one. New tests in tests/test_sound_log.py. The wiki's Portal chapter
+describes the file.
+
+Changelog: 16-12-2026 02:29:08
+
+Added. A Particles II pill on the Settings page, after Particles, as in bc250-bazzite (owner, 16-12-2026). With it on, glowing orange
+particles in different sizes drift behind the main view and follow the motion of a DualSense or a DualShock 4. It is
+off at first, and the portal remembers it (portal/particles_2). It works in Gunmetal alone and without a wallpaper, as
+Particles. Turning one of the two on turns the other off. Without a motion sensor the particles only drift. They stand
+still once a game or another window has the focus, and the motion sensor then goes off. gamepad.py reads the sensor
+with turning(), from the SDL that pygame-ce has loaded, through ctypes. The Settings page now holds twelve pills.
+
 Changelog: 15-12-2026 10:54:43
 
 Release 13.5.0. Pins ps5-shadps4-v5.3.0, ps5-pcsx2-v5.5.0, ps5-vita3k-v5.4.0.

@@ -85,13 +85,13 @@ class WithdrawPage(QWidget):
                                              "CHANGELOG entry in the app")
         self.withdraw_button.clicked.connect(self.withdraw)
         self.back_button = QPushButton("Take back")
-        self.back_button.setToolTip("Remove the mark again (after a test, or a mistake)")
+        self.back_button.setToolTip("Remove the mark again, after a test or a mistake")
         self.back_button.clicked.connect(self.take_back)
         # The withdrawal tested on a board with the app installed (the tab Test on this board until 15-11-2026, whose
         # other tests the release tab's Device test does)
         self.test_button = QPushButton("Test withdrawal")
-        self.test_button.setToolTip("On a board with the app installed: install the portal from this checkout and "
-                                    "start it (check-release.sh local); it must show the app as not available and "
+        self.test_button.setToolTip("On a board with the app installed, install the portal from this checkout and "
+                                    "start it (check-release.sh local). It must show the app as not available and "
                                     "remove it")
         self.test_button.clicked.connect(self.test)
         self.output = StepLog(self, "Retract app", window.step_wrote)       # shows in Commands
@@ -106,15 +106,15 @@ class WithdrawPage(QWidget):
         reason_row.addWidget(self.test_button)
         lay = QVBoxLayout(self)
         lay.addLayout(info_row(
-            "Retract marks a pinned release withdrawn, with the reason the boards show; test it, then release the "
+            "Retract marks a pinned release withdrawn, with the reason the boards show. Test it, then release the "
             "portal.",
-            "For a release that must not be used anymore (privacy, security, any reason):<br>"
-            "<b>1.</b> Retract: apps.toml marks the pinned release withdrawn, with the reason the boards show.<br>"
-            "<b>2.</b> <b>Test withdrawal</b> on a PS5 that has the app installed: the portal from this checkout "
+            "Use these steps for a release that must not be used anymore, for privacy, security or any reason:<br>"
+            "<b>1.</b> Retract. apps.toml marks the pinned release withdrawn, with the reason the boards show.<br>"
+            "<b>2.</b> <b>Test withdrawal</b> on a PS5 that has the app installed. The portal from this checkout "
             "shows it as \"App not available\" and removes it. Take back undoes the mark.<br>"
-            "<b>3.</b> Mark the release on GitHub with the command shown (it stays, as a pre-release, so no update "
-            "check offers it), then release the portal on the release tab, from Commit your changes: it removes the "
-            "app from the boards."))
+            "<b>3.</b> Mark the release on GitHub with the command shown. The release stays, as a pre-release, so no "
+            "update check offers it. Then release the portal on the release tab, from Commit your changes. That "
+            "removes the app from the boards."))
         lay.addLayout(row)
         lay.addLayout(reason_row)
         lay.addStretch(1)
@@ -150,7 +150,7 @@ class WithdrawPage(QWidget):
         if unit is None:
             return
         if not reason:
-            QMessageBox.warning(self, "Retract", "Say why the release is withdrawn: the boards show it.")
+            QMessageBox.warning(self, "Retract", "Say why the release is withdrawn. The boards show the reason.")
             return
         root = self.release_window.root
         changed = rp.withdraw(root, unit, reason)
@@ -185,12 +185,8 @@ class WithdrawPage(QWidget):
             self.output.set_text(str(exc))
             return
         self.output.set_text("A terminal installs the portal from this checkout and starts it. With the app "
-                             "installed, the portal says it is not available anymore and removes it; its tile then "
+                             "installed, the portal says it is not available anymore and removes it. Its tile then "
                              "shows \"App not available\". Close the portal there to finish.")
-
-
-def open_url(url: str) -> None:
-    QDesktopServices.openUrl(QUrl(url))
 
 
 class RemovePage(QWidget):
@@ -203,9 +199,9 @@ class RemovePage(QWidget):
         self.release_window = window
         self.remove_button = QPushButton("Remove suite")
         self.remove_button.setToolTip("Show what of the suite is installed on this board and whether a test put it "
-                                      "there, then remove it all: every app, the portal and Board Test, each with "
-                                      "its own uninstaller (check-release.sh remove). Settings stay, unless "
-                                      "the box beside it is ticked")
+                                      "there. Then remove every app, the portal and Board Test, each with its own "
+                                      "uninstaller (check-release.sh remove). Settings stay, unless the box "
+                                      "beside it is ticked")
         self.remove_button.clicked.connect(self.remove)
         self.purge_box = QCheckBox("Also remove settings, history and results")
         self.purge_box.setToolTip("Leave nothing of the suite on this board (check-release.sh remove --purge). "
@@ -220,13 +216,13 @@ class RemovePage(QWidget):
         lay.addLayout(info_row(
             "Remove suite shows what of the suite is installed on this board and removes it all, in a terminal.",
             "<b>Remove suite</b> lists what of the suite is installed on this board and whether a test put it there "
-            "(check-release.sh status), then removes it all: every app, the portal and Board Test, each with its own "
-            "uninstaller (check-release.sh remove), and the cache of upstream versions the apps share. Settings, "
-            "history and results stay. Tick <b>Also remove settings, history and results</b> to leave nothing "
-            "(<code>check-release.sh remove --purge</code>). Then those go too, with the SteamGridDB key and the "
-            "theme, which the apps share. A test on a board without the suite removes what it "
-            "installed when the portal closes; a board that had the suite gets its own install back then "
-            "(<code>check-release.sh restore</code> does it by hand)."))
+            "(check-release.sh status). Then it removes every app, the portal and Board Test, each with its own "
+            "uninstaller (check-release.sh remove). The cache of upstream versions the apps share goes too. "
+            "Settings, history and results stay. Tick <b>Also remove settings, history and results</b> to leave "
+            "nothing (<code>check-release.sh remove --purge</code>). Then those go too, with the SteamGridDB key and "
+            "the theme, which the apps share. A test on a board without the suite removes what it "
+            "installed when the portal closes. A board that had the suite gets its own install back then. "
+            "<code>check-release.sh restore</code> does it by hand."))
         lay.addLayout(row)
         lay.addStretch(1)
 
@@ -242,7 +238,7 @@ class RemovePage(QWidget):
         except RuntimeError as exc:
             self.output.appendPlainText(str(exc))
             return
-        self.output.appendPlainText("A terminal lists what of the suite is installed here, then removes it: every "
+        self.output.appendPlainText("A terminal lists what of the suite is installed here. Then it removes every "
                                     "app, the portal and Board Test"
                                     + (", with their settings, history and results. " if purge else ". ")
                                     + "Board Test asks for the sudo password.")
@@ -446,13 +442,38 @@ TICKER_MARGINS = (11, 7, 11, 7)         # 12, 8, 12, 8 inside the border, as a p
 TICK_MS = 1000                          # and counts its time
 
 
+class CopyLabel(QLabel):
+    """Text to select with the mouse and copy (Ctrl+C, or the right-click menu's Copy). show_text() leaves selected
+    text as it is, or a text that is written anew every second could not be copied. The selection ends with a click in
+    the text, or when the keyboard goes elsewhere, so the text never stays behind for long."""
+
+    def __init__(self):
+        super().__init__()
+        self.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+
+    def show_text(self, text: str) -> bool:
+        """False while the new *text* waits for the selection to end."""
+        if text == self.text():
+            return True
+        if self.hasSelectedText():
+            return False
+        self.setText(text)
+        return True
+
+    def focusOutEvent(self, event) -> None:  # noqa: N802 (Qt override)
+        super().focusOutEvent(event)
+        if event.reason() != Qt.FocusReason.PopupFocusReason and self.hasSelectedText():    # not the Copy menu
+            self.setSelection(0, 0)
+
+
 class WorkflowTicker(QFrame):
     """Under the release tab's pills, a box over the page's width (owner, 11-12-2026; between the header's pills and
     the tabs before): where GitHub's workflows on the newest push stand (owner, 28-10-2026: no switching to the
     browser for it). The commit, then each run with its state, the time since it started, counted every second, and
     every job with the step it is at (plan.ticker_details). Signed in with gh it reads the jobs of every run that runs every 10 seconds, and of a run
     that failed once (unchanged answers do not count against GitHub's limit); without a token, the 60 requests an
-    hour are the build pill's, so it shows the runs only. A click opens the job that runs (or failed), else the run.
+    hour are the build pill's, so it shows the runs only. The text can be selected and copied, and a click opens nothing (owner, 15-12-2026: a
+    click opened GitHub, so the text could not be copied). Open run is the way to GitHub.
     While a run shown has failed, Run again starts its failed jobs again (gh run rerun --failed; owner, 06-11-2026).
     Hidden until GitHub shows a run. A line wraps to as many lines as it needs, never wider than the window
     (owner, 01-11-2026: cut off at one line, the end was not visible). More lines than the box is high scroll inside
@@ -474,9 +495,8 @@ class WorkflowTicker(QFrame):
         self.rerun_asked: set[tuple[str, int]] = set()  # the window's: the runs Run again was pressed for
         self.setObjectName("ticker")
         self.setStyleSheet(f"#ticker {{ border:1px solid {NEXUS.edge}; border-radius:6px; }}")
-        self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.dot = QLabel("●")
-        self.text = QLabel()
+        self.text = CopyLabel()
         self.text.setTextFormat(Qt.TextFormat.PlainText)                        # the jobs keep their indent
         self.text.setWordWrap(True)                                             # wrapped, never wider
         self.text.setAlignment(Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignLeft)
@@ -493,7 +513,6 @@ class WorkflowTicker(QFrame):
         lay.addWidget(self.dot, 0, Qt.AlignmentFlag.AlignTop)
         lay.addWidget(self.scroll, 1)
         self.rerun_button = accent_button("Run again")
-        self.rerun_button.setCursor(Qt.CursorShape.ArrowCursor)
         self.rerun_button.clicked.connect(self.rerun)
         self.rerun_button.setVisible(False)
         lay.addWidget(self.rerun_button, 0, Qt.AlignmentFlag.AlignTop)
@@ -563,8 +582,8 @@ class WorkflowTicker(QFrame):
             self.rerun_button.setVisible(False)
             self.dot.setStyleSheet(f"color:{RED if self.local_failed else BLUE};")
             self.line = self.local
-            self.text.setText(self.local)
-            self.setToolTip("tools/ci-local.sh runs CI's jobs here before git push; nothing is on GitHub yet. The "
+            self.show_text(self.local)
+            self.setToolTip("tools/ci-local.sh runs CI's jobs here before git push. Nothing is on GitHub yet. The "
                             "output is on the Commands tab.")
             return
         now = time.time()
@@ -589,14 +608,15 @@ class WorkflowTicker(QFrame):
         # Every run with its jobs, which was the tooltip while the ticker was one line (owner, 11-12-2026). A run
         # that passed shows without them: its jobs are not read again once it finished, so they are as it ran.
         passed = {r.url for r in self.runs if r.passed}
-        self.text.setText(rp.ticker_details(self.runs, {url: jobs for url, jobs in self.jobs.items()
-                                                        if url not in passed}, now))
-        sign_in = "" if self.signed_in or self.source is None else \
-            "Signed in with gh (gh auth login), the ticker shows each job and the step it is at too.\n\n"
-        self.setToolTip(sign_in + "Click to open it on GitHub.")
+        self.show_text(rp.ticker_details(self.runs, {url: jobs for url, jobs in self.jobs.items()
+                                                     if url not in passed}, now))
+        self.setToolTip("" if self.signed_in or self.source is None else
+                        "Signed in with gh (gh auth login), the ticker shows each job and the step it is at too.")
 
-    def target(self) -> str:
-        return "" if self.local else rp.ticker_target(self.runs, self.jobs)
+    def show_text(self, text: str) -> None:
+        """The text now, or a second after the selection in it ends: the clock looks again until then."""
+        if not self.text.show_text(text) and not self.clock.isActive():
+            self.clock.start()
 
     def rerun(self) -> None:
         failed = flow.not_asked(flow.failed_runs(self.runs), self.rerun_asked)
@@ -604,11 +624,6 @@ class WorkflowTicker(QFrame):
             self.rerun_asked.update((r.url, r.attempt) for r in failed)
             self.on_rerun(flow.rerun_ci_command(failed))
             self.render()
-
-    def mouseReleaseEvent(self, event) -> None:  # noqa: N802 (Qt override)
-        if event.button() == Qt.MouseButton.LeftButton and self.target():
-            open_url(self.target())
-        super().mouseReleaseEvent(event)
 
     def stop(self) -> None:
         self.timer.stop()
@@ -707,7 +722,8 @@ class ClaudeUsageIndicator(Pill):
             f"Input {today.input:,}, output {today.output:,}, cache written {today.cache_write:,}, "
             f"cache read {today.cache_read:,}.",
             *(f"{model}: {tokens:,}" for model, tokens in today.models), "",
-            "Claude Code on this machine, from its transcripts; other machines and claude.ai are not in it.",
+            "This counts Claude Code on this machine, from its transcripts. Other machines and claude.ai are not "
+            "in it.",
             f"Click to open {rp.CLAUDE_USAGE_PAGE} for the plan's limits."]))
 
     def stop(self) -> None:
@@ -741,7 +757,7 @@ class ReleaseWindow(QMainWindow):
         header = self.header = nexus_header(HEADER_NAME, root)
         # The header's pills, all as wide as the widest (owner, 20-10-2026).
         self.refresh_pill = Pill("Refresh", "Click to refresh", "Read the checkout and its tags again, for changes "
-                                 "made in a terminal; what you entered stays")
+                                 "made in a terminal. What you entered stays")
         self.refresh_pill.clicked.connect(self.refresh)
         self.build = BuildIndicator(self, runs_source, notify)
         self.build.checker.finished.connect(self.refreshed)     # after the build's own slot: the steps are drawn
@@ -778,9 +794,9 @@ class ReleaseWindow(QMainWindow):
         # where what a step wrote (the release, Retract) shows too, under a line
         # that names the step (step_wrote()).
         self.commands_tab = self.tabs.addTab(self.commands, "Commands")
-        self.tabs.setTabToolTip(self.commands_tab, "The command line: runs a command in the checkout and shows its "
-                                                   "output, with what each step wrote; Commands offers what the "
-                                                   "last step showed")
+        self.tabs.setTabToolTip(self.commands_tab, "Runs a command in the checkout and shows its output, with what "
+                                                   "each step wrote. Its Commands menu offers what the last step "
+                                                   "showed")
         self.seen = ""                          # the checkout as last read: fingerprint()
         central = QWidget()
         lay = QVBoxLayout(central)

@@ -116,6 +116,7 @@ def test_the_voice_says_a_few_words_as_written_for_it():
         "A press on a tile; Eh or Enter opens the app.")
     assert tour_frames.spoken("B, Escape or ☰ again goes back.") == "B, Escape or Settings again goes back."
     assert tour_frames.spoken("The TV over HDMI-CEC.") == "The TV over HDMI-C E C."     # letter by letter
+    assert tour_frames.spoken("Particles II: sparks.") == "Particles two: sparks."      # the numeral (owner, 16-12-2026)
 
 class Image:
     """A frame as QImage gives it: its bytes, and a row stride that may hold padding."""

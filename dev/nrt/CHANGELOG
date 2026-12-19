@@ -1,3 +1,28 @@
+Changelog: 16-12-2026 07:25:21
+
+Added. Commit deletes the logs of the commands before it runs, today's too. So the log holds the release you are making
+and nothing older.
+Fixed. The texts in the window are written in shorter sentences, as in bc250-bazzite.
+
+Changelog: 16-12-2026 07:20:51
+
+Added. Step 12 is now Finishing, lit while GitHub still runs the release's last runs. A new box, 14. Finished, gets a
+green edge once every run has ended, and is lit when the release is out and pulled in. Pull is now 15 and Open run 16.
+Added. Publish also pulls in the release's Pin ... commit, so Pull no longer waits for a press.
+Added. The text of the box under the release tab's pills can be selected and copied, with Ctrl+C or the right-click
+menu. A click on the box no longer opens GitHub. Open run does.
+Fixed. The Current release box counts the whole release on this computer's clock, from the first step pressed to
+Finished. It stands still during the device test only. It ended at the device test before, and left out the waiting.
+The Deviation box compares only two releases timed here. Times recorded before this change are not compared.
+
+Changelog: 16-12-2026 07:14:55
+
+Added. An orange banner, Release the website, while the suite's website is behind this checkout. Its tooltip says why.
+The release does not wait for it. It asks Nexus Website (python -m nexus_website --check). The portal video's banner is
+half as high, reads Record new video and has the button Record. Both stand side by side, as in bc250-bazzite.
+Fixed. Only a command that commits or pushes starts the Current release box. The recording of the portal video and Get
+up to date started it before, so their minutes counted as part of the release.
+
 Changelog: 14-12-2026 16:33:28
 
 Fixed. Record new video now runs tools/record-tour.sh --wiki-only (owner, 14-12-2026). A release makes one video,

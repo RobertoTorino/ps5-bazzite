@@ -6,10 +6,10 @@
 
 # Nexus Improvements for PS5
 
-Nexus Improvements for PS5 fills in the improvements table, `IMPROVEMENTS.md` in the root of the
-checkout. Choose an app, type the improvements it needs and choose its status. **Save** writes them into the app's
-row. Nexus Improvements is a development app. It runs from the checkout it lives in and has no releases of its own.
-Start it from [Nexus Dashboard for PS5](../dash), or with these commands:
+Nexus Improvements for PS5 keeps the issues of every app of the suite. It shows which are open, which are done and
+which another suite still needs. They are in `issues.json` in this folder. Nexus Improvements is a development app.
+It runs from the checkout it lives in and has no releases of its own. Start it from [Nexus Dashboard for
+PS5](../dash), or with these commands:
 
 | | Linux |
 |---|---|

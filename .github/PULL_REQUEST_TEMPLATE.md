@@ -6,7 +6,7 @@
 
 ## Checklist
 
-- [ ] What I contribute is under the license of the folder it is in ([CONTRIBUTING.md](https://github.com/RobertoTorino/ps5-bazzite/blob/main/CONTRIBUTING.md)).
+- [ ] What I contribute is under the license of the folder it is in (its `LICENSE`).
 - [ ] New icons, sounds or other media are my own work or under a compatible license; their source is named below,
       and whether they were made with generative AI tools.
 - [ ] The app's CHANGELOG (or the root one) has an entry.

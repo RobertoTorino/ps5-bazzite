@@ -1,3 +1,23 @@
+Changelog: 16-12-2026 09:30:39
+
+Fixed. The check that the dashboard has the portal's sizes leaves out the tile's height and the line under the name
+(owner, 16-12-2026). The portal's tiles lost that line, and the dashboard's keep it for an app's version. The window did
+not change.
+
+Changelog: 16-12-2026 08:05:25
+
+Fixed. The About text says that Nexus Improvements for PS5 keeps the issues of every app.
+
+Changelog: 16-12-2026 07:14:55
+
+Fixed. Portal video tour says that the tour is about five minutes long. It said three.
+
+Changelog: 16-12-2026 06:52:27
+
+Added. Portal video tour opens the recorded video with Play and its folder with Open folder, also one recorded another
+time or by Nexus Release Tool (owner, 16-12-2026). Play worked only after a recording in the same window, and Open
+folder always opened the Videos folder. The tooltips name the file and the folder. The wiki's Dashboard chapter says so.
+
 Changelog: 13-12-2026 06:34:43
 
 Fixed. install.sh makes the checkout's dev venv when there is none (tools/dev-venv.sh), so the installed app

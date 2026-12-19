@@ -16,6 +16,16 @@ A TV on HDMI misses the first seconds of a sound when its audio was asleep. So w
 plays silence the whole time it runs, which keeps the audio awake. When the audio was asleep as the portal opens,
 the screen stays dark for a moment first, and then the intro starts with its sound.
 
+The portal writes down what its sounds did at each start, in `~/.local/share/ps5-bazzite-suite/state/sound.log`. Use it
+when a start had no sound. Each start begins with its date and time. The log shows:
+
+- whether there was an audio output, and whether it was asleep
+- whether the intro's sound, the welcome and the silence played
+- the volume, and the portal's own streams on the output
+- what the system's audio and screen drivers reported
+
+The file keeps the last 50 starts and stays on your PS5. It holds the name of your TV, and no user name.
+
 **The header**: the suite's name at the left edge with the stage, two white boxes and the orange notice of updates
 beside it, and a line that says in a few words what the open category is for, with **☰ Settings** at the top right and, in the corner beside it, **✕ Exit**, which closes the portal.
 Between them is **– Minimize**. It hides the portal in the system tray.
@@ -88,22 +98,28 @@ mouse:
   the quickfixes have no Uninstall. The portal's own uninstall removes them.
 - **A quickfix**: [PS5 Quickfix](apps/quickfix.md) is an app of small quickfixes for one job each, and each quickfix is a
   tile of its own on System (Quickfix, MangoHud Config, Game Memory Map, ...). Pressing one opens that
-  quickfix's window; a quickfix that changes the board says so under its name and asks first. Its menu's Reinstall
+  quickfix's window; a quickfix that changes the board has the orange triangle and asks first. Its menu's Reinstall
   reinstalls the whole app, as every quickfix's tile shows the app's state.
-- **An orange dot** in the icon and **Update** under the name: an update is available.
-- **An orange circular arrow** in the icon and **Reinstall needed** under the name: reinstall the app. It is
+- **The marks** in the icon's lower corners are all orange. A tile has no text for them. Hover over the tile to read
+  what its mark means.
+- **An orange triangle** with an exclamation mark, at the lower left, marks an app that changes how the board's system
+  runs. Its popup says what the app touches and what stays after a restart or a power off. It also says how you undo
+  the change. It is the same text that opens the app's chapter of this wiki.
+- **An orange dot** at the lower right means that an update is available.
+- **A symbol** at the lower right shows what runs on the app. It takes the dot's place until that is done:
+    - an arrow into a tray while the app installs
+    - an arrow down in a circular arrow while it updates
+    - a bin while it is removed
+- **An orange circular arrow** at the lower right means that you should reinstall the app. It is
   installed, but not by this portal (by hand, or under an earlier name of the app), so the portal does not know its
   version. Reinstall in its menu installs the version this portal pins. An app installed from a checkout of the
   repository without its version recorded shows it too.
-- **changes the board**, in orange under the name, for apps that change how the board's system runs. Hover
-  over the tile: the popup says what the app touches, what stays after a reboot or a power off and how the change
-  is undone, the same text that opens the app's chapter of this wiki.
-- **App not available**, in orange under the name: the release of this app was withdrawn because of a problem
-  (privacy, security or another reason; hover over the tile to read which). It cannot be installed or opened. When
+- **App not available** has a gray icon without a mark. The release of this app was withdrawn because of a problem. The
+  problem may be privacy, security or another reason. Hover over the tile to read which. It cannot be installed or opened. When
   it is installed, the portal says so at start and removes it with the app's own uninstaller in a terminal. If that
   fails, Uninstall stays in its menu, to try again.
-- **Installing…**, **Removing…** or **Downloading…** in blue under the name while that runs on the app; a download
-  counts its megabytes as it comes in (**Downloading… 40 MB**).
+- **Installing…**, **Removing…** or **Downloading…** shows in the popup while that runs on the app. A download counts
+  its megabytes as they come in, as in **Downloading… 40 MB**.
 
 **The categories.** The line under the title says what the open category is for, and [The apps](apps/index.md)
 lists the apps by category. Click a name in the strip, press LB or RB on the controller, or Page Up and Page Down
@@ -160,6 +176,9 @@ mouse of its own for it (Wayland lets no program move the pointer), which the de
 touchpad** while the portal runs; Bazzite gives you the access it needs. A controller Steam Input owns has the
 touchpad of Steam's desktop layout instead.
 
+**The motion sensor.** The particles of **Particles II** on the Settings page follow the controller as you move it.
+The portal reads the motion sensor only while they show and the portal has the focus.
+
 **The Steam Controller, and any controller Steam Input owns.** While Steam runs, it takes the controllers it has
 Steam Input on for (always the Steam Controller and a Steam Deck's own controls): outside a game, its desktop layout
 turns their buttons into keys and the mouse, and the portal sees only those keys. By default that layout gives the
@@ -183,7 +202,7 @@ Development tab's tile opens it too.
 - **Nexus Release Tool** prepares and starts a release.
 - **Nexus Dependencies for PS5** shows the suite's packages and tools on this machine.
 - **Nexus Garbage Remover** finds crash dumps, the Trash and caches.
-- **Nexus Improvements for PS5** fills in the improvements table.
+- **Nexus Improvements for PS5** keeps the issues of every app.
 - **Nexus Website for PS5** writes an article that presents the portal and its apps.
 - **Nexus Installer Tests** runs the installer tests one at a time.
 - **Nexus Sound Lab** makes short sound effects for the windows.
@@ -196,7 +215,7 @@ Development tab's tile opens it too.
   refreshes. A terminal whose installer ended well closes by itself; one that failed stays open with what happened
   until you press Enter.
 - Apps that change how the board's system runs (for example Fan Controller's thermal guard, Webcam Manager's camera
-  rule, the SSH server of SFTP Manager) are marked **changes the board**. The portal warns before installing or opening them,
+  rule, the SSH server of SFTP Manager) are marked with an orange triangle. The portal warns before installing or opening them,
   and the tile's popup says what each one changes and how that is undone.
 - Each portal release pins one tested release of every app in [`apps.toml`](https://github.com/RobertoTorino/ps5-bazzite/blob/main/portal/apps.toml). The portal downloads
   exactly those tarballs from the suite's GitHub releases and checks each against the SHA-256 pinned there, or
@@ -225,9 +244,9 @@ Development tab's tile opens it too.
   folder, as the install steps and the portal's own update leave it), and the portal compares it with the newest
   release's. A portal installed from a checkout is not offered the release of its own version (it would replace
   the checkout's portal); a newer version still is. The unpacked release is kept in `~/.local/share/ps5-bazzite-suite/state/portal-update/` until the next one; its tarball and `SHA256SUMS` are removed once it is installed.
-- **Outside the suite:** a tile says in orange under the name when a program outside the suite has a newer
-  release, for example **HelixSR 1.9.3 is out**. Each is a program that an installed app installs in its newest
-  version, so the app can install it now. This covers HelixSR, in the PS5 Upscaler Manager. The portal shows
+- **Outside the suite:** a tile has the orange dot too when a program outside the suite has a newer release. Its popup
+  names the program, for example **HelixSR 1.9.3 is out**. Each is a program that an installed app installs in its
+  newest version, so the app can install it now. This covers HelixSR, in the PS5 Upscaler Manager. The portal shows
   what the app found the last time it looked, so open the app now and then. When you come back to the portal, the
   tile follows. The tile leaves out the programs an app pins. These are shadPS4, KytyPS5, PPSSPP, RPCS3, Vita3K,
   PCSX2's stable release and Xenia. A newer one of those comes with a new version of the app, as an update above.
@@ -291,7 +310,7 @@ Development tab's tile opens it too.
   comes back. On a desktop without a system tray, the portal goes to the taskbar instead.
 - **☰ Settings**, the symbol at the top right, or the ☰ button on the controller (Start, Options on a PlayStation
   controller): the Settings page, in place of the category strip and the tiles, under the same header. It holds
-  the eleven settings below, as pills in rows of five. Hold the pointer over a pill to read what it does. On a small
+  the twelve settings below, as pills in rows of five. Hold the pointer over a pill to read what it does. On a small
   screen the page scrolls, following the focus. Move between them with the arrow keys, the
   d-pad or the joystick, and press A or Enter to change one. B, Escape or ☰ again goes back to the apps.
 - **Icons on Desktop**, on the Settings page (Yes or No; click it to switch): on, every installed app has an icon on the Desktop; off, only the
@@ -360,6 +379,22 @@ Development tab's tile opens it too.
   second, only while the portal has the focus. A game takes the focus, so they stand still while you play. The
   portal remembers the choice. The pill is No and grayed out in another theme than Gunmetal. It is also grayed out
   while a wallpaper shows. Your choice comes back with Gunmetal and without a wallpaper.
+
+- **Particles II**, on the Settings page, says Yes or No. Click it to switch. With Particles II on, glowing orange
+  particles in different sizes drift behind the portal's main view. They follow the controller as you move it:
+
+    - Turn or tilt it, and the particles go the same way.
+    - Roll it, and they turn around the middle of the view.
+    - Hold it still, and they glide on for a moment, then drift slowly again.
+
+    Big particles move more than small ones. This works with a DualSense, a DualSense Edge, a DualShock 4 and any
+    other controller whose motion sensor SDL can read. With another controller, or without one, the particles only
+    drift. They only drift too when Steam Input owns the controller.
+
+    The particles move 30 times a second, only while the portal has the focus. A game takes the focus, so they
+    stand still while you play. The portal then turns the motion sensor off too. One kind of particles shows at a
+    time, so turning on Particles II turns off Particles, and the other way around. The pill follows the same rules as
+    Particles. It works in the Gunmetal theme alone, without a wallpaper, and the portal remembers your choice.
 
 - **Clock**, on the Settings page, showing **12 h** or **24 h**: how the time in the status reads. Click it for
   its menu: **12-hour clock (AM/PM)** or **24-hour clock**, **Seconds** on or off, and the time zone: **The system's

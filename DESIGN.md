@@ -99,7 +99,7 @@ Every tint of each hue in the PS5 Bazzite Suite, and why it is there. *The famil
 | ![#fdd835](design/colors/block-fdd835.svg) | `#fdd835` | the family | Running. |
 | ![#ffb74d](design/colors/block-ffb74d.svg) | `#ffb74d` | text tint | Orange text on a dark surface. The check app uses it for warnings and errors, the log, in-game checks, history and scores. Compute Units and Cores and Threads use it for error labels. SFTP Tools uses it for password advice not followed. |
 | ![#ffb97f](design/colors/block-ffb97f.svg) | `#ffb97f` | line tint | The bright line in the middle of Gunmetal Waves' orange lines, the orange 60 % lighter. |
-| ![#ffd9b0](design/colors/block-ffd9b0.svg) | `#ffd9b0` | line tint | The hot center of the falling particles in Gunmetal. |
+| ![#ffd9b0](design/colors/block-ffd9b0.svg) | `#ffd9b0` | line tint | The hot center of the particles in Gunmetal. |
 | ![#ffd166](design/colors/block-ffd166.svg) | `#ffd166` | brand or icon | DatStation's PS News symbol. |
 | ![#ffd700](design/colors/block-ffd700.svg) | `#ffd700` | brand or icon | PS5 PlayStation Quiz's gold: trophies and stars; `#c0c0c0` silver, `#cd7f32` bronze. |
 | ![#ffff00](design/colors/block-ffff00.svg) | `#ffff00` | hardware | The color wheel's yellow. |
@@ -211,6 +211,18 @@ Background colors:
 | ![#ffb97f](design/colors/block-ffb97f.svg) | `#ffb97f` | The head's glow around that center. |
 | ![#ef6c00](design/colors/block-ef6c00.svg) | `#ef6c00` | The head's outer glow and the start of its tail, the suite's orange. |
 | ![#5a3a2a](design/colors/block-5a3a2a.svg) | `#5a3a2a` | The end of the tail, where the smoke turns gray-brown and fades. |
+
+### Gunmetal's drifting particles
+
+The orange particles in eight sizes that drift behind the portal's main view and follow the controller's motion (owner, 16-12-2026). Their radius goes from 1.6 to 30 px. The **Particles II** pill turns them on, in Gunmetal alone and only without a wallpaper. They are `DRIFT` in `core/ps5_core/theme.py`.
+
+Background colors:
+
+| Color | Hex | Used for |
+| --- | --- | --- |
+| ![#ffd9b0](design/colors/block-ffd9b0.svg) | `#ffd9b0` | The hot center of a small particle. |
+| ![#ffb97f](design/colors/block-ffb97f.svg) | `#ffb97f` | The glow around that center, and the middle of a big particle. |
+| ![#ef6c00](design/colors/block-ef6c00.svg) | `#ef6c00` | The outer glow of every particle, the suite's orange. |
 
 ### Silver (light)
 
@@ -397,8 +409,8 @@ Background colors:
 
 The dashboard has the portal's Big Picture layout in Nexus's colors. It opens fullscreen. Its sizes are the portal's
 `design.py`, copied in `dev/dash/nexus_dashboard/bigview.py`. `dev/dash/tests/test_bigview.py` fails when the two
-differ. Its tiles are the portal's 244 x 294 px, with the icon at 184 px. The title is 44 px. Minimize and close are
-the portal's 78 px symbols.
+differ. Its tiles are 244 x 294 px, higher than the portal's for the line under the name. The icon is 184 px. The title
+is 44 px. Minimize and close are the portal's 78 px symbols.
 
 - `#c0c0c0` Silver: the open tab's frame and the line under the header, where the portal has white.
 - `#17b6a7` Teal: a tile's or a symbol's frame with the focus, and its fill under the mouse.
@@ -816,17 +828,15 @@ Every color of the portal is in `PORTAL_THEMES`. Its own colors are `PORTAL_COLO
 
 | Name | Value | What it is |
 |---|---|---|
-| `TILE_W, TILE_H` | `244, 294` | the state under the name about half as far from it as before (owner, 02-12-2026) |
+| `TILE_W, TILE_H` | `244, 270` | no text under the name: marks on the icon say its state (owner, 16-12-2026) |
 | `ICON_PX` | `184` | the icon on a tile |
 | `GAP` | `20` | between the tiles |
 | `TILE_RADIUS` | `22` | the frame with the focus or under the mouse |
 | `ICON_TOP` | `18` | the icon's distance from the tile's top |
-| `UPDATE_DOT` | `28` | the orange dot of an update on the icon |
+| `MARK_PX` | `28` | a mark in the icon's lower corners: the triangle with a ! of an app that changes the board at the left, and the dot of an update or the symbol of what runs at the right |
 | `REINSTALL_BADGE` | `36` | the circle of a reinstall on the icon |
 | `NAME_FONT` | `Size(22, 15)` | the app's name on its tile |
 | `NAME_GAP, NAME_H` | `12, 56` | the name under the icon: its distance from it and its room (two lines) |
-| `STATE_FONT` | `Size(15, 12)` | the state under the name, as Update |
-| `STATE_BOTTOM, STATE_H` | `38, 24` | the state's line: its distance from the tile's bottom and its height |
 
 ### The Settings page
 
@@ -985,7 +995,6 @@ Characters of the font that the apps use as icons in labels and buttons.
 | Portal | ▶ ◀ ● ☰ |
 | Every app on core | ✓ ● ↻ |
 | Nexus Dependencies for PS5 | ✓ ✗ |
-| Nexus Improvements for PS5 | ● |
 | Nexus Installer Tests | ✓ ✗ |
 | Nexus Release Tool | ● ↓ ↑ |
 | PS5 Board Test | ✔ ✖ ✕ ⚠ ▶ ■ ↓ ↑ › 💡 🎮 |

@@ -175,7 +175,7 @@ def test_missing_tools_advise_what_they_are_needed_for(qapp):
     assert tool_advice(tools["cec-ctl"], installed - {"board"}, load_apps(CATALOG)) == ""
     # A development app links to its page in the wiki.
     engine = tool_advice(tools["Nexus TTS's speech engine"], frozenset({"nrt"}), load_apps(CATALOG))
-    assert "development/releases/'>Nexus Release Tool</a>: Record new video now" in engine
+    assert "development/releases/'>Nexus Release Tool</a>: Record new video" in engine
     window = _window(CheckResult(
         [DependencyStatus(dependencies["pygame-ce"], (EnvironmentVersion(SFTP, ("sftp",), ""),), "2.5.8")],
         [ToolStatus(tools["paplay"]), ToolStatus(tools["pkexec"], "/usr/bin/pkexec")], installed | {"sftp"}))

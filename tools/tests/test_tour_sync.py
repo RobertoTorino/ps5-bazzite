@@ -80,3 +80,24 @@ def test_the_portal_tour_is_in_sync_at_a_fast_and_a_slow_voice(pace):
     assert result.returncode == 0 and not faults, "\n".join(faults) or result.stderr
     captions = [line for line in result.stdout.splitlines() if "  say   " in line and not line.endswith("''")]
     assert len(captions) > 30 and any("orange dot" in line for line in captions)
+
+
+def test_the_portal_tours_header_shows_the_sample_values(tmp_path):
+    """The recording computer's load, time and batteries are not in the video, also after a second, when the portal
+    would read them again."""
+    pytest.importorskip("PyQt6.QtWidgets", reason="the portal's PyQt6 is not installed here")
+    code = (
+        "import os, sys, time; from pathlib import Path; sys.path.insert(0, sys.argv[1]); import portal_tour as p\n"
+        "home = Path(sys.argv[2]); p.prepare_home(home)\n"
+        "sys.path.insert(0, str(p.SUITE / 'portal'))\n"
+        "from ps5_portal import batteries\n"
+        "batteries.read = lambda: [batteries.Device('Mouse', 'Own', 7, False)]\n"
+        "tour = p.Tour(None, 10, home); big = tour.window.big; end = time.monotonic() + 1.5\n"
+        "while time.monotonic() < end: tour.pump()\n"
+        "tour.window.show_status(); tour.window.show_batteries()\n"
+        "marks = [m.device for m in big.findChildren(type(big.batteries[0]))]\n"
+        "ok = big.status.parts == (p.LOADS, p.CLOCK) and marks == [batteries.Device(*p.BATTERY)]\n"
+        "print(big.status.parts, marks); sys.stdout.flush(); os._exit(0 if ok else 1)\n")
+    result = subprocess.run([sys.executable, "-c", code, str(TOOLS), str(tmp_path)], capture_output=True, text=True,
+                            timeout=120)
+    assert result.returncode == 0, result.stdout + result.stderr

@@ -42,7 +42,7 @@ SMOOTH_SWAP = swap.Setup(swap.ZRAM, "ram", "zstd", swappiness=swap.SWAPPINESS[sw
 
 # The profiles (owner, 01-11-2026): both values at once, each written only where it differs. The Smooth profile
 # (owner, 26-11-2026) also writes the swap layout and the suite's memory guard. The PS5 emulator profile (owner,
-# 27-11-2026, ACTION-LIST row 6) also puts the GPU driver options kargs.DRIVER in, which the others take out again.
+# 27-11-2026) also puts the GPU driver options kargs.DRIVER in, which the others take out again.
 # On the owner's board, ASTRO BOT in KytyPS5-Native ran 20 minutes with its split and limit, and three kernel kills
 # came with the 6 GB split; the driver options are not tested on a board yet.
 PROFILES = {

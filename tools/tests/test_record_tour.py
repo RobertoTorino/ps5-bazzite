@@ -43,7 +43,8 @@ def test_the_release_recording_makes_only_the_wikis_copy(tmp_path):
     result, home = run(tmp_path, "--wiki-only")
     assert result.returncode == 0, result.stderr
     assert not (home / "Videos").exists()
-    assert "--wiki-only" in result.stdout and "Done: docs/videos/portal-tour.mp4" in result.stdout
+    assert "--wiki-only" in result.stdout
+    assert f"Done: {SUITE.name}/docs/videos/portal-tour.mp4, the wiki's copy in this checkout." in result.stdout
 
 
 def test_nrt_records_the_release_video_with_wiki_only():

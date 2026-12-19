@@ -40,8 +40,9 @@ ended.
 
 ## The window
 
-The dashboard opens fullscreen and looks like the portal. Its colors stay Nexus's teal and silver. The tiles, their
-icons and the title have the portal's sizes. A lower screen shows the same view smaller, as the portal does.
+The dashboard opens fullscreen and looks like the portal. Its colors stay Nexus's teal and silver. The icons
+and the title have the portal's sizes. A tile is higher than the portal's, for the line under its name. A lower screen
+shows the same view smaller, as the portal does.
 
 The header holds the name and the checkout's last commit with its time. It has no icon. A development app has no
 version. The line under the title says what the open tab is for. Minimize and close sit at the top right.
@@ -72,7 +73,7 @@ of its own that keeps running when the dashboard closes.
 | **Nexus Dependencies for PS5** | The suite's Python packages and tools on this machine, what is missing or outdated, and Fix for it ([below](#deps)). |
 | **Nexus Flight Recorder** | What the board does, one line per second, kept for after a fault ([below](#flight-recorder)). |
 | **Nexus Garbage Remover** | The garbage on this machine, with its size, and Delete for it ([below](#garbage-remover)). |
-| **Nexus Improvements for PS5** | The improvements table, filled in one app at a time ([below](#improvements)). |
+| **Nexus Improvements for PS5** | The issues of every app, with the open ones, the done ones and what another suite still needs ([below](#improvements)). |
 | **Nexus Installer Tests** | The suite's installer tests, one at a time ([below](#installer-tests)). |
 | **Nexus Remix Studio** | Mixes a voice with a synthesized background and saves the result ([below](#remix-studio)). |
 | **Nexus Sound Lab** | Short sound effects for the suite's windows, made from sliders ([below](#sound-lab)). |
@@ -122,7 +123,11 @@ which shows a 4K upload far sharper than a 1080p one: the same tour, drawn at tw
 crisp, about four times the time, and `-2160p` before `.mp4` in its name (1440p is the step between). A recording runs in the background; its output shows in the dialog,
 **Stop** ends it, and **Play** opens the video in your video player.
 
-- **Portal video tour** records the portal's tour, about three minutes: `ps5-portal-tour-v<portal version>.mp4`.
+In **Portal video tour**, **Play** opens the newest video there is, also when you recorded it another time.
+**Open folder** opens the folder that video is in. [Nexus Release Tool](releases.md) records only the wiki's copy,
+so after a release that folder is `docs/videos` in the checkout.
+
+- **Portal video tour** records the portal's tour, about five minutes: `ps5-portal-tour-v<portal version>.mp4`.
   The dialog checks **A voice reads the captions out, with Nexus TTS's speech engine** at first. Uncheck it for a
   tour without the voice.
   Check **Also write the copy on the wiki's Portal Tour page** to write `docs/videos/portal-tour.mp4` and its poster
@@ -681,6 +686,10 @@ The globe beside the round **i** opens the website in the browser. Its address c
 `CNAME` file there gives a domain of your own. Without one, the address is GitHub Pages' address of the repository,
 in the form `https://robertotorino.github.io/<repository>/`. The globe is off until Publish knows the folder.
 
+`python -m nexus_website --check` says why the website is behind this checkout, a line each, and exits with 1. It
+exits with 0 when the website is up to date. [Nexus Release Tool](releases.md) runs it for its orange banner
+**Release the website**.
+
 ## Text Check
 
 **Nexus Text Check for PS5** (`dev/textcheck/`) shows what the suite's text check finds. The text check is
@@ -734,32 +743,49 @@ then stops the LanguageTool it started for that check.
 
 ## Improvements
 
-**Nexus Improvements for PS5** (`dev/improvements/`) fills in the improvements table. The table is
-`IMPROVEMENTS.md` in the root of the checkout. Each suite has a table of its own. It has a row for each app.
-Each fix of PS5 Quickfix has a row of its own, named after the app. So has each tool of the dashboard.
-A row has these columns:
+**Nexus Improvements for PS5** (`dev/improvements/`) keeps the issues of every app of the suite. Each fix of
+PS5 Quickfix and each tool of the dashboard has a place of its own in the list, named after the app.
 
-- **Number**
-- **App name**
-- **Description**
-- **Improvements needed**
-- **Status**
+Three pills show the lists. Each pill shows how many issues its list has. A click opens the list:
 
-The apps of the table are listed on the left. A dot marks an app that has improvements or a status already. Choose
-an app to see its name and description on the right. Type its improvements in the box, one per line. Choose its
-status, **Open** or **Done**.
+- **Open issues**: what still has to be done
+- **Done issues**: what is finished
+- **To copy**: what another suite still needs from this one
 
-**Save** writes the improvements and the status into the app's row. Ctrl+S does the same. The rest of the file stays
-as it is. The app's number doesn't change. Each line of the box becomes `<br>` in the row, and a `|` becomes `\|`. **Save** is off while nothing has
-changed.
+The apps are on the left, with the number of their issues. Choose an app to see its issues on the right. **Done
+issues** and **To copy** list only the apps that have something in them.
 
-The app reads the file again before it saves. A change made elsewhere in the meantime stays. The round symbol at the
-right of the title reads the table again.
+- Check an issue when it is done. The app asks first. **Yes** moves it to **Done issues** with today's date. **No** and
+  **Cancel** leave it open.
+- Uncheck it there to open it again.
+- Click **Add issue** for a new one. Choose its app, type the issue and click **Save**. A note is optional.
+- The number of an open issue is its priority in its app. Number 1 is the highest, and a new issue comes last.
+- Drag an issue by the dots at its left to change its priority. A line shows where it lands, and Esc stops the drag.
+- A word at the right of an issue, such as bc250-windows, says which suite it is for.
+- The round i at the right of an issue opens its note. **Edit** changes the note and **Save** keeps it.
 
-When you choose another app or close the window with changes not saved, the app asks first:
+Right-click an issue for its menu:
 
-- **Save** saves the changes and goes on.
-- **Discard** drops the changes and goes on.
-- **Cancel** stays on the app with your changes.
+| Choice | Keys | What it does |
+|---|---|---|
+| **Bold**, **Italic**, **Strikethrough** | Ctrl+B, Ctrl+I, Ctrl+Shift+X | Formats the words you selected. Without a selection, it formats the whole issue. |
+| **Edit** | F2 | Changes the text in place. Enter saves it, Shift+Enter starts a new line and Esc brings the old text back. |
+| **Note…** | | Opens the note, or an empty one to type. |
+| **Move to top**, **Move up**, **Move down** | | Changes the priority of an open issue. |
+| **Mark as done** or **Open again** | | Does the same as the check box. |
+| **Delete…** | | Deletes the issue and its note. The app asks first. |
 
-**Open…** opens another table with the same columns. Without a table, the window says so. The box is then off.
+Every change is saved at once, in `dev/improvements/issues.json`. The file is in git, so each computer with the
+checkout has the same issues. Each suite has a file of its own. The app reads the file again before each change, so a
+change made elsewhere in the meantime stays. The round symbol at the right of the title reads the file again.
+
+The file has a list of apps, and each app has a list of issues. An issue has these values:
+
+- `id`: its number, which is not used again. `next` at the top of the file is the next one.
+- `text`: the issue, with `**bold**`, `*italic*` and `~~strikethrough~~`
+- `note`: a longer text in Markdown
+- `tag`: the word at its right
+- `copy`: `true` for an issue that belongs under **To copy**
+- `done`: the day it was done, as DD-MM-YYYY
+
+Only `id` and `text` are always there. The open issues of an app stand in the order of their priority.

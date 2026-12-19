@@ -29,6 +29,7 @@ The portal runs fullscreen. It works as well on a TV with a controller as on a m
 - Any app on your Desktop with a right click
 - Live CPU and GPU temperatures, time and weather
 - Four themes, falling particles, your own wallpaper and your own music
+- Glowing particles that follow your DualSense as you move it
 - Opens by itself when you log in, if you turn that on
 - Every download checked against its checksum
 

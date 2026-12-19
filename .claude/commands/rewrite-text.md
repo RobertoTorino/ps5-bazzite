@@ -15,7 +15,7 @@ The owner opted in to the workflow by running this command. Do it in this order,
    - each development app (`dev/<name>`)
    - each wiki page that is no app's chapter: `docs/*.md`, `docs/development/*.md` and `docs/history/*.md`, except
      `docs/portal.md`
-   - the root's `README.md`, `CONTRIBUTING.md` and `ALL-TESTS.md`
+   - the root's `README.md` and `ALL-TESTS.md`
    - `apps-toml` last: the portal's texts in `portal/apps.toml`, with the "Changes the board" boxes of the chapters
 
    Never run `apps-toml` alongside an app's unit: both edit the app's chapter.

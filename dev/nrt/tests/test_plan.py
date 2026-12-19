@@ -535,10 +535,6 @@ def test_jobs_and_the_step_each_is_at():
     failed = replace(ci, status="completed", conclusion="failure")
     assert rp.run_line(failed, jobs, now) == "CI on main: failure in pytest (tools), step Run tests"
     assert rp.run_line(failed, None, now) == "CI on main: failure"
-    assert rp.ticker_target([nexus, ci], by_url) == "https://github.invalid/jobs/2"     # the job that runs
-    assert rp.ticker_target([nexus, failed], {failed.url: jobs[:1] + jobs[2:3]}) == "https://github.invalid/jobs/3"
-    assert rp.ticker_target([nexus, failed], {}) == failed.url and rp.ticker_target([nexus], {}) == nexus.url
-    assert rp.ticker_target([], {}) == ""
     details = rp.ticker_details([nexus, ci], by_url, now)
     assert details.startswith("abc1234 Fix it\n\nCI on main: in progress, 2:14\n    lint: passed\n")
     assert "    pytest (core): in progress, step 2 of 3: Run tests" in details
@@ -579,7 +575,7 @@ def test_window_ticker_shows_the_jobs_of_the_runs(repo, tmp_path):
     assert asked[-1] == ("https://api.github.invalid/runs/2/jobs", "")
     assert ticker.line.startswith("CI on main: 0 of 1 jobs done · pytest (core): Run tests (1/1)")
     assert ticker.etags == {going["html_url"]: "j1"} and ticker.timer.isActive()
-    assert ticker.target() == "https://github.invalid/jobs/1" and "gh auth login" not in ticker.toolTip()
+    assert ticker.toolTip() == ""
     done = dict(going, status="completed", conclusion="success")
     w.build.checked((rp.parse_runs({"workflow_runs": [done, run(n=1)]}), "e2"))
     ticker.checker.stop(5000)

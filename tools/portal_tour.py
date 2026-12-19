@@ -63,9 +63,10 @@ sys.path.insert(0, str(SUITE / "tools"))            # tour_frames.py, the Nexus 
 import tour_frames  # noqa: E402
 from tour_frames import SCALE, Recorder  # noqa: E402
 
-INSTALLED = ("board", "overlay", "rpcs3", "remoteplay", "shadps4", "datstation")
+# The apps shown as installed. Fan Controller changes the board, so a tile of the first view has its triangle.
+INSTALLED = ("board", "overlay", "fan", "rpcs3", "remoteplay", "shadps4", "datstation")
 # Installed from an older release: the dot and the notice. A tile of the first view's top row, so the dot is on screen
-# while its caption is spoken, and no app that changes the board: its tile shows that mark (owner, 06-12-2026).
+# while its caption is spoken, and no app that changes the board: its tile has that mark too (owner, 06-12-2026).
 BEHIND = "overlay"
 MUSIC = tour_frames.MUSIC_DIR / "the_quiet_engine_remix.ogg"    # the portal tour's own, three minutes: it loops
 FADE = 2.0                                          # the music fades out over the video's last seconds
@@ -75,6 +76,9 @@ READ = 0.25                                         # seconds a caption stays pe
 GAP = 0.4                                           # seconds of quiet after a spoken caption
 CLOSING = "Thank you and have fun using the Portal."   # over the end card (owner, 24-11-2026)
 THEME_CAPTIONS = {"silver": "Silver", "warm": "Warm"}    # under the stills of the other themes
+# The header's sample values, not the recording computer's own: the load, the time and a device with a battery
+LOADS, CLOCK = "CPU 12% 54°C | GPU 3% 61°C", "Wednesday 12/16/26 | 12:10 PM CET"
+BATTERY = ("Controller", "DualSense Wireless Controller", 80, False)
 # The weather the tour shows, as Open-Meteo would answer (the tour has no network): a public place, not the user's
 PLACE = {"name": "Oslo", "admin1": "Oslo", "country": "Norway", "latitude": 59.9127, "longitude": 10.7461}
 SKY = {"temperature_2m": 4.0, "weather_code": 2, "wind_speed_10m": 11.0, "relative_humidity_2m": 78, "is_day": 1}
@@ -94,12 +98,13 @@ def prepare_home(home: Path) -> None:
 
 class Tour(Recorder):
     def __init__(self, out: Path | None, fps: int, home: Path, speaker=None):
-        from PyQt6.QtCore import QSettings
+        from PyQt6.QtCore import QEvent, QSettings
         from PyQt6.QtWidgets import QApplication
 
         from ps5_core.app import create_app
         from ps5_core.theme import PORTAL_THEMES, theme_name
         from ps5_portal import INFO, LOGO_PATH, MANIFEST, audio, music, state_dir
+        from ps5_portal.batteries import Device
         from ps5_portal.gamepad import Gamepad
         from ps5_portal.manifest import load
         from ps5_portal.sources import Records, Sources
@@ -159,6 +164,12 @@ class Tour(Recorder):
         for surface in (window.big.particles, window.big.waves):
             surface.timer.timeout.disconnect()
         window._set_particles(True)
+        window.status_timer.stop()                  # the header's sample values stay
+        window.battery_timer.stop()
+        window.show_status = window.show_batteries = lambda: None
+        window.big.set_status(LOADS, CLOCK)
+        window.big.set_batteries([Device(*BATTERY)])
+        app.sendPostedEvents(None, QEvent.Type.DeferredDelete)      # the recording computer's own battery goes now
         tour_frames.place(window)
         window.show()
         for _ in range(3):
@@ -208,6 +219,14 @@ class Tour(Recorder):
         self.say("The symbols: Refresh looks again at which apps are installed.")
         self.move(self.at(w.refresh_button), 0.6)
         self.hold(2.6)
+        battery = w.big.batteries[0]
+        self.say("The battery indicator shows the battery level of each connected device, your controllers included.")
+        self.move(self.at(battery), 0.6)
+        self.hold(3)
+        self.say("Its tip names the device, here a DualSense controller.")
+        self.show_tip(battery)
+        self.hold(3)
+        self.hide_tip()
         self.say("☰ opens the Settings page, as the ☰ button on a controller does.")
         self.move(self.at(w.settings_button), 0.6)
         self.click(w.toggle_settings)
@@ -219,6 +238,7 @@ class Tour(Recorder):
                 ((w.theme_pill,), "The theme switcher: one look for every app in the suite."),
                 ((w.wallpaper_pill,), "Wallpaper: a picture behind the portal, seen through the pills."),
                 ((w.particles_box,), "Particles: the small orange particles that fall behind the view."),
+                ((w.drift_box,), "Particles II: sparks in many sizes. They follow the motion sensor of a DualSense controller."),
                 ((w.clock_pill,), "Clock: 12 or 24 hours, with or without the seconds, in your time zone, CET or UTC."),
                 ((w.weather_pill,), "Weather: the weather of a place you choose, at the top of the screen."),
                 ((w.touch_pill,), "Touchpad: how fast the touchpad of a controller moves the pointer."),
@@ -254,7 +274,7 @@ class Tour(Recorder):
         self.move(self.at(w.big.notice))
         self.hold(3.5)
         first = w.big.tiles["board"]
-        self.say("Every app has a tile: its own icon, its name, and under it whether it is installed.")
+        self.say("Every app has a tile: its own icon and its name. The icon is gray until the app is installed.")
         self.move(self.at(first, 0.5, 0.3))
         self.hold(3.5)
         self.say("Board Test checks the board. It is always installed, as the first tile on Sustainable.")
@@ -277,12 +297,10 @@ class Tour(Recorder):
         self.close_popup()
         board = next((w.big.tiles[k] for k, s in w.states.items() if s.entry.changes_board and s.installed), None)
         if board is not None:
-            self.say("Apps that change how the board runs carry a mark, and the portal asks first. "
+            self.say("Apps that change how the board runs carry an orange triangle, and the portal asks first. "
                      "All of them are software-only and can be undone.")
-            self.move(self.at(board, 0.5, 0.3))
-            self.show_tip(board)                    # its tip says what it changes, under "Changes the board"
+            self.move(self.at(board, 0.26, 0.78))   # under its mark: its tip would reach under the caption
             self.hold(5)
-            self.hide_tip()
 
         self.say("")
         for index, category in enumerate(w.big.categories[1:], 1):
@@ -354,8 +372,7 @@ class Tour(Recorder):
         self.move(self.at(w.settings_button), 0.6)
         self.click(w.toggle_settings)
         self.hold(0.6)
-        self.say("Four themes: Gunmetal, Gunmetal Waves, Silver and Warm. Each app takes the theme the next time it "
-                 "starts.")
+        self.say("Four themes: Gunmetal, Gunmetal Waves, Silver and Warm.")
         self.move(self.at(w.theme_pill))
         self.click(w._next_theme)                   # Gunmetal Waves: its waves move behind the view
         self.hold(4)
@@ -417,7 +434,8 @@ class Tour(Recorder):
         pointer, self.pointer = self.pointer, (-100, -100)
         w.big.focus_first()
         self.pump()
-        self.say("The d-pad, the joystick or the arrow keys move the focus; A or Enter opens the app, X its menu, Y updates.")
+        self.say("The d-pad, the joystick or the arrow keys move the focus. A or Enter opens the app. "
+                 "X opens its menu, and Y updates it.")
         self.hold(1.2)
         for direction in ("right", "right", "right", "right", "left", "left"):     # the top row: above the captions
             self.press(lambda: w.big.move_focus(direction))
@@ -863,7 +881,8 @@ def main() -> int:
             code = wiki_copy(out)
             if code == 0:
                 write_stamp()
-                print(WIKI_VIDEO.relative_to(SUITE).as_posix(), WIKI_POSTER.relative_to(SUITE).as_posix())
+                print(f"Written in the checkout {SUITE.name}:", WIKI_VIDEO.relative_to(SUITE).as_posix(), "and",
+                      WIKI_POSTER.relative_to(SUITE).as_posix())
     if code:
         print(f"ffmpeg failed ({code})")
     elif not args.wiki_only:                        # with --wiki-only, the wiki's files above are the output
