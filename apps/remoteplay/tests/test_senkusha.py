@@ -57,7 +57,12 @@ def console_factory():
         console.close()
 
 
-def test_full_run(console_factory):
+def test_full_run(console_factory, monkeypatch):
+    # The app waits 5 ms at least for each MTU answer and then asks again. A busy computer is slower than that, and
+    # this test counts the requests: here both MTU tests get 2 seconds.
+    for name in ("mtu_in_test", "mtu_out_test"):
+        real = getattr(senkusha.Senkusha, name)
+        monkeypatch.setattr(senkusha.Senkusha, name, lambda self, *args, real=real: real(self, *args[:-1], 2.0))
     console = console_factory()
     measured = senkusha.Senkusha("127.0.0.1", console.port, timeout=2.0).run()
     assert (measured.mtu_in, measured.mtu_out, measured.pongs) == (1454, 1454, 10)

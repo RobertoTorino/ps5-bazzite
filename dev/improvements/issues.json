@@ -380,7 +380,8 @@
    "issues": [
     {
      "id": 1,
-     "text": "The webcam app does not work in bazzite-console, it just does not show any picture."
+     "text": "The webcam app does not work in bazzite-console, it just does not show any picture.",
+     "note": "Owner, 21-12-2026: the app still gives no picture on the PS5. Priority 1 of the list."
     },
     {
      "id": 69,
@@ -712,11 +713,13 @@
    "issues": [
     {
      "id": 3,
-     "text": "App to test the ui tester app like a user would use it."
+     "text": "App to test the ui tester app like a user would use it.",
+     "note": "Owner, 21-12-2026: a development app that tests the interface as a user would use it. Priority 5 of the list. See ticket 31."
     },
     {
      "id": 4,
-     "text": "A tool to write the release notes in CHANGELOG.md and set the date time correctly there. View and edit the CHANGELOG.md. Check the file and fix it if it is incorrect."
+     "text": "A tool to write the release notes in CHANGELOG.md and set the date time correctly there. View and edit the CHANGELOG.md. Check the file and fix it if it is incorrect.",
+     "note": "Owner, 21-12-2026: asked for again. Priority 4 of the list."
     },
     {
      "id": 79,
