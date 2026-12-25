@@ -3,7 +3,7 @@
 
 APP_NAME = "PS5 Bluetooth Manager"
 APP_ID = "ps5-bluetooth"
-__version__ = "2.1.0"
+__version__ = "2.2.0"
 
 from pathlib import Path
 

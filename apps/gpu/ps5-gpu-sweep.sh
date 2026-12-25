@@ -55,7 +55,7 @@
 set -u
 if (( BASH_VERSINFO[0] < 4 )); then echo "This script needs bash 4 or newer." >&2; exit 1; fi
 
-VERSION="2.1.0"
+VERSION="2.2.0"
 STRESS_SECS="" ROUNDS_OPT="" MODE=run SWEEP="" PER_BOOT=0 ONLY=""
 MAX_FREQ_OPT="" MIN_VOLT_OPT="" OC_VOLT_OPT="" FREQ_STEP_OPT="" VOLT_STEP_OPT=""
 

@@ -1,3 +1,7 @@
+Changelog: 25-12-2026 21:37:14
+
+Release 3.2.0.
+
 Changelog: 21-12-2026 19:21:25
 
 Fixed. The test of a full network test no longer fails on a slow computer. The app waits 5 ms at least for an MTU answer

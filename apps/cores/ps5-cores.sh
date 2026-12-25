@@ -49,7 +49,7 @@
 set -u
 if (( BASH_VERSINFO[0] < 4 )); then echo "bash 4 or newer is needed." >&2; exit 1; fi
 
-VERSION="4.1.0"
+VERSION="4.2.0"
 STRESS_SECS="" ROUNDS_OPT="" MODE=run ONLY=""
 LOAD_TOOL_OPT="" MPRIME_BIN_OPT="" RAS_OPT=""
 LOAD_TOOL=stress-ng MPRIME_BIN="" STRESS_BIN="" RAS=0 MPRIME_DIR=""

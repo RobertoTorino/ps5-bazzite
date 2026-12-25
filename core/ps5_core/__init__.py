@@ -2,7 +2,7 @@
 """Code shared by the PS5 Bazzite apps: look (theme, widgets), bootstrap (app, settings), help shell and
 the update-check mechanism. Each app passes its constants in as an AppInfo; nothing here imports an app."""
 
-__version__ = "6.1.0"
+__version__ = "6.2.0"
 
 from .appinfo import SUITE_MANUAL_URL, SUITE_REPO_URL, AppInfo
 from .text import fill, fmt, plain_tooltip, window_title
