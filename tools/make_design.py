@@ -634,7 +634,8 @@ Gunmetal, Gunmetal Waves, Silver and Warm.
     out.append("## The development apps\n\nNexus's design, in the windows of the apps in `dev/`.\n")
     out.append(section("Nexus Release Tool", "The release tool's window takes Nexus's colors as a theme for core's "
                        "widgets. It sets them with `create_app(theme=NEXUS)`. Its style is in "
-                       "`dev/nrt/nexus_release_tool/style.py`. Its states are the apps' state family.",
+                       "`dev/nrt/nexus_release_tool/style.py`. Its states are the apps' state family. The pill of the step "
+                       "that runs now is dark blue `#2f5d7c` all over, with white text.",
                        NEXUS_APP_TEXT, NEXUS_APP_BLOCKS))
     out.append(section("Nexus Dashboard for PS5", DASHBOARD, [], []))
     out.append("## The apps' own colors\n\nThese colors come on top of the theme. They are in each app's "

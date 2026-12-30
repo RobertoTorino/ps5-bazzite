@@ -76,7 +76,9 @@ The left edge of a pill says where its step stands:
 - The step you do now has an orange edge, and its pill is lit.
 - A step that is done has a green edge.
 - A step that failed has a red edge.
-- While a pill's command runs, its step has a teal edge.
+- The step that runs now is blue all over, one at a time. It can run here or on GitHub.
+- While GitHub makes the release, **Start release** is the blue one.
+- A step that waits for you is not blue. Finished stays gray until it turns green.
 
 Hover over a pill to read its step's line. The line says what there is to do. While a command runs, the line says
 what runs. For example, **Push them** first runs CI's jobs of what you changed here, then pushes. The step is done

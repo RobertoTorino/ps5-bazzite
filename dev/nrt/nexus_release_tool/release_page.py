@@ -43,6 +43,8 @@ SEMVER_TIP = ("An entry that starts with Breaking. makes a major release. Added.
               "patch. With auto, Start works out the version when it writes the release.")
 # The edge of a step's pills, by where the step stands
 EDGES = {"done": GREEN, "now": ORANGE, "failed": RED, "later": GREY, "running": TEAL}
+RUNS = "#2f5d7c"                       # dark blue: the whole pill of the step that runs now (owner, 30-12-2026; a
+                                       # light blue hurt the eyes)
 # The line of the step to do while a command runs (owner, 05-11-2026: Push stayed lit during its two minutes, which
 # read as "push again"): what runs, and that its output is on the Commands tab.
 RUNNING = {
@@ -69,29 +71,41 @@ def pill_number(place: int) -> int:
     return place if place < 13 else place + 1
 
 
-class StepBox(MetricBox):
+class Filled:
+    """A pill that can have one color all over: the step that runs now, and Finished."""
+    filled = ""                                 # the color of the whole pill, "" for its own surface
+
+    def paint(self, edge: str, fill: str = "") -> None:
+        """The pill with *edge*, or *fill* all over."""
+        self.filled = fill
+        self.set_colour(fill or edge)
+
+    def set_colour(self, colour: str) -> None:
+        super().set_colour(colour)
+        if self.filled:
+            self.setStyleSheet(self.styleSheet() + f"QFrame {{ background:{self.filled}; }}"
+                               f"QLabel, #pill QLabel:disabled {{ background:transparent; color:white; }}")
+
+
+class StepPill(Filled, ActionPill):
+    """A step to press."""
+
+
+class StepBox(Filled, MetricBox):
     """A step with nothing to press, among the steps' pills: a pill's look, without its click, its hover edge and
     its place in the keyboard's order. Off, its text is muted as a pill's."""
 
     def __init__(self, text: str, caption: str, tooltip: str = ""):
-        self.filled = ""                        # the color the whole box has, "" for a pill's own surface
         super().__init__(caption)
         self.set_value(text, tooltip)
-
-    def fill(self, colour: str) -> None:
-        """The whole box in *colour* with white text, "" for its own surface again."""
-        if colour != self.filled:
-            self.filled = colour
-            self.set_colour(colour or GREY)
 
     def text(self) -> str:
         return self.value.text()
 
     def set_colour(self, colour: str) -> None:
         super().set_colour(colour)
-        fill = (f"QFrame {{ background:{self.filled}; }} QLabel {{ background:transparent; color:white; }}"
-                if self.filled else "")
-        self.setStyleSheet(self.styleSheet() + fill + f"QLabel:disabled {{ color:{muted(current_theme())}; }}")
+        if not self.filled:
+            self.setStyleSheet(self.styleSheet() + f"QLabel:disabled {{ color:{muted(current_theme())}; }}")
 
 
 def small_banner() -> tuple[QFrame, QLabel]:
@@ -173,7 +187,7 @@ class ReleasePage(QWidget):
         header.setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
         header.setSectionResizeMode(len(COLUMNS) - 1, QHeaderView.ResizeMode.Stretch)
         for place, (attribute, _steps, name, caption, tip) in enumerate(PILLS, 1):
-            kind = StepBox if attribute in WAITS else ActionPill
+            kind = StepBox if attribute in WAITS else StepPill
             setattr(self, attribute, kind(f"{pill_number(place)}. {name}", caption, tip))
         self.pull_button.clicked.connect(self.pull)
         self.commit_button.clicked.connect(self.commit)
@@ -287,7 +301,8 @@ class ReleasePage(QWidget):
             "anymore. No pill is number 13.<br>"
             "<b>15.</b> Pull brings in the pin commit. This is the last step.<br>"
             "The edge of a pill says where its step stands. Orange is the step to do now. Green is done. Red "
-            "failed. Teal runs. Hover over a pill to read what it does and what there is to do. Only a lit pill "
+            "failed. A pill that is blue all over runs now. Hover over a pill to read what it "
+            "does and what there is to do. Only a lit pill "
             "does anything, so you never need a command or another tab. The new release starts by itself when CI "
             "passes while this window is open. The box under the pills shows GitHub's runs on "
             "the newest push, each with its jobs.", "What the release tab does")
@@ -577,6 +592,7 @@ class ReleasePage(QWidget):
         self.states = states
         # The release is out and nothing at all runs on GitHub
         through = states["ready"] == "done" and facts.run is not None and not facts.building and window.build.quiet()
+        working = self.working(now, facts)
         titles = {}
         for key, title, what in flow.STEPS:
             titles[key] = title
@@ -587,9 +603,10 @@ class ReleasePage(QWidget):
                 state = "later"                 # the wait is the CI passes box's; this pill's turn is a failure
             if pill is self.finished_box:       # done with Finishing, never the step to do itself
                 state = "done" if through else "later"
-            if self.edges.get(pill) != EDGES[state]:
+            fill = RUNS if pill is working else GREEN if pill is self.finished_box and through else ""
+            if self.edges.get(pill) != EDGES[state] or pill.filled != fill:
                 self.edges[pill] = EDGES[state]
-                pill.set_colour(EDGES[state])
+                pill.paint(EDGES[state], fill)
             pill.setToolTip("\n\n".join([*(f"{titles[key]}: {self.lines[key]}" for key in keys), tip]))
         reasons = flow.ready(window.root, window.base()) if self.picks and not facts.unpushed else []
         self.why_not.setText("Nothing to release: no app changed since its last release." if not self.picks and not now
@@ -608,7 +625,9 @@ class ReleasePage(QWidget):
                                     if now == "ci" else "CI passed" if facts.ci == "passed" else "Nothing to press")
         self.rerun_ci_button.setEnabled(idle and now == "ci" and facts.ci == "failed" and bool(self.rerunnable()))
         # A pill keeps its name. What it does now is its caption (owner, 11-12-2026: the pills' names).
-        self.start_button.caption.setText("Push and start" if facts.unpushed else "After CI passes")
+        going = working is self.start_button and now == "run"
+        self.start_button.caption.setText("The release is running" if going else
+                                          "Push and start" if facts.unpushed else "After CI passes")
         self.start_button.setEnabled(idle and now == "start" and not self.video_reason
                                      and (bool(facts.unpushed) or not reasons))
         self.record_button.setEnabled(idle)
@@ -628,7 +647,6 @@ class ReleasePage(QWidget):
         self.ready_box.caption.setText(f"Waiting for {runs} run{'s' if runs != 1 else ''}" if now == "ready" else
                                        "Nothing to press")
         self.finished_box.setEnabled(through)
-        self.finished_box.fill(GREEN if through else "")
         self.finished_box.caption.setText("All runs finished" if through else "Nothing to press")
         # CI passed on the commit this window waited for: Start new release follows by itself (owner, 20-11-2026),
         # once nothing holds it (a command that runs, the portal video, a tree not ready). After the steps are
@@ -641,6 +659,32 @@ class ReleasePage(QWidget):
                 and flow.autostart(facts, self.ci_waited, self.head):
             self.ci_waited = ""
             QTimer.singleShot(0, self.auto_start)
+
+    def working(self, now: str, facts: flow.Facts) -> QWidget | None:
+        """The pill of the step that runs now: its command here, or GitHub at work on it. None while the release waits
+        for the owner, and for a command that is no step, such as one typed on the Commands tab."""
+        command = self.release_window.commands.running if self.release_window.commands.is_running() else ""
+        if command:
+            if command.startswith(flow.PUBLISH):
+                return self.publish_button
+            if command.startswith("gh run cancel "):
+                return self.stop_button
+            if command.startswith("gh run rerun "):
+                return self.rerun_ci_button if now == "ci" else self.resume_button
+            if command == rp.pull_command():
+                return self.finish_button if now == "finish" else self.pull_button
+            if command == rp.push_command():
+                return self.push_button
+            if command == flow.restart_command():
+                return self.resume_button
+            if command.endswith(flow.push_and_start_command()):
+                return self.start_button
+            return self.commit_button if "git commit" in command else None
+        if now == "ci":
+            return self.ci_box if facts.ci != "failed" else None
+        if now == "run":                        # GitHub makes the release. Stop run would read as if it stops
+            return self.start_button if facts.run is not None and not facts.run.done else None
+        return self.ready_box if now == "ready" else None
 
     def autostart_on(self) -> bool:
         """Start new release follows CI by itself unless NRT's settings say release/autostart=false."""

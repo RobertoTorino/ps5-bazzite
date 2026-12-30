@@ -1101,7 +1101,7 @@ def test_the_steps_are_numbered_pills(release_window, monkeypatch):
         "15. Pull"]
     assert [release_page.pill_number(place) for place in (1, 12, 13, 14)] == [1, 12, 14, 15]
     boxes = (page.ci_box, page.ready_box, page.finished_box)
-    assert all(type(pill).__name__ == "ActionPill" for pill in page.pills if pill not in boxes)
+    assert all(type(pill).__name__ == "StepPill" for pill in page.pills if pill not in boxes)
     assert all(type(box).__name__ == "StepBox" and not hasattr(box, "clicked") for box in boxes)
     grid = page.findChild(QGridLayout)
     assert grid.rowCount() == 3 and grid.columnCount() == release_page.PILLS_A_ROW == 5
@@ -1117,7 +1117,8 @@ def test_the_steps_are_numbered_pills(release_window, monkeypatch):
     monkeypatch.setattr(w.build, "runs", [_run(head, "ci.yml", "CI", status="in_progress", conclusion="")])
     monkeypatch.setattr(w.build, "source", object())
     page.show_state()
-    assert flow.current_step(page.facts) == "ci" and page.ci_box.isEnabled() and ORANGE in page.ci_box.styleSheet()
+    assert flow.current_step(page.facts) == "ci" and page.ci_box.isEnabled()
+    assert page.ci_box.filled == release_page.RUNS
     assert page.ci_box.caption.text() == "CI is running" and page.ci_box.toolTip().startswith("CI passes: CI is running")
     assert ORANGE not in page.rerun_ci_button.styleSheet() and not page.rerun_ci_button.isEnabled()
     monkeypatch.setattr(w.build, "runs", [_run(head, "ci.yml", "CI", conclusion="failure")])
@@ -1302,10 +1303,10 @@ def test_the_last_step_waits_until_github_runs_nothing_more(release_window, monk
     monkeypatch.setattr(w.build, "runs", [wiki, release])
     page.show_state()
     assert flow.current_step(page.facts) == "ready" and page.states["ready"] == "now"
-    # Finishing is a box with nothing to press: lit, with an orange edge, while it is the step. Finished is not
+    # Finishing is a box with nothing to press: blue all over while it is the step. Finished is not
     # done while anything runs (owner, 15-12-2026)
     assert page.ready_box.toolTip().startswith("Finishing: GitHub still runs Wiki on main.")
-    assert page.ready_box.isEnabled() and ORANGE in page.ready_box.styleSheet()
+    assert page.ready_box.isEnabled() and page.ready_box.filled == release_page.RUNS
     assert page.ready_box.caption.text() == "Waiting for 1 run"
     assert not page.finished_box.isEnabled() and page.finished_box.caption.text() == "Nothing to press"
     assert page.edges[page.finished_box] == release_page.EDGES["later"] and page.finished_box.filled == ""
@@ -1332,3 +1333,44 @@ def test_the_last_step_waits_until_github_runs_nothing_more(release_window, monk
         "The release is out and pulled in. Ready."
     assert page.finished_box.isEnabled()
     assert flow.still_running([wiki, wiki, release]) == ("Wiki on main",)
+
+
+def test_the_step_that_runs_is_blue_all_over(release_window, monkeypatch):
+    """Owner, 30-12-2026: the whole pill of the step that runs now is blue, one at a time, until Finished,
+    which stays gray and then green. A step that waits for the owner is not."""
+    from nexus_release_tool.release_page import RUNS
+    w = release_window
+    page, head = w.release_page, sh(w.root, "rev-parse", "HEAD").strip()
+    monkeypatch.setattr(w.build, "source", object())
+    running = [""]
+    monkeypatch.setattr(w.commands, "is_running", lambda: bool(running[0]))
+
+    def blue(step: str = "", command: str = "", **facts) -> list[str]:
+        running[0] = command
+        monkeypatch.setattr(w.commands, "running", command)
+        monkeypatch.setattr(flow, "current_step", lambda _facts: step)
+        monkeypatch.setattr(page, "read_facts", lambda: flow.Facts(**facts))
+        page.show_state()
+        assert page.finished_box.filled != RUNS
+        for pill in page.pills:
+            assert (f"background:{RUNS}" in pill.styleSheet()) == (pill.filled == RUNS)
+        return [pill.text() for pill in page.pills if pill.filled == RUNS]
+    going = _run(head, status="in_progress", conclusion="")
+    assert blue("pull") == blue("commit", dirty=True) == blue("start") == []            # these wait for a press
+    assert blue("pull", rp.pull_command(), behind=1) == ["1. Git pull"]
+    assert blue("commit", flow.commit_work_command(w.root, "see changelog", "HEAD", "python3")) == ["2. Commit"]
+    assert blue("push", rp.push_command()) == ["3. Push"]
+    assert blue("ci", ci="building") == ["4. CI passes"] and blue("ci", ci="failed") == []
+    assert blue("ci", flow.rerun_ci_command([going]), ci="failed") == ["5. Run CI again"]
+    assert blue("start", flow.start_command("Release x")) == ["6. Start release"]
+    assert blue("run", run=going) == ["6. Start release"]                               # GitHub makes it
+    assert page.start_button.caption.text() == "The release is running" and page.stop_button.isEnabled()
+    assert blue("run", flow.stop_command(going), run=going) == ["7. Stop run"]
+    failed = _run(head, conclusion="failure")
+    assert blue("run", run=failed) == [] and blue("run", flow.resume_command(failed), run=failed) == ["8. Resume run"]
+    assert blue("test", run=_run(head)) == []                                           # the owner tests
+    assert blue("test", flow.publish_command("ps5-portal-v1.1.0"), run=_run(head)) == ["10. Publish"]
+    assert blue("ready", run=_run(head), building=("Wiki on main",)) == ["12. Finishing"]
+    assert blue("finish", rp.pull_command(), run=_run(head)) == ["15. Pull"]
+    assert blue("commit", "git status", dirty=True) == []                               # no step of the release
+    assert blue("", run=_run(head)) == []

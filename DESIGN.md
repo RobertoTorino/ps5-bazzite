@@ -384,7 +384,7 @@ Nexus's design, in the windows of the apps in `dev/`.
 
 ### Nexus Release Tool
 
-The release tool's window takes Nexus's colors as a theme for core's widgets. It sets them with `create_app(theme=NEXUS)`. Its style is in `dev/nrt/nexus_release_tool/style.py`. Its states are the apps' state family.
+The release tool's window takes Nexus's colors as a theme for core's widgets. It sets them with `create_app(theme=NEXUS)`. Its style is in `dev/nrt/nexus_release_tool/style.py`. Its states are the apps' state family. The pill of the step that runs now is dark blue `#2f5d7c` all over, with white text.
 
 Text colors:
 

@@ -1,3 +1,7 @@
+Changelog: 30-12-2026 21:08:16
+
+Added. The whole pill of the step that runs now is blue, one at a time, here or on GitHub. While GitHub makes the release, Start release is blue and says The release is running. Finished stays gray and then green.
+
 Changelog: 30-12-2026 20:33:40
 
 Fixed. Finished is gray as long as anything runs on GitHub, for a minute after Publish, and while GitHub does not answer. It turns green all over when the release is out and nothing runs anymore, as in bc250-windows.
