@@ -130,8 +130,8 @@ so after a release that folder is `docs/videos` in the checkout.
 - **Portal video tour** records the portal's tour, about five minutes: `ps5-portal-tour-v<portal version>.mp4`.
   The dialog checks **A voice reads the captions out, with Nexus TTS's speech engine** at first. Uncheck it for a
   tour without the voice.
-  Check **Also write the copy on the wiki's Portal Tour page** to write `docs/videos/portal-tour.mp4` and its poster
-  in the checkout too, for you to review and commit.
+  **Also write the copy on the wiki's Portal Tour page** is checked too. It writes `docs/videos/portal-tour.mp4` and
+  its poster in the checkout, for you to review and commit. Uncheck it for a video that is not for the wiki.
 - **Apps video tour** lists every app of the suite. Check the apps (**All**, **None**), set the **Length** (40
   seconds by default) and choose **Record**: each tour takes a few seconds,
   `ps5-<app>-tour-v<version>.mp4`. Double-click an app to play its video. What an app reads from the board is

@@ -365,6 +365,7 @@ class PortalTourDialog(TourDialog):
         self.voice.setToolTip("Set up the speech engine once in Nexus TTS. Without the voice the tour is shorter and "
                               "the music plays at full volume.")
         self.wiki = QCheckBox("Also write the copy on the wiki's Portal Tour page (docs/videos/portal-tour.mp4)")
+        self.wiki.setChecked(True)                      # the release's check looks at that copy (owner, 27-12-2026)
         self.options.addWidget(self.music)
         self.options.addWidget(self.voice)
         self.options.addWidget(self.wiki)
@@ -387,8 +388,13 @@ class PortalTourDialog(TourDialog):
         return next(iter(portal_videos(self.checkout)), None)
 
     def finished_all(self) -> None:
-        if self.made and self.wiki.isChecked():
+        if not self.made:
+            return
+        if self.wiki.isChecked():
             self.output.appendPlainText("The wiki's copy is changed in the checkout; review and commit it there.")
+        else:
+            self.output.appendPlainText("The wiki still has its old copy. When the portal changed, the release's check "
+                                        "asks for a new one: record again with the wiki's copy checked.")
 
 
 class AppsTourDialog(TourDialog):

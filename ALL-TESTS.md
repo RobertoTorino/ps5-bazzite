@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-3832 test functions (4202 cases counting the parametrized ones) in 43 test folders, and 44 installer tests.
+3833 test functions (4203 cases counting the parametrized ones) in 43 test folders, and 44 installer tests.
 
 ## Summary
 
@@ -39,7 +39,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/webcam](#appswebcam) | 12 | 114 | 2.5 s |
 | [apps/xenia](#appsxenia) | 9 | 90 | 4.2 s |
 | [core](#core) | 36 | 286 | 3.5 s |
-| [dev/dash](#devdash) | 6 | 49 | 2.3 s |
+| [dev/dash](#devdash) | 6 | 50 | 2.3 s |
 | [dev/deps](#devdeps) | 7 | 139 | 2.1 s |
 | [dev/flight](#devflight) | 3 | 22 |  |
 | [dev/garbage](#devgarbage) | 1 | 11 |  |
@@ -53,7 +53,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/website](#devwebsite) | 2 | 32 |  |
 | [portal](#portal) | 22 | 285 | 30.2 s |
 | [tools](#tools) | 48 | 278 | 10.2 s |
-| **All** | | **3832** | **153 s** |
+| **All** | | **3833** | **153 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a container, Python 3.12 and the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the shell checks (shellcheck), the native build (FFmpeg) and the wiki. A push runs the jobs of what it changed, not all of them.
 
@@ -2966,7 +2966,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## dev/dash
 
-49 tests in 6 files, 2.3 s in a local run.
+50 tests in 6 files, 2.3 s in a local run.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3016,7 +3016,8 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_tours.py` | `test_the_apps_dialog_records_the_ticked_apps_one_after_another` |  |  | The apps dialog records the ticked apps one after another. |
 | `test_tours.py` | `test_a_failed_run_is_named_and_the_next_one_still_runs` |  | 0.1 s | A failed run is named and the next one still runs. |
 | `test_tours.py` | `test_stop_ends_the_recording_and_what_it_started` |  |  | Stop ends the recording and what it started. |
-| `test_tours.py` | `test_the_portal_dialog_records_into_videos_with_the_wiki_copy_when_asked` |  |  | The portal dialog records into videos with the wiki copy when asked. |
+| `test_tours.py` | `test_the_portal_dialog_records_into_videos_with_the_wiki_copy` |  |  | The portal dialog records into videos with the wiki copy. |
+| `test_tours.py` | `test_the_portal_dialog_says_that_the_wiki_keeps_its_old_copy` |  |  | The portal dialog says that the wiki keeps its old copy. |
 | `test_tours.py` | `test_the_portal_dialog_opens_the_newest_video_and_its_folder` |  |  | Play and Open folder work without a recording in this window (owner, 16-12-2026): Nexus Release Tool records only the wiki's copy, in the checkout, and the Videos folder stays empty. |
 | `test_tours.py` | `test_a_checkout_without_the_tour_scripts_gets_the_dialog_greyed_out` |  |  | Without record-tour.sh the dialog says so and records nothing. |
 

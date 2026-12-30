@@ -177,13 +177,13 @@ def test_stop_ends_the_recording_and_what_it_started(qapp, tmp_path, videos):
     dialog.close()
 
 
-def test_the_portal_dialog_records_into_videos_with_the_wiki_copy_when_asked(qapp, tmp_path, videos):
+def test_the_portal_dialog_records_into_videos_with_the_wiki_copy(qapp, tmp_path, videos):
     played = []
     dialog = PortalTourDialog(checkout(tmp_path), played.append)
     dialog.music.setChecked(False)
     assert dialog.voice.isChecked()                     # the tour has the voice unless you uncheck it
     dialog.voice.setChecked(False)
-    dialog.wiki.setChecked(True)
+    assert dialog.wiki.isChecked()                      # else the wiki keeps its old video (owner, 27-12-2026)
 
     dialog.record()
     wait(dialog)
@@ -191,8 +191,19 @@ def test_the_portal_dialog_records_into_videos_with_the_wiki_copy_when_asked(qap
     assert dialog.made == [videos / "ps5-portal-tour-v6.4.0.mp4"]
     assert "--no-music --no-voice --wiki" in dialog.output.toPlainText()
     assert "wiki's copy is changed in the checkout" in dialog.output.toPlainText()
+    assert "old copy" not in dialog.output.toPlainText()
     dialog.play_button.click()
     assert played == [videos / "ps5-portal-tour-v6.4.0.mp4"]
+    dialog.close()
+
+
+def test_the_portal_dialog_says_that_the_wiki_keeps_its_old_copy(qapp, tmp_path, videos):
+    dialog = PortalTourDialog(checkout(tmp_path))
+    dialog.wiki.setChecked(False)
+    dialog.record()
+    wait(dialog)
+    assert dialog.made and "--wiki" not in dialog.output.toPlainText()
+    assert "The wiki still has its old copy" in dialog.output.toPlainText()
     dialog.close()
 
 
