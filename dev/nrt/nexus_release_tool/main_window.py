@@ -287,6 +287,7 @@ def desktop_notify(summary: str, body: str) -> bool:
 BUILD_BUSY_MS = 15_000                  # how often to look while a build runs (30 s until 17-11-2026)
 BUILD_IDLE_MS = 300_000                 # and otherwise (unchanged answers do not count against GitHub's limit)
 BUILD_SOON_MS = 10_000                  # while a pushed HEAD has no run yet: GitHub starts its CI seconds after a push
+EXPECT_S = 60                           # after Publish: GitHub starts its last runs, such as the wiki's, moments later
 BUILD_LOOK = {"running": (BLUE, "Building"), "passed": (GREEN, "Passed"), "failed": (RED, "Failed"),
               "": (GREY, "No builds")}
 
@@ -306,6 +307,8 @@ class BuildIndicator(Pill):
         self.head = ""                          # the checkout's HEAD at the last look
         self.runs: list[rp.BuildRun] = []
         self.seen: dict[str, rp.BuildRun] = {}
+        self.known = True                       # GitHub answered the last look
+        self.expected = 0.0                     # until when new runs may still come (expect_runs), monotonic
         self.clicked.connect(self.open)
         self.checker = UpdateChecker(self)
         self.checker.finished.connect(self.checked)
@@ -333,6 +336,9 @@ class BuildIndicator(Pill):
             return exc
 
     def checked(self, result: object) -> None:
+        self.known = not isinstance(result, Exception)
+        if not self.known:
+            self.release_window.release_page.show_state()       # Finished is not green on an old answer
         if isinstance(result, rp.RateLimited):
             self.show_rate(result.rate)
             back = time.strftime("%H:%M", time.localtime(result.reset))
@@ -372,7 +378,18 @@ class BuildIndicator(Pill):
                 ticker.show_local("")
         ticker.show_runs(latest, self.signed_in)
         running = any(not r.done for r in self.runs)
-        self.timer.start(BUILD_SOON_MS if self.awaiting_head() else BUILD_BUSY_MS if running else BUILD_IDLE_MS)
+        self.timer.start(BUILD_SOON_MS if self.awaiting_head() else BUILD_BUSY_MS if running else
+                         BUILD_SOON_MS if time.monotonic() < self.expected else BUILD_IDLE_MS)
+
+    def expect_runs(self) -> None:
+        """GitHub is about to start runs: look again soon, and nothing is quiet until EXPECT_S passed."""
+        self.expected = time.monotonic() + EXPECT_S
+
+    def quiet(self) -> bool:
+        """Nothing runs on GitHub, as far as the last look knows, and nothing is about to: Finished turns green only
+        then (owner, 28-12-2026). Not known, as offline, is not quiet."""
+        return (self.known and all(r.done for r in self.runs)
+                and time.monotonic() >= self.expected and not self.awaiting_head())
 
     def awaiting_head(self) -> bool:
         """HEAD is pushed and GitHub has no run of it yet (owner, 05-11-2026: CI ran on GitHub while the CI passes
@@ -473,7 +490,7 @@ class WorkflowTicker(QFrame):
     every job with the step it is at (plan.ticker_details). Signed in with gh it reads the jobs of every run that runs every 10 seconds, and of a run
     that failed once (unchanged answers do not count against GitHub's limit); without a token, the 60 requests an
     hour are the build pill's, so it shows the runs only. The text can be selected and copied, and a click opens nothing (owner, 15-12-2026: a
-    click opened GitHub, so the text could not be copied). Open run is the way to GitHub.
+    click opened GitHub, so the text could not be copied). The GitHub build pill is the way to GitHub.
     While a run shown has failed, Run again starts its failed jobs again (gh run rerun --failed; owner, 06-11-2026).
     Hidden until GitHub shows a run. A line wraps to as many lines as it needs, never wider than the window
     (owner, 01-11-2026: cut off at one line, the end was not visible). More lines than the box is high scroll inside

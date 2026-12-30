@@ -551,7 +551,7 @@ PORTAL_DESIGN = "portal/ps5_portal/design.py"     # the portal's sizes and fonts
 # Nexus Dashboard: the portal's Big Picture layout in Nexus's colors (owner, 11-12-2026)
 DASHBOARD = """The dashboard has the portal's Big Picture layout in Nexus's colors. It opens fullscreen. Its sizes are the portal's
 `design.py`, copied in `dev/dash/nexus_dashboard/bigview.py`. `dev/dash/tests/test_bigview.py` fails when the two
-differ. Its tiles are 244 x 294 px, higher than the portal's for the line under the name. The icon is 184 px. The title
+differ. Its tiles are 244 px wide, and as high as what the tiles of the tab show. The icon is 184 px. The title
 is 44 px. Minimize and close are the portal's 78 px symbols.
 
 - `#c0c0c0` Silver: the open tab's frame and the line under the header, where the portal has white.

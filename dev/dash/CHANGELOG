@@ -1,3 +1,8 @@
+Changelog: 30-12-2026 19:55:32
+
+Added. The new Nexus icon, the N in a hexagon without the word under it.
+Fixed. A tile is only as high as what it shows. The empty room under the names is gone, and the second row moved up. A name on two lines is no longer cut off at the bottom.
+
 Changelog: 27-12-2026 23:49:56
 
 Fixed. Portal video tour also writes the wiki's copy unless you uncheck it. Before, that option was off at first, so a new recording left the old video in the wiki and the release's check still failed. Without the option, the window says at the end that the wiki keeps its old copy.

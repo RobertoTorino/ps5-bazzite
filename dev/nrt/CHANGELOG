@@ -1,3 +1,12 @@
+Changelog: 30-12-2026 20:33:40
+
+Fixed. Finished is gray as long as anything runs on GitHub, for a minute after Publish, and while GitHub does not answer. It turns green all over when the release is out and nothing runs anymore, as in bc250-windows.
+Breaking. The pill Open run is gone. It was lit during a release, which looked finished. The GitHub build pill in the header opens the run.
+
+Changelog: 30-12-2026 20:04:09
+
+Fixed. Claude today reads Claude Code's transcripts a line at a time. It read each file whole, and a session of one gigabyte filled the memory. The system then closed the window, and the window hung at every look.
+
 Changelog: 16-12-2026 07:25:21
 
 Added. Commit deletes the logs of the commands before it runs, today's too. So the log holds the release you are making

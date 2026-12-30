@@ -49,7 +49,7 @@ override it. The portal's version says **auto**: it is worked out when the relea
 app releases need, and can be typed too.
 
 The release tab holds the release's steps as numbered pills, in rows of five. They are in the order you do them.
-No pill is number 13, so the last three are 14, 15 and 16:
+No pill is number 13, so the last two are 14 and 15:
 
 - **1.** Git pull
 - **2.** Commit
@@ -65,11 +65,11 @@ No pill is number 13, so the last three are 14, 15 and 16:
 - **12.** Finishing
 - **14.** Finished
 - **15.** Pull
-- **16.** Open run
 
 **CI passes**, **Finishing** and **Finished** are boxes with nothing to press. CI passes is lit while the release
-waits for GitHub's CI. Finishing is lit while the release waits for GitHub's last runs. Finished gets a green edge
-once every run has ended. It is lit when the release is out and pulled in and nothing is left to do.
+waits for GitHub's CI. Finishing is lit while the release waits for GitHub's last runs. Finished is gray as long
+as anything runs on GitHub. The whole box turns green when the release is out and nothing runs anymore. After Publish
+it stays gray for a minute, because GitHub starts its last runs a moment later.
 
 The left edge of a pill says where its step stands:
 
@@ -143,7 +143,7 @@ The numbered list below follows the release's ten steps. The step **CI passes** 
    first ([below](#the-releases-on-github)). The run builds the new app releases side by side and publishes them,
    writes their checksums into `apps.toml` in a commit *Pin ...* on top of yours, and builds the portal from that
    commit as a **draft**, with the pinned releases of the required apps (Board Test and PS5 Quickfix) bundled
-   in it, each checked against its pin: a draft has no tag yet, so no installed portal sees it. **Open run** shows the run on GitHub; a run that
+   in it, each checked against its pin: a draft has no tag yet, so no installed portal sees it. The **GitHub build** pill opens the run on GitHub; a run that
    ends badly gives a notification and lights **Resume run** (what is out already is skipped, the draft is made
    anew). **Stop run** stops a run that must not go on; stopping is safe until the portal is published. When the
    code must change for the run to pass (CI failed on the release commit, say), never start a new release: the
@@ -167,13 +167,13 @@ The numbered list below follows the release's ten steps. The step **CI passes** 
    stay at hand, for a Not OK pressed by mistake.
 9. **Finishing**: there is nothing to press. The box's caption counts the runs it waits
    for. Publish starts more runs on GitHub, the wiki and the runs on the
-   portal's tag. The step waits until they all finished and names the ones still running. **Finished** gets its
-   green edge after that. **Pull** of the next step stays off until then.
+   portal's tag. The step waits until they all finished and names the ones still running. **Finished** turns
+   green after that. **Pull** of the next step stays off until then.
 10. **Bring in the pin commit** (**Pull**): this is the last step. The *Pin ...* commit is on main, and Publish
     pulled it in already. So the step is mostly done by itself. It lights only when the commit is still missing here,
     for example after a release published outside the tool. It lights when GitHub runs nothing more. After the pull,
     its line reads *The release is out and pulled in. Ready.* Every pill then has a green edge, and
-    **Finished** is lit.
+    **Finished** is green all over.
 
 In the header, after its pills, three boxes say how long a release takes. They are **Previous release**, **Current
 release** and the **Deviation** between the two. A box writes a time short, such as *7m 03s*.
@@ -270,8 +270,8 @@ passed. A line wraps when it is longer than the box is wide, so its end is alway
 lines than the box is high, they scroll inside it.
 
 You can copy the text. Select it with the mouse and press Ctrl+C, or right-click it and choose **Copy**. While text
-is selected, the box does not refresh. Click in the text to end the selection. **Open run** opens the release run on
-GitHub.
+is selected, the box does not refresh. Click in the text to end the selection. The **GitHub build** pill in the
+header opens the run that is going or failed.
 
 While a run has failed, **Run again** at
 its right starts that run's failed jobs again on the same commit (`gh run rerun <id> --failed`, in the Commands

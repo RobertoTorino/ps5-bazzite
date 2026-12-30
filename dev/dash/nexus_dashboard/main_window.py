@@ -307,6 +307,10 @@ class MainWindow(QMainWindow):
                 one.takeAt(0)
         for i, found in enumerate(self.current_tiles()):
             grid.addWidget(found, i // columns, i % columns)
+        # One height for the tab, that of its tile that shows the most: no empty room under a short name
+        height = max((found.needed_height() for found in self.current_tiles()), default=0)
+        for found in self.current_tiles():
+            found.setFixedHeight(height)
 
     def eventFilter(self, watched, event) -> bool:  # noqa: N802 (Qt override)
         if event.type() == QEvent.Type.Resize and watched is self.tabs.currentWidget():

@@ -1239,31 +1239,32 @@ def claude_dir() -> Path:
 def read_claude_answers(folder: Path, since: float) -> list[tuple[float, str, dict]]:
     """Each answer of Claude since *since* in the transcripts under *folder*/projects (subagents' included), once:
     (time, model, usage). An answer of several parts repeats its usage on every part, so it counts by its ids.
-    Only files written since then are read; a line that is not an answer, or not JSON, is skipped."""
+    Only files written since then are read, a line at a time: a long session's transcript is over a gigabyte. A line
+    that is not an answer, or not JSON, is skipped."""
     seen: set[tuple[str, str]] = set()
     answers = []
     for path in (folder / "projects").rglob("*.jsonl"):
         try:
             if path.stat().st_mtime < since:
                 continue
-            lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+            with path.open("rb") as transcript:
+                for line in transcript:
+                    if b'"usage"' not in line:
+                        continue
+                    try:
+                        entry = json.loads(line)
+                        message = entry["message"]
+                        usage = message["usage"]
+                        at = datetime.datetime.fromisoformat(entry["timestamp"].replace("Z", "+00:00")).timestamp()
+                    except (ValueError, KeyError, TypeError, AttributeError):
+                        continue
+                    key = (str(message.get("id")), str(entry.get("requestId")))
+                    if entry.get("type") != "assistant" or not isinstance(usage, dict) or at < since or key in seen:
+                        continue
+                    seen.add(key)
+                    answers.append((at, str(message.get("model") or "unknown"), usage))
         except OSError:
             continue
-        for line in lines:
-            if '"usage"' not in line:
-                continue
-            try:
-                entry = json.loads(line)
-                message = entry["message"]
-                usage = message["usage"]
-                at = datetime.datetime.fromisoformat(entry["timestamp"].replace("Z", "+00:00")).timestamp()
-            except (ValueError, KeyError, TypeError, AttributeError):
-                continue
-            key = (str(message.get("id")), str(entry.get("requestId")))
-            if entry.get("type") != "assistant" or not isinstance(usage, dict) or at < since or key in seen:
-                continue
-            seen.add(key)
-            answers.append((at, str(message.get("model") or "unknown"), usage))
     return answers
 
 

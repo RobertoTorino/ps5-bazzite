@@ -709,6 +709,9 @@ def portal_version(root: Path, at: str = "") -> str:
     return (root / "portal" / "VERSION").read_text(encoding="utf-8").strip()
 
 
+PUBLISH = "gh release edit "            # how the Publish command starts
+
+
 def publish_command(tag: str) -> str:
     """The owner's yes after the device test: the draft becomes a release, which makes its tag (on the pin commit),
     and GitHub's Latest, so the releases page opens on the portal and not on an app. The new tag is fetched at once,
@@ -716,7 +719,7 @@ def publish_command(tag: str) -> str:
     GitHub's runs were read again, and was pressed twice), and main with it: the pin commit, which the workflow
     pushed with its token and so has no run of its own on main, is pulled in at once: Bring in the pin commit has
     nothing left to do then (owner, 15-12-2026)."""
-    return f"gh release edit {tag} --draft=false --latest && git fetch origin main tag {tag} && {rp.pull_command()}"
+    return f"{PUBLISH}{tag} --draft=false --latest && git fetch origin main tag {tag} && {rp.pull_command()}"
 
 
 def device_test_line(root: Path, tag: str) -> str:

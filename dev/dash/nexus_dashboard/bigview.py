@@ -46,19 +46,21 @@ TAB_PAD = (10, 26)              # around a tab's name: top and bottom, left and 
 TAB_RADIUS = 10                 # the corners of the open tab's frame
 TAB_EDGE = Size(2, 1)           # the frame of the open tab
 TAB_GAP = 6                     # between the tabs, not scaled
-TILE_W, TILE_H = 244, 294       # a tile, higher than the portal's for the line under the name
+TILE_W = 244                    # a tile; its height follows what the tiles of its tab show
 ICON_PX = 184                   # the icon on a tile
 GAP = 20                        # between the tiles
 TILE_RADIUS = 22                # the frame with the focus or under the mouse
 ICON_TOP = 18                   # the icon's distance from the tile's top
+TILE_BOTTOM = 14                # under the last line of a tile
 REINSTALL_BADGE = 36            # the circle on the icon: here the ! of an app that changes the board
 NAME_FONT = Size(22, 15)        # the name on its tile
-NAME_GAP, NAME_H = 12, 56       # the name under the icon: its distance from it and its room (two lines)
+NAME_GAP = 12                   # the name under the icon, one or two lines: its distance from the icon
 STATE_FONT = Size(15, 12)       # the line under the name: a local app's version
 STATE_H = 24                    # that line's height
 KEYS_FONT = Size(24, 16)        # the line at the bottom: what the keys and the buttons do
 
 # The dashboard's own
+NAME_FLAGS = int(Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop | Qt.TextFlag.TextWordWrap)
 OUTPUT_H = 170                  # what happened, under the tiles
 
 
@@ -184,7 +186,25 @@ class BigTile(QAbstractButton):
         self.update()
 
     def sizeHint(self) -> QSize:  # noqa: N802 (Qt override)
-        return QSize(round(TILE_W * self.scale), round(TILE_H * self.scale))
+        return QSize(round(TILE_W * self.scale), self.needed_height())
+
+    def _name_font(self) -> QFont:
+        font = QFont(self.font())
+        font.setPixelSize(NAME_FONT.at(self.scale))
+        font.setBold(True)
+        return font
+
+    def name_height(self) -> int:
+        """The name's room: one line, or two for a name too long for one."""
+        metrics, room = QFontMetrics(self._name_font()), round(TILE_W * self.scale) - 20
+        lines = metrics.boundingRect(QRect(0, 0, room, 0), NAME_FLAGS, self.text()).height()
+        return max(metrics.height(), min(lines, 2 * metrics.lineSpacing()))
+
+    def needed_height(self) -> int:
+        """What the tile shows at its scale: the icon, the name and the line under it, if any."""
+        s = self.scale
+        return (round(ICON_TOP * s) + round(ICON_PX * s) + round(NAME_GAP * s) + self.name_height()
+                + (round(STATE_H * s) if self.status else 0) + round(TILE_BOTTOM * s))
 
     def enterEvent(self, event) -> None:  # noqa: N802 (Qt override)
         super().enterEvent(event)
@@ -222,15 +242,11 @@ class BigTile(QAbstractButton):
             mark.setPixelSize(badge - 10)
             painter.setFont(mark)
             painter.drawText(corner, int(Qt.AlignmentFlag.AlignCenter), "!")
-        font = QFont(self.font())
-        font.setPixelSize(NAME_FONT.at(s))
-        font.setBold(True)
+        font = self._name_font()
         painter.setFont(font)
         painter.setPen(QColor(theme.text if self.isEnabled() else muted(theme)))
-        room = QRect(10, icon.bottom() + round(NAME_GAP * s), width - 20, round(NAME_H * s))
-        flags = int(Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop | Qt.TextFlag.TextWordWrap)
-        name = painter.boundingRect(room, flags, self.text()).intersected(room)
-        painter.drawText(room, flags, self.text())
+        name = QRect(10, icon.bottom() + round(NAME_GAP * s), width - 20, self.name_height())
+        painter.drawText(name, NAME_FLAGS, self.text())
         if self.status:
             small = QFont(font)
             small.setPixelSize(STATE_FONT.at(s))

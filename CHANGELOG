@@ -1,3 +1,7 @@
+Changelog: 30-12-2026 19:55:32
+
+Added. Every development app has the new Nexus icon, the N in a hexagon without the word under it.
+
 Changelog: 30-12-2026 19:27:13
 
 Added. GitHub searches the Python, the Rust, the C code and the workflows for security bugs with CodeQL (.github/workflows/codeql.yml), on a push to main, on a pull request and every Monday. .github/codeql/ says what it looks for and what comes from outside into our programs. It is free in a public repository and does not run in a private one. tools/tests/test_free_runners.py fails when a job runs on anything but a free runner of GitHub.

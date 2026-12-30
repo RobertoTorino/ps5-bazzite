@@ -178,3 +178,21 @@ def test_a_short_name_drops_what_the_icon_says():
     assert main_window.short_name("Nexus Website for PS5") == "Website"
     assert main_window.short_name("Nexus TTS") == "TTS"
     assert main_window.short_name("Portal video tour") == "Portal video tour"
+
+
+def test_a_tile_is_as_high_as_what_its_tab_shows(qapp):
+    window = MainWindow()
+    window.show()
+    for size in ((1920, 1080), (1536, 864), (1280, 720)):
+        window.resize(*size)
+        heights = []
+        for tab, tiles in ((0, window.tiles), (main_window.LOCAL_TAB, window.local_apps)):
+            window.tabs.setCurrentIndex(tab)
+            qapp.processEvents()
+            assert {tile.height() for tile in tiles} == {max(tile.needed_height() for tile in tiles)}
+            heights.append(tiles[0].height())
+        assert heights[0] < heights[1]          # one line under the icon; the other tab has two and a version
+        window.tabs.setCurrentIndex(0)
+        qapp.processEvents()
+        assert len({tile.name_height() for tile in window.tiles}) == 1          # every development app on one line
+    window.close()

@@ -1,3 +1,7 @@
+Changelog: 30-12-2026 19:55:32
+
+Fixed. The picture of the portal's Development tab shows the new Nexus icon.
+
 Changelog: 16-12-2026 07:14:55
 
 Added. python -m nexus_website --check says why the website is behind this checkout, a line each, and exits with 1. It

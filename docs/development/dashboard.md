@@ -41,7 +41,7 @@ ended.
 ## The window
 
 The dashboard opens fullscreen and looks like the portal. Its colors stay Nexus's teal and silver. The icons
-and the title have the portal's sizes. A tile is higher than the portal's, for the line under its name. A lower screen
+and the title have the portal's sizes. A tile is as high as what the tiles of its tab show. A lower screen
 shows the same view smaller, as the portal does.
 
 The header holds the name and the checkout's last commit with its time. It has no icon. A development app has no

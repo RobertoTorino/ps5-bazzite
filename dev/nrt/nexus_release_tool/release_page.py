@@ -20,8 +20,8 @@ import sys
 import time
 from typing import TYPE_CHECKING
 
-from PyQt6.QtCore import Qt, QTimer, QUrl
-from PyQt6.QtGui import QColor, QDesktopServices
+from PyQt6.QtCore import Qt, QTimer
+from PyQt6.QtGui import QColor
 from PyQt6.QtWidgets import (QComboBox, QFrame, QGridLayout, QHBoxLayout, QHeaderView, QLabel, QLineEdit, QMessageBox,
                              QPushButton, QSizePolicy, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 
@@ -59,13 +59,13 @@ RUNNING_ELSE = "A command runs. Its output is on the Commands tab. The steps go 
 REJECTED_KEY = "release/rejected"     # "<run url>|<portal tag>" of each Not OK, the newest 20
 DEFAULT_MESSAGE = "see changelog"      # every commit's message (owner, 11-12-2026: no field for it anymore)
 BANNER_H = 28                         # the video's and the website's banner (owner, 15-12-2026: half the size)
-PILLS_A_ROW = 5                       # the steps' pills: fifteen in three rows
+PILLS_A_ROW = 5                       # the steps' pills: fourteen in three rows
 WAITS = ("ci_box", "ready_box", "finished_box")     # the steps with nothing to press: a box, lit while it is the step
 
 
 def pill_number(place: int) -> int:
     """The number of the pill at *place*, from 1. No pill is number 13 (owner, 11-12-2026: an unlucky number), so
-    the thirteenth is 14, the fourteenth 15 and the fifteenth 16."""
+    the thirteenth is 14 and the fourteenth 15."""
     return place if place < 13 else place + 1
 
 
@@ -74,15 +74,24 @@ class StepBox(MetricBox):
     its place in the keyboard's order. Off, its text is muted as a pill's."""
 
     def __init__(self, text: str, caption: str, tooltip: str = ""):
+        self.filled = ""                        # the color the whole box has, "" for a pill's own surface
         super().__init__(caption)
         self.set_value(text, tooltip)
+
+    def fill(self, colour: str) -> None:
+        """The whole box in *colour* with white text, "" for its own surface again."""
+        if colour != self.filled:
+            self.filled = colour
+            self.set_colour(colour or GREY)
 
     def text(self) -> str:
         return self.value.text()
 
     def set_colour(self, colour: str) -> None:
         super().set_colour(colour)
-        self.setStyleSheet(self.styleSheet() + f"QLabel:disabled {{ color:{muted(current_theme())}; }}")
+        fill = (f"QFrame {{ background:{self.filled}; }} QLabel {{ background:transparent; color:white; }}"
+                if self.filled else "")
+        self.setStyleSheet(self.styleSheet() + fill + f"QLabel:disabled {{ color:{muted(current_theme())}; }}")
 
 
 def small_banner() -> tuple[QFrame, QLabel]:
@@ -138,13 +147,13 @@ PILLS = (
      "The device test passed. Publish the draft, which makes the portal tag. The portals offer it from then on"),
     ("reject_button", ("publish",), "Not OK", "The test failed", "The device test failed. The draft stays unpublished"),
     # Finishing while GitHub still runs the release's last runs, Finished once every one of them ended (owner,
-    # 15-12-2026: "Finished" was lit while things still ran)
+    # 15-12-2026: "Finished" was lit while things still ran). Green all over then, and gray as long as anything runs
+    # (owner, 28-12-2026: the last pill, Open run, was lit during a release, which looked finished; it is gone)
     ("ready_box", ("ready",), "Finishing", "Nothing to press",
      "Nothing to press. This step waits until GitHub runs nothing more. Finished follows it"),
     ("finished_box", (), "Finished", "Nothing to press",
-     "Nothing to press. Done when every run of the release on GitHub ended"),
+     "Nothing to press. It turns green when the release is out and nothing runs on GitHub anymore"),
     ("finish_button", ("finish",), "Pull", "The pin commit", "Bring in the release's Pin ... commit"),
-    ("open_button", (), "Open run", "The last release", "Open the last release's run on GitHub"),
 )
 
 
@@ -177,7 +186,6 @@ class ReleasePage(QWidget):
         self.publish_button.clicked.connect(self.publish)
         self.reject_button.clicked.connect(self.reject)
         self.finish_button.clicked.connect(self.pull)
-        self.open_button.clicked.connect(self.open_run)
         # Two small banners side by side (owner, 15-12-2026), each with its reason in its tooltip. The portal video's
         # (owner, 15-11-2026): orange while the wiki's Portal Tour is older than the portal. The website's: orange
         # while the suite's website is behind this checkout. It has no button: Nexus Website publishes it.
@@ -275,9 +283,9 @@ class ReleasePage(QWidget):
             "<b>10.</b> Publish publishes the portal after a good test.<br>"
             "<b>11.</b> Not OK leaves it a draft.<br>"
             "<b>12.</b> Finishing has nothing to press. It waits until GitHub runs nothing more.<br>"
-            "<b>14.</b> Finished has nothing to press. It is done when every run ended. No pill is number 13.<br>"
+            "<b>14.</b> Finished has nothing to press. It turns green when nothing runs on GitHub "
+            "anymore. No pill is number 13.<br>"
             "<b>15.</b> Pull brings in the pin commit. This is the last step.<br>"
-            "<b>16.</b> Open run opens the last release on GitHub.<br>"
             "The edge of a pill says where its step stands. Orange is the step to do now. Green is done. Red "
             "failed. Teal runs. Hover over a pill to read what it does and what there is to do. Only a lit pill "
             "does anything, so you never need a command or another tab. The new release starts by itself when CI "
@@ -533,6 +541,8 @@ class ReleasePage(QWidget):
         if commands.last_command == flow.RECORD_VIDEO:      # the video may be current now, the status unchanged
             self.show_video(flow.video_reason(self.release_window.root))
             return
+        if commands.last_command.startswith(flow.PUBLISH):
+            self.release_window.build.expect_runs()
         if commands.last_command != rp.push_command():
             return
         head = (rp.git(self.release_window.root, "rev-parse", "HEAD") or "").strip()
@@ -565,6 +575,8 @@ class ReleasePage(QWidget):
             states[now] = "running"
         self.run_clock(now, running, facts, flow.starts_clock(window.commands.running))
         self.states = states
+        # The release is out and nothing at all runs on GitHub
+        through = states["ready"] == "done" and facts.run is not None and not facts.building and window.build.quiet()
         titles = {}
         for key, title, what in flow.STEPS:
             titles[key] = title
@@ -574,7 +586,7 @@ class ReleasePage(QWidget):
             if pill is self.rerun_ci_button and state == "now":
                 state = "later"                 # the wait is the CI passes box's; this pill's turn is a failure
             if pill is self.finished_box:       # done with Finishing, never the step to do itself
-                state = "done" if states["ready"] == "done" and facts.run is not None else "later"
+                state = "done" if through else "later"
             if self.edges.get(pill) != EDGES[state]:
                 self.edges[pill] = EDGES[state]
                 pill.set_colour(EDGES[state])
@@ -610,20 +622,14 @@ class ReleasePage(QWidget):
         self.reject_button.setEnabled(now == "test")
         self.finish_button.setEnabled(idle and now == "finish")
         # Finishing: lit while GitHub's runs are what the release waits for. Its caption counts them, its tooltip
-        # names them. Finished: lit once the release is through and pulled, when nothing is left to do.
+        # names them. Finished: green all over once nothing runs on GitHub anymore, gray until then.
         self.ready_box.setEnabled(now == "ready")
         runs = len(facts.building)
         self.ready_box.caption.setText(f"Waiting for {runs} run{'s' if runs != 1 else ''}" if now == "ready" else
                                        "Nothing to press")
-        through = states["ready"] == "done" and facts.run is not None
-        self.finished_box.setEnabled(through and not now)
+        self.finished_box.setEnabled(through)
+        self.finished_box.fill(GREEN if through else "")
         self.finished_box.caption.setText("All runs finished" if through else "Nothing to press")
-        last = flow.release_run(window.build.runs)
-        self.open_button.setEnabled(last is not None)
-        self.open_button.caption.setText(f"Last {flow.WORKFLOW_NAME}: {last.outcome}" if last is not None else
-                                         "The last release")
-        self.open_button.setToolTip(f"Last {flow.WORKFLOW_NAME}: {last.outcome} on {last.sha[:7]}. Click to open the "
-                                    "run on GitHub." if last is not None else "GitHub shows no release run yet.")
         # CI passed on the commit this window waited for: Start new release follows by itself (owner, 20-11-2026),
         # once nothing holds it (a command that runs, the portal video, a tree not ready). After the steps are
         # drawn, never from inside them.
@@ -698,7 +704,7 @@ class ReleasePage(QWidget):
             return (f"The release commit is not pushed yet ({facts.unpushed}). Push and start." if facts.unpushed
                     else "Check the versions on the Contents tab, then Start new release.")
         if key == "run" and facts.run is not None:
-            link = " Open run shows it on GitHub."     # the last pill; a tooltip has no link to click
+            link = " The GitHub build pill opens it on GitHub."     # a tooltip has no link to click
             if not facts.run.done:
                 return (f"{flow.WORKFLOW_NAME} is {facts.run.outcome} on {facts.run.sha[:7]}. Its first job waits until "
                         f"CI passed on that commit, then it builds. Device test and Publish come after it. Wait, or "
@@ -863,11 +869,6 @@ class ReleasePage(QWidget):
 
     def run(self) -> rp.BuildRun | None:
         return flow.release_run(self.release_window.build.runs)
-
-    def open_run(self) -> None:
-        run = self.run()
-        if run is not None:
-            QDesktopServices.openUrl(QUrl(run.url))
 
     def stop_run(self) -> None:
         run = self.run()

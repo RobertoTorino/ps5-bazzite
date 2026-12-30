@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from ps5_core.theme import ORANGE
+from ps5_core.theme import GREEN, ORANGE
 from nexus_release_tool import flow
 from nexus_release_tool import plan as rp
 
@@ -1088,10 +1088,9 @@ def test_the_time_boxes_are_in_the_header_as_wide_as_its_pills(release_window):
 
 def test_the_steps_are_numbered_pills(release_window, monkeypatch):
     """Owner, 11-12-2026: "Just pills for the steps", in rows of five; no titles and no lines beside them. Finished
-    and CI passes are boxes with nothing to press, and no pill is number 13, so the last ones are 14 to 16. A pill
+    and CI passes are boxes with nothing to press, and no pill is number 13, so the last ones are 14 and 15. A pill
     keeps its name whatever its step does now, its caption says that, and the text that stood beside a step is its
-    tooltip. Open the run opens the last release's run."""
-    from PyQt6.QtGui import QDesktopServices
+    tooltip."""
     from PyQt6.QtWidgets import QGridLayout
     from nexus_release_tool import release_page
     w = release_window
@@ -1099,8 +1098,8 @@ def test_the_steps_are_numbered_pills(release_window, monkeypatch):
     assert [pill.text() for pill in page.pills] == [
         "1. Git pull", "2. Commit", "3. Push", "4. CI passes", "5. Run CI again", "6. Start release", "7. Stop run",
         "8. Resume run", "9. Device test", "10. Publish", "11. Not OK", "12. Finishing", "14. Finished",
-        "15. Pull", "16. Open run"]
-    assert [release_page.pill_number(place) for place in (1, 12, 13, 14, 15)] == [1, 12, 14, 15, 16]
+        "15. Pull"]
+    assert [release_page.pill_number(place) for place in (1, 12, 13, 14)] == [1, 12, 14, 15]
     boxes = (page.ci_box, page.ready_box, page.finished_box)
     assert all(type(pill).__name__ == "ActionPill" for pill in page.pills if pill not in boxes)
     assert all(type(box).__name__ == "StepBox" and not hasattr(box, "clicked") for box in boxes)
@@ -1109,17 +1108,9 @@ def test_the_steps_are_numbered_pills(release_window, monkeypatch):
     assert len({pill.minimumWidth() for pill in page.pills}) == 1
     assert not hasattr(page, "titles") and not hasattr(page, "details") and not hasattr(page, "marks")
     page.show_state()
-    for pill, (_attribute, keys, _name, _caption, tip) in zip(page.pills[:-1], release_page.PILLS):
+    for pill, (_attribute, keys, _name, _caption, tip) in zip(page.pills, release_page.PILLS):
         assert pill.toolTip().endswith(tip) and all(page.lines[key] in pill.toolTip() for key in keys)
-    assert not page.open_button.isEnabled() and page.open_button.caption.text() == "The last release"
     head = sh(w.root, "rev-parse", "HEAD").strip()
-    monkeypatch.setattr(w.build, "runs", [_run(head)])
-    page.show_state()
-    assert page.open_button.isEnabled() and page.open_button.caption.text() == "Last Release: passed"
-    opened = []
-    monkeypatch.setattr(QDesktopServices, "openUrl", lambda url: opened.append(url.toString()))
-    page.open_button.click()
-    assert opened == [w.build.runs[0].url]
     assert page.start_button.text() == "6. Start release" and page.resume_button.text() == "8. Resume run"
     # CI passes: lit with an orange edge while GitHub's CI is what the release waits for. Run CI again keeps its
     # own edge until CI failed.
@@ -1264,6 +1255,38 @@ def test_start_does_not_follow_by_itself_when_the_settings_say_so_or_another_com
     assert started == [] and page.start_button.isEnabled()
 
 
+def test_finished_is_green_only_while_nothing_runs_on_github(release_window, monkeypatch):
+    """Owner, 28-12-2026: the last pill, Open run, was lit during a release, which looked finished. Finished is gray
+    while anything runs, right after Publish (GitHub starts the wiki's run a moment later) and when GitHub does not
+    answer. It is green after that."""
+    w = release_window
+    page, box = w.release_page, w.release_page.finished_box
+    head = sh(w.root, "rev-parse", "HEAD").strip()
+    monkeypatch.setattr(w.build, "source", object())
+    monkeypatch.setattr(flow, "waiting_portals", lambda root, at="": [])
+    release = _run(head)
+
+    def filled(*runs) -> str:
+        monkeypatch.setattr(w.build, "runs", list(runs))
+        page.show_state()
+        assert box.isEnabled() == bool(box.filled)
+        return box.filled
+    assert filled() == ""                                                       # no release
+    assert filled(_run(head, status="in_progress", conclusion="")) == ""
+    assert filled(_run(head, conclusion="failure")) == ""
+    assert filled(_run(head, "docs.yml", "Wiki", status="queued", conclusion=""), release) == ""
+    assert filled(release) == GREEN
+    monkeypatch.setattr(w.commands, "last_command", flow.publish_command("ps5-portal-v1.1.0"))
+    page.command_ended()
+    assert filled(release) == ""                                                # new runs may still come
+    monkeypatch.setattr(w.build, "expected", 0.0)
+    assert filled(release) == GREEN
+    w.build.checked(OSError("offline"))
+    assert box.filled == ""
+    w.build.checked(([release], "e"))
+    assert box.filled == GREEN
+
+
 def test_the_last_step_waits_until_github_runs_nothing_more(release_window, monkeypatch):
     """Owner, 20-11-2026: step 9 had its check while the wiki still ran on GitHub, git pull could be pressed while
     jobs still ran, and the tool said finished while git pull was still to press. Finishing is the ninth step and
@@ -1285,7 +1308,7 @@ def test_the_last_step_waits_until_github_runs_nothing_more(release_window, monk
     assert page.ready_box.isEnabled() and ORANGE in page.ready_box.styleSheet()
     assert page.ready_box.caption.text() == "Waiting for 1 run"
     assert not page.finished_box.isEnabled() and page.finished_box.caption.text() == "Nothing to press"
-    assert page.edges[page.finished_box] == release_page.EDGES["later"]
+    assert page.edges[page.finished_box] == release_page.EDGES["later"] and page.finished_box.filled == ""
     assert page.finish_button.toolTip().startswith("Bring in the pin commit: ")
     assert page.states["finish"] != "done"
     assert page.lines["ready"] == "GitHub still runs Wiki on main. Wait until it finishes. Nothing to press."
@@ -1299,7 +1322,9 @@ def test_the_last_step_waits_until_github_runs_nothing_more(release_window, monk
     page.show_state()
     assert flow.current_step(page.facts) == "finish" and page.finish_button.isEnabled()     # all finished: pull
     assert page.states["ready"] == "done" and page.lines["finish"] != flow.READY
-    assert page.edges[page.finished_box] == release_page.EDGES["done"] and not page.finished_box.isEnabled()
+    assert page.edges[page.finished_box] == release_page.EDGES["done"] and page.finished_box.isEnabled()
+    # Nothing runs on GitHub anymore: the whole box is green (owner, 28-12-2026)
+    assert page.finished_box.filled == GREEN and f"background:{GREEN}" in page.finished_box.styleSheet()
     assert page.finished_box.caption.text() == "All runs finished"
     monkeypatch.setattr(w.build, "runs", [_run(head, "docs.yml", "Wiki"), release])         # pulled
     page.show_state()
