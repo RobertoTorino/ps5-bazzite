@@ -62,7 +62,7 @@ other.
   - a game's own artwork
   - the gaming blue `#0a55b0` of the gaming apps, in the emulator managers
 
-  The emulator managers' icon has been a brushed steel controller with a blue light since 03-12-2026.
+  The gaming apps' icon has been a blue controller with circuits since 30-12-2026.
 - **Anything else is a deviation.** Color families below lists each one with the app it is in. A new color goes
   into the family it belongs to, or it needs a reason here.
 
@@ -442,7 +442,7 @@ Background colors:
 
 | Color | Hex | Used for |
 | --- | --- | --- |
-| ![#0a55b0](design/colors/block-0a55b0.svg) | `#0a55b0` | Gaming blue: the primary button and hover borders. It is the gaming apps' color. Their icon has been a brushed steel controller since 03-12-2026. In the emulator managers it is a state symbol's sign while all is well. |
+| ![#0a55b0](design/colors/block-0a55b0.svg) | `#0a55b0` | Gaming blue: the primary button and hover borders. It is the gaming apps' color. Their icon has been a blue controller with circuits since 30-12-2026. In the emulator managers it is a state symbol's sign while all is well. |
 | ![#ef6c00](design/colors/block-ef6c00.svg) | `#ef6c00` | Orange in the emulator managers: a state symbol's sign when not all is well, and error text. It takes the place of red. |
 | ![#000000](design/colors/block-000000.svg) | `#000000` | The emulator managers' window, whatever the theme, and the round symbols' circle. |
 | ![#050505](design/colors/block-050505.svg) | `#050505` | The emulator managers' fields and tables. |
