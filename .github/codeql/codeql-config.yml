@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# What CodeQL looks for in the suite (.github/workflows/codeql.yml). What it knows about our code: extensions/.
+name: PS5 Bazzite Suite
+
+queries:
+  - uses: security-extended         # more rules than the default: an unchecked certificate, an unsafe unpack
+
+paths-ignore:                       # Python, Rust and the workflows; C is what the workflow compiles
+  - "**/tests/**"                   # tests hold false keys and addresses on purpose
+
+# Rules about a server that strangers send requests to. The suite is programs on the owner's own PS5 and PC.
+query-filters:
+  - exclude:
+      id:
+        - py/full-ssrf              # a download address that GitHub's answer gave
+        - py/partial-ssrf
+        - py/polynomial-redos       # a slow search, only in a name of tens of thousands of characters
+
+# The threat model stays the default: a command line of tools/ is the owner's own.

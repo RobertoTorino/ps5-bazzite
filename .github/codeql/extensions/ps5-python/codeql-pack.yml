@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: ps5-bazzite/python-models
+version: 0.0.1
+library: true
+extensionTargets:
+  codeql/python-all: "*"
+dataExtensions:
+  - models/*.yml

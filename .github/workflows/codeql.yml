@@ -1,0 +1,73 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: CodeQL
+
+# GitHub's search for security bugs in the Python, the Rust, the C and the workflows. What it finds stands on the
+# repository's Security page, under Code scanning. No release waits for it: that is ci.yml's (tools/ci_state.py).
+# What it looks for: .github/codeql/codeql-config.yml. What comes from outside into our programs:
+# .github/codeql/extensions/, which CodeQL reads by itself. It needs no GitHub App and no secret.
+# It is free, and has to stay so (owner, 27-12-2026): GitHub asks nothing for code scanning and for its standard
+# runners in a public repository. In a private one, both cost money. tools/tests/test_free_runners.py checks the runners.
+# Shell scripts are not read: CodeQL does not know them.
+
+on:
+  push:
+    branches: [main]
+    paths: &code
+      - "**.py"
+      - "**.rs"
+      - "**.c"
+      - "**.h"
+      - "**/Cargo.lock"
+      - ".github/workflows/**"
+      - ".github/actions/**"
+      - ".github/codeql/**"
+  pull_request:
+    branches: [main]
+    paths: *code
+  schedule:
+    - cron: "43 5 * * 1"                # Monday 05:43 UTC: what CodeQL learned since the last push
+  workflow_dispatch:                    # by hand
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    name: ${{ matrix.language }}
+    if: ${{ !github.event.repository.private }}      # a private repository would cost money
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      actions: read
+      contents: read
+      security-events: write            # the findings go to the Security page
+    strategy:
+      fail-fast: false                  # a language that fails does not stop the others
+      matrix:
+        include:
+          - {language: python, build-mode: none}
+          - {language: rust, build-mode: none}
+          - {language: actions, build-mode: none}
+          # Compiled for real: without the headers CodeQL reads next to nothing of the C code, and does not say so
+          - {language: c-cpp, build-mode: manual}
+    steps:
+      - uses: actions/checkout@v7
+        timeout-minutes: 3
+      - name: The headers of FFmpeg
+        if: matrix.language == 'c-cpp'
+        timeout-minutes: 5
+        run: >-
+          sudo apt-get update -q &&
+          sudo apt-get install -yq libavcodec-dev libavutil-dev libswresample-dev
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.build-mode }}
+          config-file: ./.github/codeql/codeql-config.yml
+      - name: Compile Remote Play's decoder
+        if: matrix.language == 'c-cpp'
+        run: |
+          gcc -c apps/remoteplay/native/src/decoder.c -o "$RUNNER_TEMP/decoder.o"
+      - uses: github/codeql-action/analyze@v4
+        with:
+          category: "/language:${{ matrix.language }}"

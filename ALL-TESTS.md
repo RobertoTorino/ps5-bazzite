@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-3833 test functions (4203 cases counting the parametrized ones) in 43 test folders, and 44 installer tests.
+3835 test functions (4205 cases counting the parametrized ones) in 43 test folders, and 44 installer tests.
 
 ## Summary
 
@@ -52,8 +52,8 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/textcheck](#devtextcheck) | 2 | 19 |  |
 | [dev/website](#devwebsite) | 2 | 32 |  |
 | [portal](#portal) | 22 | 285 | 30.2 s |
-| [tools](#tools) | 48 | 278 | 10.2 s |
-| **All** | | **3833** | **153 s** |
+| [tools](#tools) | 49 | 280 | 10.2 s |
+| **All** | | **3835** | **153 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a container, Python 3.12 and the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the shell checks (shellcheck), the native build (FFmpeg) and the wiki. A push runs the jobs of what it changed, not all of them.
 
@@ -3959,7 +3959,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## tools
 
-278 tests in 48 files, 10.2 s in a local run.
+280 tests in 49 files, 10.2 s in a local run.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -4071,6 +4071,8 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_disclaimer.py` | `test_sets_the_text_and_fills_the_marker` |  |  | Sets the text and fills the marker. |
 | `test_disclaimer.py` | `test_every_disclaimer_has_the_same_text` |  |  | Every Disclaimer section in the repository's Markdown is the hook's text (owner, 28-10-2026: all disclaimers look the same): the marker on a wiki's home page, written out word for word everywhere else. |
 | `test_disclaimer.py` | `test_every_wiki_uses_it` |  |  | Every wiki uses it. |
+| `test_free_runners.py` | `test_every_job_runs_on_a_free_runner` |  |  | Every job runs on a free runner. |
+| `test_free_runners.py` | `test_codeql_does_not_run_in_a_private_repository` |  |  | Codeql does not run in a private repository. |
 | `test_hang_limit.py` | `test_test_sh_limits_every_run` |  |  | Test sh limits every run. |
 | `test_hang_limit.py` | `test_ci_limits_every_pytest_step` |  |  | Ci limits every pytest step. |
 | `test_icons.py` | `test_installer_icon_exists` | 22 |  | Installer icon exists. |

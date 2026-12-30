@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# What comes from outside into the suite's programs. CodeQL knows this for websites, not for programs such as ours, so
+# without this file it follows no download at all. A new way in (another library that downloads) gets a line here.
+# Not followed: a name read as entry.filename, from ZipFile.infolist() or SFTPClient.listdir_attr().
+extensions:
+  - addsTo:
+      pack: codeql/python-all
+      extensible: sourceModel
+    data:
+      # a download: the open answer, and what is read from it
+      - ["urllib", "Member[request].Member[urlopen].ReturnValue", "remote"]
+      - ["urllib", "Member[request].Member[urlopen].ReturnValue.Member[read,readline,geturl].ReturnValue", "remote"]
+      # another device or a server on the network: a console, RPCN, shadNet
+      - ["socket", "Member[socket].Instance.Member[recv,recvfrom].ReturnValue", "remote"]
+      - ["socket", "Member[create_connection].ReturnValue.Member[recv].ReturnValue", "remote"]
+      # the file names an SFTP server gives
+      - ["paramiko", "Member[SFTPClient].Instance.Member[listdir].ReturnValue", "remote"]
+      - ["paramiko", "Member[SSHClient].Instance.Member[open_sftp].ReturnValue.Member[listdir].ReturnValue", "remote"]
+      # the names in an archive, which can point outside the folder it is unpacked in
+      - ["zipfile", "Member[ZipFile].Instance.Member[namelist].ReturnValue", "remote"]
+  - addsTo:
+      pack: codeql/python-all
+      extensible: sinkModel
+    data:
+      # the suite's own way to run a command in a terminal: its text is a shell command
+      - ["ps5_core", "Member[platform].Member[terminal_command,launch_in_terminal].Argument[0,shell_command:]", "command-injection"]

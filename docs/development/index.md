@@ -38,7 +38,9 @@ install.sh                    the portal's installer for a checkout
 test.sh                       runs every test folder (core, tools, dev/, the portal and the apps)
 SYSTEM                        the system the suite is made for: bazzite
 TAG_PREFIX                    the prefix of every release tag: ps5-
-.github/workflows/            ci.yml (every check), release.yml (a release), docs.yml (the wiki on GitHub Pages)
+.github/workflows/            ci.yml (every check), release.yml (a release), docs.yml (the wiki on GitHub Pages),
+                              codeql.yml (the search for security bugs)
+.github/codeql/               what that search looks for
 ```
 
 ## Set up and test
@@ -155,6 +157,26 @@ used for a week, the files pytest kept in `/tmp` of runs a day ago or longer, an
 what stays there takes memory from the tests. `python3 tools/clean_caches.py --dry-run` only says what would go. It
 reports the system's crash dumps once they pass 1 GB, with the command that removes them (it takes sudo).
 `./test.sh` keeps no files of a test that passed.
+
+### The search for security bugs
+
+GitHub runs `codeql.yml` on every push to `main` that changes code, on a pull request and every Monday. CodeQL reads the
+Python, the Rust, the C code and the workflows, and looks for security bugs. It does not read shell scripts. The tests
+are left out too.
+
+The C code is compiled for real, so CodeQL reads its headers too. A new C program needs its own lines in the
+`codeql.yml` step that compiles.
+
+What it looks for is in `.github/codeql/codeql-config.yml`. The files in `.github/codeql/extensions/` name what comes from
+outside into our programs, such as a download. When a program gets a new way to download, add a line there.
+
+To see the result, open the repository's **Security** page on GitHub and choose **Code scanning**. Only people who can
+change the repository see it. A finding stops nothing, and no release waits for it. When a finding is not a bug, choose
+**Dismiss alert** and say why.
+
+It costs nothing, because the repository is public, and the job runs on a standard runner of GitHub. When the repository
+is made private, the job no longer runs. Do not start **AI Scan** or the agentic autofix on GitHub. They use paid AI
+credits, also in a public repository.
 
 ### Keeping the wiki accurate
 
