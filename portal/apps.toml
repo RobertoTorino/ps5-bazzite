@@ -527,3 +527,16 @@ install = ["bash install.sh"]
 uninstall = ["bash install.sh --uninstall"]
 detect = ["~/.local/bin/ps5-memory-manager"]
 launch = [["Open", "~/.local/bin/ps5-memory-manager"]]
+
+[apps.loader]
+name = "PS5 Game Loader"
+summary = "Starts your GOG and other Windows games directly, without Steam or Heroic open."
+tag = "ps5-loader-v0.1.0"
+sha256 = ""
+required = false
+changes_board = false
+category = "gaming"
+install = ["bash install.sh"]
+uninstall = ["bash install.sh --uninstall"]
+detect = ["~/.local/bin/ps5-loader"]
+launch = [["Open", "~/.local/bin/ps5-loader"]]

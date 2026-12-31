@@ -28,6 +28,10 @@ The servers see your IP address, as any website you open does.
 **Sony** (`fwupdater.dl.playstation.net`): [PS5 Controller Manager](apps/controller.md) asks Sony's update server for the
 controllers' latest firmware (at most once a day), and downloads the firmware when you update a controller.
 
+**Valve** (`repo.steampowered.com`): `umu-run` downloads the Linux runtime that Proton needs, and its updates, when you
+start a game in [PS5 Game Loader](apps/loader.md). Without a Proton on the board, it also downloads one from GitHub.
+Some Protons download files of their own, such as Proton-CachyOS its FSR 4 file.
+
 **PyPI**: installing an app downloads its Python packages from PyPI.
 
 **Only when you ask for it:**

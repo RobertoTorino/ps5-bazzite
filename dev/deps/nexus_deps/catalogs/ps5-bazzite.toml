@@ -126,6 +126,10 @@ launchers = []
 checkout = "dev/text"
 manual = "development/dashboard/"
 
+[app.loader]
+name = "PS5 Game Loader"
+launchers = ["~/.local/bin/ps5-loader"]
+
 [[tool]]
 name = "umr"
 rpm = "umr"
@@ -434,6 +438,17 @@ owner = "bluetooth"
 need = "required"
 usage = "The search after boot sees with it whether a device's services are read."
 
+[[tool]]
+name = "umu-run"
+rpm = "umu-launcher"
+description = "Runs a Windows game with Proton and Steam's Linux runtime, without Steam (umu-launcher). It is part of Bazzite."
+executables = ["umu-run"]
+
+[[tool.source]]
+owner = "loader"
+need = "required"
+usage = "Starts every game."
+
 [[dependency]]
 name = "PyQt6"
 description = "The Qt widget toolkit used by every app and the portal."
@@ -557,6 +572,10 @@ specifier = ">=6.11,<7"
 
 [[dependency.source]]
 owner = "quiz"
+specifier = ">=6.11,<7"
+
+[[dependency.source]]
+owner = "loader"
 specifier = ">=6.11,<7"
 
 [[dependency]]

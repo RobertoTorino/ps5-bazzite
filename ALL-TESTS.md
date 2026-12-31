@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-3839 test functions (4209 cases counting the parametrized ones) in 43 test folders, and 44 installer tests.
+3891 test functions (4261 cases counting the parametrized ones) in 44 test folders, and 45 installer tests.
 
 ## Summary
 
@@ -21,6 +21,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/fan](#appsfan) | 2 | 37 | 0.4 s |
 | [apps/gpu](#appsgpu) | 15 | 73 |  |
 | [apps/kytyps5](#appskytyps5) | 8 | 80 |  |
+| [apps/loader](#appsloader) | 5 | 40 |  |
 | [apps/overlay](#appsoverlay) | 2 | 19 | 0.2 s |
 | [apps/password](#appspassword) | 2 | 22 | 0.4 s |
 | [apps/pcsx2](#appspcsx2) | 14 | 154 | 19.0 s |
@@ -38,7 +39,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/vram](#appsvram) | 14 | 129 |  |
 | [apps/webcam](#appswebcam) | 12 | 114 | 2.5 s |
 | [apps/xenia](#appsxenia) | 9 | 90 | 4.2 s |
-| [core](#core) | 36 | 286 | 3.5 s |
+| [core](#core) | 39 | 298 | 3.5 s |
 | [dev/dash](#devdash) | 6 | 51 | 2.3 s |
 | [dev/deps](#devdeps) | 7 | 139 | 2.1 s |
 | [dev/flight](#devflight) | 3 | 22 |  |
@@ -53,7 +54,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/website](#devwebsite) | 2 | 32 |  |
 | [portal](#portal) | 22 | 285 | 30.2 s |
 | [tools](#tools) | 49 | 280 | 10.2 s |
-| **All** | | **3839** | **153 s** |
+| **All** | | **3891** | **153 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a container, Python 3.12 and the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the shell checks (shellcheck), the native build (FFmpeg) and the wiki. A push runs the jobs of what it changed, not all of them.
 
@@ -80,6 +81,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `improvements.sh` | Exercise dev/improvements/install.sh, Nexus Improvements for PS5's installer. |
 | `itests.sh` | Exercise dev/itests/install.sh, Nexus Installer Tests's installer. |
 | `kytyps5.sh` | Exercise apps/kytyps5/install.sh. |
+| `loader.sh` | Exercise apps/loader/install.sh. |
 | `not-installed.sh` | Every app's installer and the portal's, with --uninstall and with --uninstall --purge, on a computer where nothing of them is installed. |
 | `nrt.sh` | Exercise dev/nrt/install.sh (and tools/nrt.sh, which forwards to it). |
 | `overlay.sh` | Exercise apps/overlay/install.sh. |
@@ -876,6 +878,53 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_shortcuts.py` | `test_artwork_sizes_with_and_without_the_games_pictures` |  |  | Artwork sizes with and without the games pictures. |
 | `test_shortcuts.py` | `test_pictures_from_steamgriddb_in_place_of_the_drawn_ones` |  |  | Pictures from steamgriddb in place of the drawn ones. |
 | `test_shortcuts.py` | `test_a_shortcut_made_without_a_logo` |  |  | A shortcut made without a logo. |
+
+## apps/loader
+
+40 tests in 5 files.
+
+| File | Test | Cases | Time | What it checks |
+|---|---|---|---|---|
+| `test_check.py` | `test_the_programs_by_their_names` |  |  | The programs by their names. |
+| `test_check.py` | `test_the_apps_own_group` |  |  | The apps own group. |
+| `test_check.py` | `test_steam_closes_with_its_own_command` |  |  | Steam closes with its own command. |
+| `test_check.py` | `test_a_program_with_perhaps_unsaved_work_starts_unchecked_and_the_choice_is_kept` |  |  | A program with perhaps unsaved work starts unchecked and the choice is kept. |
+| `test_check.py` | `test_the_recorder_starts_again_when_the_lock_goes` |  |  | The helper's own line, with a systemctl that writes down what it is asked. |
+| `test_check.py` | `test_cancel_starts_nothing_and_just_play_closes_nothing` |  |  | Cancel starts nothing and just play closes nothing. |
+| `test_check.py` | `test_the_game_waits_for_what_closes_and_for_the_password` |  |  | The game waits for what closes and for the password. |
+| `test_check.py` | `test_without_the_password_the_game_does_not_start` |  |  | Without the password the game does not start. |
+| `test_games.py` | `test_a_gog_game_runs_as_heroic_set_it` |  |  | A gog game runs as heroic set it. |
+| `test_games.py` | `test_a_game_heroic_never_started_has_no_prefix` |  |  | A game heroic never started has no prefix. |
+| `test_games.py` | `test_a_game_whose_files_are_gone_says_so` |  |  | A game whose files are gone says so. |
+| `test_games.py` | `test_dlc_and_linux_games_are_left_out` |  |  | Dlc and linux games are left out. |
+| `test_games.py` | `test_files_that_cannot_be_read_give_no_games` |  |  | Files that cannot be read give no games. |
+| `test_games.py` | `test_an_added_game_gets_a_prefix_of_its_own_and_the_newest_proton` |  |  | An added game gets a prefix of its own and the newest proton. |
+| `test_games.py` | `test_without_a_proton_umu_run_brings_its_own` |  |  | Without a proton umu run brings its own. |
+| `test_games.py` | `test_arguments_are_split_as_windows_paths` |  |  | Arguments are split as windows paths. |
+| `test_main_window.py` | `test_version_is_the_single_source` |  |  | Version is the single source. |
+| `test_main_window.py` | `test_icons_are_beside_the_package` |  |  | Icons are beside the package. |
+| `test_main_window.py` | `test_the_first_game_is_chosen_at_once` |  |  | The first game is chosen at once. |
+| `test_main_window.py` | `test_a_box_is_two_tiles_and_their_gap_wide` |  |  | A box is two tiles and their gap wide. |
+| `test_main_window.py` | `test_one_click_or_key_starts_a_game_once` |  |  | One click or key starts a game once. |
+| `test_main_window.py` | `test_a_click_holds_a_running_game_and_a_right_click_asks_to_stop_it` |  |  | A click holds a running game and a right click asks to stop it. |
+| `test_main_window.py` | `test_a_start_minimizes_the_window_and_the_games_end_brings_it_back` |  |  | A start minimizes the window and the games end brings it back. |
+| `test_main_window.py` | `test_pause_holds_the_game_and_play_lets_it_go_on` |  |  | Pause holds the game and play lets it go on. |
+| `test_main_window.py` | `test_exit_ends_the_game_and_close_does_not` |  |  | Exit ends the game and close does not. |
+| `test_main_window.py` | `test_nothing_is_read_behind_another_window` |  |  | Nothing is read behind another window. |
+| `test_main_window.py` | `test_start_and_stop` |  |  | Start and stop. |
+| `test_main_window.py` | `test_a_game_that_ends_soon_points_to_the_log` |  |  | A game that ends soon points to the log. |
+| `test_main_window.py` | `test_an_added_game_is_kept_and_can_be_removed` |  |  | An added game is kept and can be removed. |
+| `test_main_window.py` | `test_two_games_never_share_a_name` |  |  | Two games never share a name. |
+| `test_main_window.py` | `test_without_games_the_window_says_how_to_get_one` |  |  | Without games the window says how to get one. |
+| `test_run.py` | `test_the_command_starts_the_game_in_its_folder` |  |  | The command starts the game in its folder. |
+| `test_run.py` | `test_a_start_makes_the_prefix_folder` |  |  | A start makes the prefix folder. |
+| `test_run.py` | `test_a_game_runs_when_a_process_has_its_prefix` |  |  | A game runs when a process has its prefix. |
+| `test_run.py` | `test_stop_leaves_the_wrapper_to_write_the_log` |  |  | Stop leaves the wrapper to write the log. |
+| `test_run.py` | `test_pause_holds_a_real_process_and_lets_it_go_on` |  |  | Pause holds a real process and lets it go on. |
+| `test_session.py` | `test_both_held_for_a_second_count_once` |  |  | Both held for a second count once. |
+| `test_session.py` | `test_a_controller_that_goes_is_let_go` |  |  | A controller that goes is let go. |
+| `test_session.py` | `test_it_ends_with_the_game_and_keeps_the_apps_python_to_itself` |  |  | It ends with the game and keeps the apps python to itself. |
+| `test_session.py` | `test_the_buttons_hold_the_game_and_let_it_go_on` |  |  | The buttons hold the game and let it go on. |
 
 ## apps/overlay
 
@@ -2673,7 +2722,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## core
 
-286 tests in 36 files, 3.5 s in a local run.
+298 tests in 39 files, 3.5 s in a local run.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -2693,6 +2742,8 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_applog.py` | `test_without_a_folder_the_log_goes_to_stderr` |  |  | Without a folder the log goes to stderr. |
 | `test_applog.py` | `test_a_private_log_masks_the_users_folders` |  |  | private=True (owner, 29-10-2026): no user name in a line. |
 | `test_applog.py` | `test_clear_empties_the_log_and_the_older_ones` |  |  | Clear logs (owner, 18-11-2026): the file emptied while it stays the app's log, the older ones removed. |
+| `test_before.py` | `test_before_a_game` |  |  | Before a game. |
+| `test_before.py` | `test_before_a_benchmark_every_row_says_what_happens` |  |  | Before a benchmark every row says what happens. |
 | `test_builds.py` | `test_builds_side_by_side` |  |  | Builds side by side. |
 | `test_builds.py` | `test_a_build_older_than_build_json` |  |  | A folder an earlier version of a manager installed, without build.json: a build all the same. |
 | `test_builds.py` | `test_a_different_file_changes_nothing` |  |  | A different file changes nothing. |
@@ -2749,9 +2800,18 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_exit_keys.py` | `test_in_a_list_the_dpad_goes_through_the_rows_then_leaves_it` |  |  | In a list the dpad goes through the rows then leaves it. |
 | `test_exit_keys.py` | `test_a_presses_a_button_and_checks_a_box` |  |  | A presses a button and checks a box. |
 | `test_exit_keys.py` | `test_lb_and_rb_change_the_tab_and_pass_over_a_tab_that_acts` |  |  | Lb and rb change the tab and pass over a tab that acts. |
+| `test_exit_keys.py` | `test_lb_and_rb_step_through_pages_that_are_pills` |  |  | A window without tabs opens its own pages. |
 | `test_exit_keys.py` | `test_the_touchpad_moves_the_pointer_and_clicks` |  |  | The touchpad moves the pointer and clicks. |
 | `test_exit_keys.py` | `test_the_controller_does_nothing_without_the_focus_or_right_after_it_came` |  |  | The controller does nothing without the focus or right after it came. |
 | `test_exit_keys.py` | `test_the_portals_touchpad_speed_is_read_from_its_settings` |  |  | The portals touchpad speed is read from its settings. |
+| `test_full.py` | `test_the_line_leaves_out_what_the_board_does_not_report` |  |  | The line leaves out what the board does not report. |
+| `test_full.py` | `test_the_clock_reads_as_the_portals` |  |  | The clock reads as the portals. |
+| `test_full.py` | `test_the_batteries_of_connected_devices_only` |  |  | The batteries of connected devices only. |
+| `test_full.py` | `test_the_controller_rests_behind_another_window` |  |  | The controller rests behind another window. |
+| `test_full.py` | `test_an_info_text_is_read_from_the_couch` |  |  | An info text is read from the couch. |
+| `test_full.py` | `test_another_app_keeps_its_small_popups` |  |  | Another app keeps its small popups. |
+| `test_full.py` | `test_the_menu_shows_what_is_on_and_acts` |  |  | The menu shows what is on and acts. |
+| `test_full.py` | `test_a_dialog_darkens_its_window_only_while_it_is_open` |  |  | A dialog darkens its window only while it is open. |
 | `test_gamelog.py` | `test_the_game_by_its_path_or_by_its_title` |  |  | The game by its path or by its title. |
 | `test_gamelog.py` | `test_an_error_report_is_an_error_as_a_whole` |  |  | KytyPS5-Native's error report: its "--- Error ---" line, the error and the source line that ends it are ERROR; the build before it and the lines after it keep their own level. |
 | `test_gamelog.py` | `test_what_the_emulator_prints_gets_a_level` |  |  | What the emulator prints gets a level. |
@@ -2913,6 +2973,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_theme.py` | `test_dark_themes_take_cu_unlocks_text_pills_and_menus` |  |  | The apps' dark themes have CU Unlock's silver text, its pills' sheen and a black menu (owner, 05-12-2026). |
 | `test_theme.py` | `test_the_portal_keeps_its_own_design` |  |  | The apps' design changes leave the portal alone (owner, 05-12-2026): its pills as before, with Qt's own menus. |
 | `test_theme.py` | `test_every_portal_theme_holds_the_portals_own_colors` |  |  | Every color of the portal is in PORTAL_THEMES (owner, 05-12-2026): its own ones the same in each theme. |
+| `test_umu.py` | `test_the_wrapper_runs_umu_run_and_logs_it` |  |  | The wrapper runs umu run and logs it. |
 | `test_updates.py` | `test_repo_slug` |  |  | Repo slug. |
 | `test_updates.py` | `test_version_tuple` |  |  | Version tuple. |
 | `test_updates.py` | `test_latest_without_prefix_uses_latest_endpoint` |  |  | Latest without prefix uses latest endpoint. |

@@ -133,6 +133,7 @@ class Theme:
     menu: str = ""      # a menu's background, a right-click one too; "" leaves Qt's own
     red: str = ""       # a failure's color; "" is our orange, as in the suite (owner, 05-12-2026: no red)
     round_symbols: bool = True      # the info and refresh symbols in CU Unlock's look; False: filled in the accent
+    check: str = ""     # what Fusion draws a check box's frame from, a bit darker; "" is the window's color
     portal: PortalColors | None = None  # the portal's own colors (PORTAL_THEMES); None in a theme the portal never uses
     waves: WaveLook | None = None       # slow wave lines behind the portal's view (core's waves.py); None: none
     particles: ParticleLook | None = None   # the falling particles the Particles pill offers; None: not offered
@@ -175,6 +176,14 @@ THEMES: dict[str, Theme] = {
     else t
     for name, t in PORTAL_THEMES.items()
 }
+# CU Unlock's black design for an app that keeps it whatever the theme (owner, 16-12-2026: part of the apps' default
+# design, so a new app can take it). Its lists and fields are black too. The app passes it to create_app().
+BLACK = Theme("Black", True, window="#000000", base="#050505", alt="#0c0c0c", text=SILVER_TEXT, button=BLACK_SHEEN[0],
+              button_low=BLACK_SHEEN[1], edge="#333333", accent="#a8a9ad", accent_text="#000000", outline=SILVER_TEXT,
+              menu="#000000", check="#a0a0a0")      # on black, a frame from the window's color would not show
+DEFAULT_THEME = "gunmetal"
+# The dark themes' gray window before 04-12-2026, for the apps that keep it (PlayStation Quiz).
+GRAY_WINDOW = {"gunmetal": "#2b2f34", "gunmetal-waves": "#2b2f34", "warm": "#35332f"}
 DEFAULT_THEME = "gunmetal"
 # The dark themes' gray window before 04-12-2026, for the apps that keep it (PlayStation Quiz).
 GRAY_WINDOW = {"gunmetal": "#2b2f34", "gunmetal-waves": "#2b2f34", "warm": "#35332f"}
@@ -345,6 +354,11 @@ QMenu::separator {{ height:1px; background:{ring(theme)}; margin:4px 8px; }}
 def apply_theme(app: QApplication, extra: str = "", theme: Theme = THEME) -> None:
     """The theme's palette and style sheet on *app*, with *extra* (the app's own app-wide sheet) after it."""
     app.setPalette(palette(theme))
+    if theme.check:
+        boxes = palette(theme)
+        boxes.setColor(QPalette.ColorRole.Window, QColor(theme.check))
+        for kind in ("QCheckBox", "QAbstractItemView"):
+            app.setPalette(boxes, kind)
     app.setStyleSheet(stylesheet(theme) + extra)
 
 

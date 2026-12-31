@@ -959,6 +959,12 @@
      "note": "The owner's note: a better design, like bc250-bazzite's (the issue \"Better design similar to bc250-bazzite\")\n\n**BC250 Bazzite:** Nexus Website for BC-250\n\n**PS5 Bazzite:** Nexus Website for PS5\n\n**Where:** `dev/website`\n\n**What it is:** Writes the article about the suite\n\n**Design:** The same in code\n\nCompared on 13-12-2026. Not finished, or not gone through with the owner yet."
     }
    ]
+  },
+  {
+   "number": 52,
+   "name": "PS5 Game Loader",
+   "description": "Starts your GOG and other Windows games directly, without Steam or Heroic open.",
+   "issues": []
   }
  ]
 }

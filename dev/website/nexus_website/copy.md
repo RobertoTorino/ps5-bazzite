@@ -78,6 +78,7 @@ asks before it installs or opens them. Every change is software-only, and you ca
 | kytyps5 | PS5 games in Steam. It installs KytyPS5-Native, checks the memory settings and adds your games. |
 | datstation | PlayStation's console history, system versions, region codes, manuals and news. |
 | quiz | A PlayStation quiz against the clock. Perfect rounds earn trophies. |
+| loader | Starts GOG and other Windows games without Steam or Heroic open, so the game has more memory. |
 | ppsspp | PSP games in Game Mode. It installs PPSSPP, manages your game libraries and adds your games. |
 | pcsx2 | PS2 favorites in Game Mode. It installs PCSX2, manages your BIOS and game libraries, and adds your games. |
 | vita3k | PS Vita games in Game Mode. It installs Vita3K and adds your installed titles. |

@@ -8,8 +8,8 @@ from PyQt6.QtWidgets import (QApplication, QHBoxLayout, QLabel, QPushButton, QTa
 
 from ps5_core import theme
 from ps5_core.widgets import (
-    ActionPill, AppHeader, InfoButton, MetricBox, Pill, RefreshButton, RoundedToolTip, StatusPill, StatusText, Terminal,
-    TextDialog, accent_button, hide_tooltip, same_width, set_button_active, show_tooltip,
+    ActionPill, AppHeader, InfoButton, MetricBox, Pill, Popups, RefreshButton, RoundedToolTip, StatusPill, StatusText,
+    Terminal, TextDialog, accent_button, hide_tooltip, same_width, set_button_active, show_tooltip,
 )
 
 
@@ -192,7 +192,7 @@ def test_long_tooltip_wraps(qapp):
     owner = QWidget()
     owner.show()
     tip.show_text(QPoint(0, 0), "word " * 200, owner)
-    assert tip.label.wordWrap() and tip.label.width() == RoundedToolTip.MAX_WIDTH
+    assert tip.label.wordWrap() and tip.label.width() == Popups().width
 
 
 def test_tooltip_border_is_the_outline(qapp):
@@ -436,7 +436,7 @@ def test_info_button_opens_its_text_below_it(qapp):
     assert button.popup.windowFlags() & Qt.WindowType.Popup
     label = button.popup.findChild(QLabel)
     assert "the GPU keeps" in label.text() and label.wordWrap() and label.openExternalLinks()
-    assert label.width() <= InfoButton.MAX_WIDTH
+    assert label.width() <= Popups().width
     first = button.popup
     button.set_text("Shorter.")
     button.click()                                                 # a second click replaces the popup

@@ -130,7 +130,9 @@ def test_every_tool_names_at_most_one_formula_and_package():
                      "mangohud", "nvme", "smartctl", "fio", "speedtest", "podman", "SDL3", "libva", "FUSE 2",
                      "fusermount",
                      # Memory Manager's swap layout, with the packages the twin names (owner, 12-12-2026)
-                     "btrfs", "fallocate", "mkswap", "selinuxenabled", "semanage", "chcon"}
+                     "btrfs", "fallocate", "mkswap", "selinuxenabled", "semanage", "chcon",
+                     # PS5 Game Loader starts its games with it
+                     "umu-run"}
 
 
 def test_the_reminder_says_what_needs_the_user():

@@ -9,17 +9,21 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
-from PyQt6.QtWidgets import QCheckBox, QDialog, QDialogButtonBox, QGridLayout, QLabel, QVBoxLayout, QWidget
+from PyQt6.QtCore import Qt
+from PyQt6.QtWidgets import (QCheckBox, QDialog, QDialogButtonBox, QFrame, QGridLayout, QLabel, QScrollArea, QVBoxLayout,
+                             QWidget)
 
 from . import keep
 
 
 class KeepDialog(QDialog):
     """*items* are shown as they are and changed in place: a row's tick is its Delete mark. exec() answers Accepted
-    for Delete marked (only with a row still marked), Rejected for Cancel."""
+    for Delete marked (only with a row still marked), Rejected for Cancel. With *high*, in px, the rows scroll in a part
+    that high."""
 
     def __init__(self, title: str, items: Sequence[keep.Item], parent: QWidget | None = None,
-                 lead: str = "Uncheck what you want to keep. Nothing is deleted before you press Delete marked."):
+                 lead: str = "Uncheck what you want to keep. Nothing is deleted before you press Delete marked.",
+                 high: int = 0):
         super().__init__(parent)
         self.setWindowTitle(title)
         self.setMinimumWidth(520)
@@ -41,7 +45,17 @@ class KeepDialog(QDialog):
             grid.addWidget(box, row, 0)
             grid.addWidget(size, row, 1)
             self.boxes.append(box)
-        lay.addLayout(grid)
+        if high:
+            rows, area = QWidget(), QScrollArea()
+            rows.setLayout(grid)
+            area.setWidget(rows)
+            area.setWidgetResizable(True)
+            area.setFrameShape(QFrame.Shape.NoFrame)
+            area.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+            area.setFixedHeight(high)
+            lay.addWidget(area)
+        else:
+            lay.addLayout(grid)
         self.total = QLabel()
         self.total.setStyleSheet("color:palette(placeholder-text);")
         lay.addWidget(self.total)

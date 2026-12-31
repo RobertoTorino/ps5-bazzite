@@ -43,7 +43,7 @@ TOOLS = {"pkexec", "udevadm", "systemctl", "firewall-cmd", "notify-send", "papla
          # Nexus Release Tool records the Portal Tour with it (owner, 13-12-2026: in the catalog, so NRT never fails on it)
          "Nexus TTS's speech engine", "FFmpeg (system)", "GitHub CLI", "git", "uv",
          # Cross-checked with the twin's catalog and the code (owner, 13-12-2026: add what we forgot)
-         "cecd", "ujust", "curl", "ps5_control", "xwininfo", "xrandr", "systemd-run", "xdg-user-dir"}
+         "cecd", "ujust", "umu-run", "curl", "ps5_control", "xwininfo", "xrandr", "systemd-run", "xdg-user-dir"}
 # A tool of the kind this suite's catalog has none of, for the check every catalog may ask for: a flashrom that must
 # have the internal programmer.
 FLASHROM = ExternalTool("flashrom", ("flashrom",), (ToolSource("board", "Reads the firmware."),),

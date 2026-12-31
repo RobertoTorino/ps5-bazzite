@@ -76,6 +76,7 @@ between computers, [PS5 Webcam Manager](apps/webcam.md) makes a PlayStation came
 [PS5 Vita3K Manager](apps/vita3k.md) PS Vita games, [PS5 Xenia Manager](apps/xenia.md) XBOX 360 games and
 [PS5 KytyPS5 Manager](apps/kytyps5.md) PS5 games, each with its emulator. [PS5 DatStation](apps/datstation.md) has
 PlayStation's console history, and [PS5 PlayStation Quiz](apps/quiz.md) a PlayStation quiz.
+[PS5 Game Loader](apps/loader.md) starts GOG and other Windows games without Steam or Heroic open.
 </div>
 <div class="home-card" markdown>
 #### :material-television-play: Streaming

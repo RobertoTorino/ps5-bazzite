@@ -12,7 +12,8 @@ The controller, read with pygame-ce (SDL's game controller layer, which gives ev
 - the d-pad and the left stick move the focus to the nearest control in that direction (a held direction
   repeats); in a list they move through its rows first, in an open menu or list through its entries
 - A presses what has the focus: a button, a pill, a box to check, a list to open, the chosen entry of a menu
-- LB and RB open the tab before and after, in the row of tabs around the focus (a tab that acts is passed over)
+- LB and RB open the tab before and after, in the row of tabs around the focus (a tab that acts is passed over), or
+  the page of a window whose pages are pills (its step_page())
 - B is Escape for whatever has the focus: it closes an open menu, then a dialog, then the window
 - the touchpad of a DualShock 4 or a DualSense moves the mouse pointer, as in the portal: a finger moves it, a
   press of the pad clicks, a press with two fingers on it is a right click, at the speed of the portal's Touchpad
@@ -511,7 +512,8 @@ class ExitKeys(QObject):
 
     def tab(self, step: int) -> None:
         """LB and RB: the tab before or after in the row of tabs around the focus, or else the first row of tabs
-        in the window; a tab that acts goes back to its page by itself, so the one beyond it opens."""
+        in the window; a tab that acts goes back to its page by itself, so the one beyond it opens. A window whose
+        pages are pills has no tabs: its step_page(step) opens the page."""
         window = self.app.activeWindow()
         if window is None:
             return
@@ -524,6 +526,9 @@ class ExitKeys(QObject):
         if tabs is None:
             shown = [t for t in window.findChildren(QTabWidget) if t.isVisible() and t.window() is window]
             tabs = shown[0] if shown else None
+        if tabs is None and hasattr(window, "step_page"):
+            window.step_page(step)
+            return
         if tabs is None or tabs.count() < 2:
             return
         start = tabs.currentIndex()

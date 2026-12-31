@@ -1,3 +1,8 @@
+Changelog: 31-12-2026 00:53:17
+
+Added. PS5 Game Loader (apps/loader) starts GOG and other Windows games without Steam or Heroic open. It is in the portal's manifest, the wiki, the lists of apps, the Privacy page and the installer tests.
+Fixed. The .gitignore of an app that tools/new_app.py writes opens with its license line, as in bc250-bazzite.
+
 Changelog: 30-12-2026 23:59:43
 
 Fixed. The Gaming category has a new icon in icons/gaming/, a blue controller with circuits in place of the steel one. Every app of the category has it.

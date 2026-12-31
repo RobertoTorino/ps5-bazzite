@@ -37,6 +37,7 @@ body:
         - turing
         - kytyps5
         - vram
+        - loader
     validations:
       required: true
   - type: textarea

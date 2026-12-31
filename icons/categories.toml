@@ -141,3 +141,8 @@ tile = "portal/images/apps/vram.webp"
 category = "gaming"
 icons = ["apps/quiz/images/ps5-playstation-quiz"]
 tile = "portal/images/apps/quiz.webp"
+
+[loader]
+category = "gaming"
+icons = ["apps/loader/images/ps5-loader"]
+tile = "portal/images/apps/loader.webp"

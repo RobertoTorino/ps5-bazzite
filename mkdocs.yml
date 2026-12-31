@@ -89,6 +89,7 @@ nav:
           - PS5 Webcam Manager: apps/webcam.md
       - Gaming:
           - PS5 DatStation: apps/datstation.md
+          - PS5 Game Loader: apps/loader.md
           - PS5 KytyPS5 Manager: apps/kytyps5.md
           - PS5 PCSX2 Manager: apps/pcsx2.md
           - PS5 PlayStation Quiz: apps/quiz.md

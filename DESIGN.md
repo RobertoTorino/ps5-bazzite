@@ -296,6 +296,38 @@ Background colors:
 | ![#b59a6e](design/colors/block-b59a6e.svg) | `#b59a6e` | Accent: selection, progress. |
 | ![#c0c4c9](design/colors/block-c0c4c9.svg) | `#c0c4c9` | Silver outline: the border under the mouse, with the focus and of the chosen tab or item (owner, 05-11-2026). |
 
+### Black (dark)
+
+The black design of BC-250 CU Unlock for an app that stays black whatever theme is chosen (owner, 16-12-2026). It is no choice of the user's. PS5 Game Loader has it, with orange for the focus. It is `BLACK` in `core/ps5_core/theme.py`.
+
+Text colors:
+
+- `#c0c0c0` Text on every surface.
+
+  ![Sample text in #c0c0c0](design/colors/text-c0c0c0.svg)
+
+- `#606060` Muted text: hints, placeholders and disabled buttons.
+
+  ![Sample text in #606060](design/colors/text-606060.svg)
+
+- `#000000` Text on the accent.
+
+  ![Sample text in #000000](design/colors/text-000000.svg)
+
+Background colors:
+
+| Color | Hex | Used for |
+| --- | --- | --- |
+| ![#000000](design/colors/block-000000.svg) | `#000000` | Window, dialog and menu background. |
+| ![#050505](design/colors/block-050505.svg) | `#050505` | Text fields, lists and tables. |
+| ![#0c0c0c](design/colors/block-0c0c0c.svg) | `#0c0c0c` | Every other row of a list or table. |
+| ![#1a1a1a](design/colors/block-1a1a1a.svg) | `#1a1a1a` | Pills and buttons, top of their sheen. |
+| ![#0a0a0a](design/colors/block-0a0a0a.svg) | `#0a0a0a` | Pills and buttons, bottom of their sheen. |
+| ![#333333](design/colors/block-333333.svg) | `#333333` | Borders, a menu's edge and a round symbol's ring. |
+| ![#a8a9ad](design/colors/block-a8a9ad.svg) | `#a8a9ad` | Accent: the chosen row. |
+| ![#a0a0a0](design/colors/block-a0a0a0.svg) | `#a0a0a0` | The frame of a check box. Qt draws it a bit darker than this. |
+| ![#c0c0c0](design/colors/block-c0c0c0.svg) | `#c0c0c0` | Silver outline: the border under the mouse, with the focus and of the open page's pill. |
+
 ### State colors
 
 The same in every theme: a state shows as a colored edge or dot on the theme's surfaces.
@@ -904,7 +936,7 @@ Every app has the icon of its category. `icons/categories.toml` assigns them, an
 
 | Icon | Category | Apps |
 | --- | --- | --- |
-| <img src="icons/gaming/gaming-128.png" width="64" alt=""> | Gaming | PS5 DatStation (`datstation`)<br>PS5 KytyPS5 Manager (`kytyps5`)<br>PS5 PCSX2 Manager (`pcsx2`)<br>PS5 PPSSPP Manager (`ppsspp`)<br>PS5 PlayStation Quiz (`quiz`)<br>PS5 RPCS3 Manager (`rpcs3`)<br>PS5 Vita3K Manager (`vita3k`)<br>PS5 Xenia Manager (`xenia`)<br>PS5 shadPS4 Manager (`shadps4`)<br>Remote Play (`remoteplay`)<br>XBOX Remote Play (`clb`) |
+| <img src="icons/gaming/gaming-128.png" width="64" alt=""> | Gaming | PS5 DatStation (`datstation`)<br>PS5 Game Loader (`loader`)<br>PS5 KytyPS5 Manager (`kytyps5`)<br>PS5 PCSX2 Manager (`pcsx2`)<br>PS5 PPSSPP Manager (`ppsspp`)<br>PS5 PlayStation Quiz (`quiz`)<br>PS5 RPCS3 Manager (`rpcs3`)<br>PS5 Vita3K Manager (`vita3k`)<br>PS5 Xenia Manager (`xenia`)<br>PS5 shadPS4 Manager (`shadps4`)<br>Remote Play (`remoteplay`)<br>XBOX Remote Play (`clb`) |
 | <img src="icons/graphics/graphics-128.png" width="64" alt=""> | Graphics | PS5 Upscaler Manager (`upscaler`) |
 | <img src="icons/management/management-128.png" width="64" alt=""> | Management | PS5 Bluetooth Manager (`bluetooth`)<br>PS5 CEC Manager (`cec`)<br>PS5 Controller Manager (`controller`)<br>PS5 Password Manager (`password`)<br>PS5 SFTP Manager (`sftp`)<br>PS5 Screen Manager (`turing`)<br>PS5 Webcam Manager (`webcam`) |
 | <img src="icons/sustainable/sustainable-128.png" width="64" alt=""> | Sustainable | PS5 Board Test (`board`)<br>PS5 Compute Units (`compute`)<br>PS5 Cores and Threads (`cores`)<br>PS5 Fan Controller (`fan`)<br>PS5 GPU Manager (`gpu`)<br>PS5 Memory Manager (`vram`)<br>PS5 SSD Check (`ssd`)<br>PS5 System Overlay (`overlay`) |
@@ -1003,6 +1035,7 @@ Characters of the font that the apps use as icons in labels and buttons.
 | PS5 Cores and Threads | ■ |
 | PS5 DatStation | ← ○ □ ◇ ◆ |
 | PS5 GPU Manager | ✔ ✖ ⚠ ▶ ● |
+| PS5 Game Loader | ☰ |
 | PS5 Memory Manager | ✔ ✖ ▶ ■ ● |
 | PS5 PlayStation Quiz | ← △ ○ □ ★ |
 | PS5 Quickfix | ● ○ |

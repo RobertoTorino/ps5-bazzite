@@ -169,6 +169,21 @@ THEMES = [
       ("#b59a6e", "Accent: selection, progress."),
       ("#c0c4c9", "Silver outline: the border under the mouse, with the focus and of the chosen tab or item "
                   "(owner, 05-11-2026).")]),
+    ("Black (dark)",
+     [("#c0c0c0", "Text on every surface."),
+      ("#606060", "Muted text: hints, placeholders and disabled buttons."),
+      ("#000000", "Text on the accent.")],
+     [("#000000", "Window, dialog and menu background."),
+      ("#050505", "Text fields, lists and tables."),
+      ("#0c0c0c", "Every other row of a list or table."),
+      ("#1a1a1a", "Pills and buttons, top of their sheen."),
+      ("#0a0a0a", "Pills and buttons, bottom of their sheen."),
+      ("#333333", "Borders, a menu's edge and a round symbol's ring."),
+      ("#a8a9ad", "Accent: the chosen row."),
+      ("#a0a0a0", "The frame of a check box. Qt draws it a bit darker than this."),
+      ("#c0c0c0", "Silver outline: the border under the mouse, with the focus and of the open page's pill.")],
+     "The black design of BC-250 CU Unlock for an app that stays black whatever theme is chosen (owner, 16-12-2026). It is "
+     "no choice of the user's. PS5 Game Loader has it, with orange for the focus. It is `BLACK` in `core/ps5_core/theme.py`."),
 ]
 
 STATE_TEXT = [

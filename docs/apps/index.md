@@ -79,6 +79,7 @@ of it.
 | ![](../assets/apps/xenia.webp){ .app-icon } [PS5 Xenia Manager](xenia.md) | Install Xenia Canary for XBOX 360 games and add games to Game Mode. |
 | ![](../assets/apps/kytyps5.webp){ .app-icon } [PS5 KytyPS5 Manager](kytyps5.md) | PS5 games with the KytyPS5-Native emulator. It sets up a tested KytyPS5-Native release, checks what the emulator needs from the board, finds your games and adds them to Steam. |
 | ![](../assets/apps/quiz.webp){ .app-icon } [PS5 PlayStation Quiz](quiz.md) | Play a PlayStation quiz against the clock, and keep your scores and trophies. |
+| ![](../assets/apps/loader.webp){ .app-icon } [PS5 Game Loader](loader.md) | Starts your GOG and other Windows games directly, without Steam or Heroic open. |
 
 The tools for working on the suite run from a checkout of the repository. They are not portal tiles. The portal's
 Development tab opens [Nexus Dashboard for PS5](../development/dashboard.md), which opens them all.

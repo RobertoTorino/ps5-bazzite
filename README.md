@@ -53,6 +53,7 @@ Control your PlayStation 5 running Bazzite. The portal installs and opens the su
 - <img src="portal/images/apps/vita3k.webp" width="20" height="20" alt=""/> **[PS5 Vita3K Manager](apps/vita3k)**: Install Vita3K for PS Vita games and add installed titles to Game Mode.
 - <img src="portal/images/apps/xenia.webp" width="20" height="20" alt=""/> **[PS5 Xenia Manager](apps/xenia)**: Install Xenia Canary for XBOX 360 games and add games to Game Mode.
 - <img src="portal/images/apps/kytyps5.webp" width="20" height="20" alt=""/> **[PS5 KytyPS5 Manager](apps/kytyps5)**: PS5 games with the KytyPS5-Native emulator. It sets up a tested KytyPS5-Native release, checks what the emulator needs from the board, finds your games and adds them to Steam.
+- <img src="portal/images/apps/loader.webp" width="20" height="20" alt=""/> **[PS5 Game Loader](apps/loader)**: Starts your GOG and other Windows games directly, without Steam or Heroic open.
 
 The tools for working on the suite run from a checkout of the repository. They are not portal tiles.
 The portal's Development tab opens **[Nexus Dashboard for PS5](dev/dash)**, which opens them all.

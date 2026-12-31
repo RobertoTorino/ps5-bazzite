@@ -439,6 +439,17 @@ def test_lb_and_rb_change_the_tab_and_pass_over_a_tab_that_acts(ctl, monkeypatch
     window.close()
 
 
+def test_lb_and_rb_step_through_pages_that_are_pills(ctl, monkeypatch):
+    """A window without tabs opens its own pages."""
+    window, steps = QWidget(), []
+    window.step_page = steps.append
+    monkeypatch.setattr(ctl.app, "activeWindow", lambda: window)
+    monkeypatch.setattr(ctl.app, "focusWidget", lambda: None)
+    ctl.tab(1)
+    ctl.tab(-1)
+    assert steps == [1, -1]
+
+
 def test_the_touchpad_moves_the_pointer_and_clicks(ctl, monkeypatch):
     from ps5_core.exit_keys import BTN_LEFT, BTN_RIGHT, TOUCH_ASPECT
     window = Window()
