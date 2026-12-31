@@ -21,6 +21,7 @@ Control your PlayStation 5 running Bazzite. The portal installs and opens the su
 - <img src="portal/images/apps/gpu.webp" width="20" height="20" alt=""/> **[PS5 GPU Manager](apps/gpu)**: Manage the cyan-skillfish GPU governor, with tuning, safe points, profiles and backups.
 - <img src="portal/images/apps/ssd.webp" width="20" height="20" alt=""/> **[PS5 SSD Check](apps/ssd)**: Inspect storage health and drive information when supported.
 - <img src="portal/images/apps/vram.webp" width="20" height="20" alt=""/> **[PS5 Memory Manager](apps/vram)**: The VRAM split in the loader's vram.txt, with the GTT, TTM limit and swap layout that go with it.
+- <img src="portal/images/apps/flight.webp" width="20" height="20" alt=""/> **[PS5 Flight Recorder](apps/flight)**: What the board does, one line per second, kept for the minutes before a crash or a freeze.
 
 **Graphics**: Graphics features and tools for games.
 
@@ -29,6 +30,7 @@ Control your PlayStation 5 running Bazzite. The portal installs and opens the su
 **System**: Small quickfixes for the board's system.
 
 - <img src="portal/images/apps/quickfix.webp" width="20" height="20" alt=""/> **[PS5 Quickfix](apps/quickfix)**: Small quickfixes for one job each: Board Test's optional tools, MangoHud's config, the memory map, the journal and the boot command line. Always installed.
+- <img src="portal/images/apps/garbage.webp" width="20" height="20" alt=""/> **[PS5 Garbage Remover](apps/garbage)**: Finds crash dumps, the Trash and caches that fill up, and deletes what you check.
 
 **Management**: Manage devices, connections, files and passwords.
 

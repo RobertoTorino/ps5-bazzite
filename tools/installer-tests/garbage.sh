@@ -1,69 +1,80 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Exercise dev/garbage/install.sh, Nexus Garbage Remover's installer: the launcher, menu entry and Desktop icon point
-# at this checkout, the hourly reminder is a systemd user timer (systemctl only records what it is asked),
-# --no-desktop-shortcut drops the icon, root and unknown options are refused, uninstall removes the timer and leaves
-# the checkout and the settings, --purge removes them. Runs with the shims from shims.sh (CI).
+# Exercise apps/garbage/install.sh: install from the checkout (core bundled, shared venv, no sudo), a staged release
+# replacing it, uninstall with and without other venv users, --purge, and the refusal to run as root.
+# Runs with the shims from shims.sh.
 set -u
-SUITE=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)
-A=$SUITE/dev/garbage
-T=/tmp/nexus-garbage-test
+SUITE=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
+NEXUS=$SUITE                        # the repository: the tools (stage_app.py) and core/
+T=/tmp/ps5-garbage-remover-test
 # shellcheck source=tools/installer-tests/shims.sh
 source "$(dirname "${BASH_SOURCE[0]}")/shims.sh" "$T"; set +e
 fail=0
 check() { if eval "$2"; then echo "  ok   $1"; else echo "  FAIL $1"; fail=1; fi; }
-printf '#!/bin/sh\necho "$*" >> "%s"\n' "$T/systemctl.log" > "$T/shims/systemctl"
-chmod +x "$T/shims/systemctl"
-APP=nexus-garbage-remover
-L=$HOME/.local/bin/$APP
-M=$XDG_DATA_HOME/applications/$APP.desktop
-I=$HOME/Desktop/$APP.desktop
+D=$XDG_DATA_HOME
+APP=ps5-garbage-remover
+A=$D/$APP/app
 U=$XDG_CONFIG_HOME/systemd/user
-R=nexus-garbage-remover-reminder
+R=$APP-reminder
+OLD=nexus-garbage-remover-reminder
+printf '#!/bin/sh\necho "$*" >> "%s"\n' "$T/systemctl.log" > "$T/shims/systemctl"; chmod +x "$T/shims/systemctl"
+# what Nexus Garbage Remover's installer left: a launcher into the checkout and its hourly timer
+mkdir -p "$HOME/.local/bin" "$U"; touch "$HOME/.local/bin/nexus-garbage-remover" "$U/$OLD.timer" "$U/$OLD.service"
+printf '#!/bin/sh\necho "sudo called: $*" >&2\nexit 1\n' > "$T/shims/sudo"     # nothing here needs root
 
-echo "== 1. install"
-mkdir -p "$HOME/Desktop"
-bash "$A/install.sh" > "$T/log1" 2>&1; rc=$?
+echo "== 1. install from the suite checkout"
+bash "$SUITE/apps/garbage/install.sh" > "$T/log1" 2>&1; rc=$?
 check "exit 0" "[ $rc -eq 0 ]"
-check "launcher runs this checkout's run.sh" "[ -x $L ] && grep -qF 'exec \"$A/run.sh\"' $L"
-check "menu entry" "grep -qx 'Exec=$L' $M && grep -qx 'Icon=$A/images/$APP-128.png' $M && grep -qx 'StartupWMClass=$APP' $M"
-check "the icon exists" "[ -f $A/images/$APP.webp ] && [ -f $A/images/$APP-128.png ]"
-check "desktop icon, executable" "[ -x $I ]"
-check "reminder service runs the hourly check" "grep -qx 'ExecStart=$L --remind' $U/$R.service && grep -qx 'Type=oneshot' $U/$R.service"
-check "reminder timer hourly, caught up after a missed hour" "grep -qx 'OnCalendar=hourly' $U/$R.timer && grep -qx 'Persistent=true' $U/$R.timer && grep -qx 'WantedBy=timers.target' $U/$R.timer"
-check "reminder timer enabled" "grep -qx -- '--user enable --now $R.timer' $T/systemctl.log"
+check "no sudo used" "! grep -q 'sudo called' $T/log1 && [ -z \"\$(ls -A $T/opt)\" ]"
+check "Nexus Garbage Remover's launcher and timer gone" "[ ! -e $HOME/.local/bin/nexus-garbage-remover ] && [ ! -e $U/$OLD.timer ] && [ ! -e $U/$OLD.service ] && grep -qx -- '--user disable --now $OLD.timer' $T/systemctl.log"
+check "reminder service runs the hourly check" "grep -qx 'ExecStart=$HOME/.local/bin/$APP --remind' $U/$R.service && grep -qx 'Type=oneshot' $U/$R.service"
+check "reminder timer hourly, enabled" "grep -qx 'OnCalendar=hourly' $U/$R.timer && grep -qx 'Persistent=true' $U/$R.timer && grep -qx -- '--user enable --now $R.timer' $T/systemctl.log"
+check "app copied" "[ -f $A/garbage_remover/main_window.py ] && [ -f $A/images/$APP.webp ] && [ -f $A/images/$APP-128.png ]"
+check "core bundled from checkout" "[ -f $A/ps5_core/theme.py ] && [ -f $A/ps5_core/widgets.py ]"
+check "no tests or caches copied" "[ ! -d $A/tests ] && ! find $A -name __pycache__ | grep -q ."
+check "shared venv" "[ -x $D/ps5-bazzite-suite/venv/bin/python ]"
+check "venv user marker" "[ -f $D/ps5-bazzite-suite/venv-users/$APP ]"
+check "launcher uses shared venv" "grep -qF 'ps5-bazzite-suite/venv/bin/python\" -m garbage_remover' $HOME/.local/bin/$APP"
+check "launcher cds into the app" "grep -qF 'cd \"$A\"' $HOME/.local/bin/$APP"
+check "menu entry" "grep -qx 'Exec=$HOME/.local/bin/$APP' $D/applications/$APP.desktop"
+check "desktop icon, executable" "[ -x $HOME/Desktop/$APP.desktop ]"
+check "core imports from the app copy" "(cd $A && /usr/bin/python3 -c 'import importlib.util as u, sys; s=u.find_spec(\"ps5_core\"); sys.exit(0 if s and s.origin.startswith(\"$A\") else 1)')"
 
-echo "== 2. again without the Desktop icon, and no user session: the timer is enabled for the next login"
+echo "== 2. install a staged release (core bundled in the tarball) without the Desktop icon"
+rm -rf "$T/stage"; /usr/bin/python3 "$NEXUS/tools/stage_app.py" garbage "$T/stage" > /dev/null
+echo "# release marker" >> "$T/stage/ps5_core/__init__.py"
 printf '#!/bin/sh\necho "$*" >> "%s"\ncase "$*" in *enable*) exit 1 ;; esac\n' "$T/systemctl.log" > "$T/shims/systemctl"
-bash "$A/install.sh" --no-desktop-shortcut > "$T/log2" 2>&1; rc=$?
+bash "$T/stage/install.sh" --no-desktop-shortcut > "$T/log2" 2>&1; rc=$?
 printf '#!/bin/sh\necho "$*" >> "%s"\n' "$T/systemctl.log" > "$T/shims/systemctl"
+check "without a user session the timer is enabled by its link" "[ \"\$(readlink $U/timers.target.wants/$R.timer)\" = ../$R.timer ] && grep -q 'starts with your next login' $T/log2"
 check "exit 0" "[ $rc -eq 0 ]"
-check "desktop icon removed, menu entry kept" "[ ! -e $I ] && [ -f $M ]"
-check "enabled by its link" "[ \"\$(readlink $U/timers.target.wants/$R.timer)\" = ../$R.timer ] && grep -q 'starts with your next login' $T/log2"
+check "the release's own core used" "grep -q 'release marker' $A/ps5_core/__init__.py"
+check "desktop icon removed" "[ ! -e $HOME/Desktop/$APP.desktop ]"
 
-echo "== 3. refusals"
-fakeroot -- bash "$A/install.sh" > "$T/log3" 2>&1; rc=$?
-check "root refused" "[ $rc -ne 0 ] && grep -q 'not with sudo' $T/log3"
-bash "$A/install.sh" --bogus > "$T/log3b" 2>&1; rc=$?
-check "unknown option refused" "[ $rc -ne 0 ] && grep -q 'Unknown option: --bogus' $T/log3b"
+echo "== 3. refuses to run as root"
+fakeroot -- bash "$T/stage/install.sh" > "$T/log3" 2>&1; rc=$?
+check "exit non-zero" "[ $rc -ne 0 ] && grep -q 'not with sudo' $T/log3"
 
-echo "== 4. uninstall"
-bash "$A/install.sh" --uninstall > "$T/log4" 2>&1; rc=$?
+echo "== 4. uninstall while another suite app still uses the venv"
+touch "$D/ps5-bazzite-suite/venv-users/ps5-bazzite-suite-test"
+bash "$T/stage/install.sh" --uninstall > "$T/log4" 2>&1; rc=$?
 check "exit 0" "[ $rc -eq 0 ]"
-check "launcher, menu entry and icon gone" "[ ! -e $L ] && [ ! -e $M ] && [ ! -e $I ]"
-check "reminder stopped and removed" "[ ! -e $U/$R.timer ] && [ ! -e $U/$R.service ] && [ ! -e $U/timers.target.wants/$R.timer ] && grep -qx -- '--user disable --now $R.timer' $T/systemctl.log"
-check "checkout untouched" "[ -x $A/run.sh ] && [ -f $A/install.sh ]"
+check "reminder stopped and removed" "[ ! -e $U/$R.timer ] && [ ! -e $U/$R.service ] && [ ! -e $U/timers.target.wants/$R.timer ]"
+check "app gone" "[ ! -e $D/$APP ]"
+check "venv kept" "[ -x $D/ps5-bazzite-suite/venv/bin/python ]"
+check "own marker gone" "[ ! -e $D/ps5-bazzite-suite/venv-users/$APP ]"
+check "launcher and menu entry gone" "[ ! -e $HOME/.local/bin/$APP ] && [ ! -e $D/applications/$APP.desktop ]"
 
-echo "== 5. --purge"
-bash "$A/install.sh" --purge > "$T/log5" 2>&1; rc=$?
-check "--purge alone refused" "[ $rc -ne 0 ] && grep -q 'only goes with --uninstall' $T/log5"
-bash "$A/install.sh" > "$T/log5" 2>&1
+echo "== 5. reinstall, then uninstall --purge as the last venv user"
+rm "$D/ps5-bazzite-suite/venv-users/ps5-bazzite-suite-test"
 mkdir -p "$XDG_CONFIG_HOME/$APP" && touch "$XDG_CONFIG_HOME/$APP/$APP.ini"
-bash "$A/install.sh" --uninstall > "$T/log5" 2>&1
-check "plain uninstall keeps the settings" "[ -f $XDG_CONFIG_HOME/$APP/$APP.ini ]"
-bash "$A/install.sh" --uninstall --purge > "$T/log5" 2>&1; rc=$?
+bash "$T/stage/install.sh" --purge > "$T/log5" 2>&1; rc=$?
+check "--purge alone refused" "[ $rc -ne 0 ] && grep -q 'only goes with --uninstall' $T/log5"
+bash "$T/stage/install.sh" > "$T/log5" 2>&1 && bash "$T/stage/install.sh" --uninstall --purge >> "$T/log5" 2>&1; rc=$?
 check "exit 0" "[ $rc -eq 0 ]"
-check "settings gone, checkout untouched" "[ ! -e $XDG_CONFIG_HOME/$APP ] && [ -x $A/run.sh ]"
+check "venv removed" "[ ! -e $D/ps5-bazzite-suite/venv ] && [ ! -e $D/ps5-bazzite-suite/venv-users ]"
+check "desktop icon removed" "[ ! -e $HOME/Desktop/$APP.desktop ]"
+check "settings removed" "[ ! -e $XDG_CONFIG_HOME/$APP ]"
 
-[ $fail -eq 0 ] && echo "ALL OK" || for n in 1 2 3 3b 4 5; do echo "--- log$n"; cat "$T/log$n"; done
+[ $fail -eq 0 ] && echo "ALL OK" || for n in 1 2 3 4 5; do echo "--- log$n"; cat "$T/log$n"; done
 exit $fail

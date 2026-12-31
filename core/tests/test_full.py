@@ -7,10 +7,11 @@ import datetime
 
 import pytest
 from PyQt6.QtCore import Qt
+from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QApplication, QDialog, QLabel, QWidget
 
 from ps5_core import keep, widgets
-from ps5_core.full import design, glyphs, keys, popups, status
+from ps5_core.full import cards, design, glyphs, keys, popups, status, view
 from ps5_core.keep_dialog import KeepDialog
 
 
@@ -115,3 +116,28 @@ def test_a_dialog_darkens_its_window_only_while_it_is_open(full_size, monkeypatc
     assert dialog.boxes[0].minimumHeight() == design.POPUP_ROW and dialog.boxes[0].font().pixelSize() == design.POPUP_FONT
     assert not window.findChild(popups._Shade) or not window.findChild(popups._Shade).isVisible()
     QApplication.processEvents()
+
+
+def test_the_cards_show_their_values(qapp):
+    fact, table = cards.FactCard("Recorder"), cards.TableCard("GPU", ("Now", "Highest"), ("Load", "Clock"))
+    for card in (fact, table):
+        card.setStyleSheet(cards.style(lambda size: size))
+        card.rescale(lambda size: size)
+    fact.set_value("Recording", "good")
+    table.set_row(1, ("500 MHz", "1500 MHz"))
+    assert fact.value.text() == "Recording" and fact.value.property("part") == "good"
+    assert [cell.text() for cell in table.cells[1]] == ["500 MHz", "1500 MHz"] and table.cells[0][0].text() == ""
+
+
+def test_a_row_is_unchecked_by_a_key_and_moves_the_focus(qapp):
+    row, moves = view.CheckRow("Trash", "~/Trash", "find", "3.0 MB"), []
+    row.moved.connect(moves.append)
+    QTest.keyClick(row, Qt.Key.Key_Space)
+    assert not row.isChecked()
+    row.click()
+    QTest.keyClick(row, Qt.Key.Key_Down)
+    assert row.isChecked() and moves == ["down"]
+    row.set_scale(0.7)
+    assert row.height() == round(design.CHECK_H * 0.7)
+    row.resize(800, row.height())
+    row.grab()

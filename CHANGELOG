@@ -1,3 +1,7 @@
+Changelog: 31-12-2026 02:03:25
+
+Added. PS5 Flight Recorder (apps/flight) and PS5 Garbage Remover (apps/garbage) are apps of the portal. They were the development apps Nexus Flight Recorder and Nexus Garbage Remover in dev/. Each has its own chapter in the wiki. Made in bc250-bazzite.
+
 Changelog: 31-12-2026 00:53:17
 
 Added. PS5 Game Loader (apps/loader) starts GOG and other Windows games without Steam or Heroic open. It is in the portal's manifest, the wiki, the lists of apps, the Privacy page and the installer tests.

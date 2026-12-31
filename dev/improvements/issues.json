@@ -803,7 +803,7 @@
   },
   {
    "number": 42,
-   "name": "Nexus Flight Recorder",
+   "name": "PS5 Flight Recorder",
    "description": "Writes down what the board does, one line per second, so the minutes before a fault are there afterward.",
    "issues": [
     {
@@ -816,7 +816,7 @@
   },
   {
    "number": 43,
-   "name": "Nexus Garbage Remover",
+   "name": "PS5 Garbage Remover",
    "description": "Finds the garbage on this machine and deletes the places you check.",
    "issues": [
     {

@@ -130,6 +130,14 @@ manual = "development/dashboard/"
 name = "PS5 Game Loader"
 launchers = ["~/.local/bin/ps5-loader"]
 
+[app.flight]
+name = "PS5 Flight Recorder"
+launchers = ["~/.local/bin/ps5-flight-recorder"]
+
+[app.garbage]
+name = "PS5 Garbage Remover"
+launchers = ["~/.local/bin/ps5-garbage-remover"]
+
 [[tool]]
 name = "umr"
 rpm = "umr"
@@ -308,6 +316,11 @@ usage = "Privilege for system checks and tests that need administrator access."
 owner = "vram"
 need = "optional"
 usage = "The fallback to restart the board after a learning step, when systemctl may not."
+
+[[tool.source]]
+owner = "flight"
+need = "optional"
+usage = "Removes the recorder's service when the app is uninstalled."
 
 [[tool]]
 name = "journalctl"
@@ -578,6 +591,14 @@ specifier = ">=6.11,<7"
 owner = "loader"
 specifier = ">=6.11,<7"
 
+[[dependency.source]]
+owner = "flight"
+specifier = ">=6.11,<7"
+
+[[dependency.source]]
+owner = "garbage"
+specifier = ">=6.11,<7"
+
 [[dependency]]
 name = "PyQt6-Charts"
 description = "The Qt charts used for Board Test's graphs."
@@ -730,6 +751,16 @@ owner = "vram"
 need = "required"
 usage = "Password prompt for writing the loader's files, the swap layout and the memory guard."
 
+[[tool.source]]
+owner = "flight"
+need = "required"
+usage = "Password prompt for installing, starting and stopping the recorder."
+
+[[tool.source]]
+owner = "garbage"
+need = "optional"
+usage = "Password prompt for deleting the crash dumps."
+
 [[tool]]
 name = "udevadm"
 description = "Reloads and triggers device rules after Webcam installs a rule."
@@ -798,6 +829,16 @@ need = "required"
 usage = "Tell your user's systemd about the load service, which sends the camera's firmware when it is plugged in."
 anchor = "loading-by-itself"
 
+[[tool.source]]
+owner = "flight"
+need = "required"
+usage = "Starts and stops the recorder's service, and says whether it runs."
+
+[[tool.source]]
+owner = "garbage"
+need = "optional"
+usage = "Turns on the timer of the hourly check."
+
 [[tool]]
 name = "firewall-cmd"
 description = "The command line of firewalld, the firewall."
@@ -832,6 +873,11 @@ need = "optional"
 owner = "vram"
 need = "optional"
 usage = "The notification when a game wants a profile or a change is ready; without it only the window says so."
+
+[[tool.source]]
+owner = "garbage"
+need = "optional"
+usage = "The hourly notification when there is much garbage."
 
 [[tool]]
 name = "paplay"
@@ -980,6 +1026,11 @@ usage = "Gives the files of the search after boot their SELinux labels."
 owner = "fan"
 need = "optional"
 usage = "Gives the thermal guard's files their SELinux labels."
+
+[[tool.source]]
+owner = "flight"
+need = "optional"
+usage = "Gives the recorder's files their SELinux labels."
 
 [[tool]]
 name = "kreadconfig6"

@@ -36,6 +36,12 @@ BOX_SMALL = Box(430, 92, 64, 16, 16, 21, 17, state=False)
 
 PAGE_W, PAGE_H, PAGE_FONT = 190, 64, 28                 # the button that opens a page
 
+# The cards with values (cards.py), and the row of a list that is checked or not
+CARD_GAP = 12
+CARD_FONT, CARD_GROUP, CARD_NAME, CARD_VALUE = 25, 26, 20, 30
+CHECK_H, CHECK_BOX, CHECK_GAP = 70, 34, 8
+CHECK_FONT, CHECK_SMALL = 26, 21
+
 # What opens over the view, to be read from the couch (owner, 19-12-2026)
 POPUP_FONT, POPUP_TITLE, POPUP_CAPTION = 30, 42, 22
 POPUP_WIDTH = 900                                       # the widest text of an info symbol or a tooltip

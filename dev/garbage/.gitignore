@@ -1,5 +1,0 @@
-# SPDX-License-Identifier: GPL-3.0-or-later
-__pycache__/
-*.pyc
-.pytest_cache/
-.idea/

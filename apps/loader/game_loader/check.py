@@ -2,7 +2,7 @@
 """Before a game (owner, 19-12-2026): what else runs that the game can do without, and closing it. Nothing is closed
 that is not checked in the dialog. A program gets the same signal as when you log out, and Steam its own command.
 
-Nexus Flight Recorder stops for the game and starts again after it. One helper with the system's rights does both, so
+PS5 Flight Recorder stops for the game and starts again after it. One helper with the system's rights does both, so
 the password is asked once. It waits for a lock that session.py holds as long as the game runs. The kernel lets go of
 the lock however the game, the app or session.py ends."""
 
@@ -19,7 +19,7 @@ from . import APP_ID, memory
 from .memory import Program
 
 RECORDER = "nexus-flight-recorder.service"
-RECORDER_NAME = "Nexus Flight Recorder"
+RECORDER_NAME = "PS5 Flight Recorder"
 SYSTEM = Path("/sys/fs/cgroup/system.slice")
 # Run as root by pkexec: stops the recorder, waits for the lock, starts it again
 _HELPER = 'systemctl stop "$1" || exit 1; ( exec 9<"$2" && flock 9 ); systemctl start "$1"'

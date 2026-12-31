@@ -540,3 +540,37 @@ install = ["bash install.sh"]
 uninstall = ["bash install.sh --uninstall"]
 detect = ["~/.local/bin/ps5-loader"]
 launch = [["Open", "~/.local/bin/ps5-loader"]]
+
+[apps.flight]
+name = "PS5 Flight Recorder"
+summary = "What the board does, one line per second, kept for the minutes before a crash or a freeze."
+tag = "ps5-flight-v0.1.0"
+sha256 = ""
+required = false
+changes_board = true
+board_change = """
+The recorder is a root system service, installed from the app's window with your password. It is
+nexus-flight-recorder.service, with its files in /usr/local/lib/nexus-flight-recorder. It reads the sensors and /proc
+once per second and writes one line to /var/log/nexus-flight-recorder. The newest 7 days are kept. The service starts
+at every boot until you turn At boot off, also after a power off. It changes no setting of the console. Nothing
+is written to the firmware or the kernel's arguments. Stop stops the recording. Uninstalling the app
+removes the service and its files. The recordings stay.
+"""
+category = "sustainable"
+install = ["bash install.sh"]
+uninstall = ["bash install.sh --uninstall"]
+detect = ["~/.local/bin/ps5-flight-recorder"]
+launch = [["Open", "~/.local/bin/ps5-flight-recorder"]]
+
+[apps.garbage]
+name = "PS5 Garbage Remover"
+summary = "Finds crash dumps, the Trash and caches that fill up, and deletes what you check."
+tag = "ps5-garbage-v0.1.0"
+sha256 = ""
+required = false
+changes_board = false
+category = "system"
+install = ["bash install.sh"]
+uninstall = ["bash install.sh --uninstall"]
+detect = ["~/.local/bin/ps5-garbage-remover"]
+launch = [["Open", "~/.local/bin/ps5-garbage-remover"]]

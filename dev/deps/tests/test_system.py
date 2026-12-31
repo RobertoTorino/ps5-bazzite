@@ -399,38 +399,37 @@ def test_xdms_update_puts_the_checked_archive_in_the_folders_place(tmp_path):
     assert sorted(p.name for p in folder.parent.iterdir()) == ["xdm-app"]          # no work folder left beside it
 
 
-def flight_checkout(tmp_path: Path) -> Path:
-    checkout = tmp_path / "checkout"
-    package = checkout / "dev" / "flight" / "nexus_flight_recorder"
-    package.mkdir(parents=True)
-    (package / "recorder.py").write_text("# this checkout's recorder\n")
-    (package / "helper.py").write_text("# helper\n")
-    return checkout
+def flight_app(home: Path) -> Path:
+    app = home / system.FLIGHT_APP
+    for name in system.flight_sources(app):
+        name.parent.mkdir(parents=True, exist_ok=True)
+        name.write_text(f"# the app's {name.name}\n")
+    return app
 
 
 def test_the_flight_recorder_card_says_when_the_installed_copy_is_another(tmp_path):
-    """The service's copies against this checkout's recorder.py and core's sensors.py; owner, 02-12-2026: another
-    suite's checkout had installed its recorder on this board, and only the recorder's own window said so."""
-    checkout, lib = flight_checkout(tmp_path), tmp_path / "lib"
-    recorder, sensors, helper = system.flight_sources(checkout)
+    """The service's copies against the installed app's recorder.py and its core's sensors.py; owner, 02-12-2026: another
+    suite had installed its recorder on this board, and only the recorder's own window said so."""
+    app, lib = flight_app(tmp_path), tmp_path / "lib"
+    recorder, sensors, helper = system.flight_sources(app)
     lib.mkdir()
     (lib / "recorder.py").write_bytes(recorder.read_bytes())
     (lib / "sensors.py").write_bytes(sensors.read_bytes())
-    same = system.check_flight(checkout, lib)
-    assert not same.outdated and same.step is None and "this checkout's" in same.detail
+    same = system.check_flight(app, lib)
+    assert not same.outdated and same.step is None and "the app's" in same.detail
     (lib / "sensors.py").write_text("# another core's sensors\n")
-    other = system.check_flight(checkout, lib)
-    assert other.updates == (Update("sensors.py", "installed copy", "this checkout's"),)
+    other = system.check_flight(app, lib)
+    assert other.updates == (Update("sensors.py", "installed copy", "the app's"),)
     assert other.step.command == ("pkexec", "/usr/bin/python3", "-I", str(helper), "update", str(recorder),
                                   str(sensors))
-    assert not other.step.restart and "not this checkout's" in other.note
-    (lib / "recorder.py").write_text("# another checkout's recorder\n")
-    assert [u.name for u in system.check_flight(checkout, lib).updates] == ["recorder.py", "sensors.py"]
-    # no card without an installed recorder, or without the recorder in the checkout
-    none = lambda name: None
-    assert "flight" not in [s.key for s in system.read_sources(lambda *a, **k: None, none, checkout,
-                                                               home=tmp_path, flight_lib=tmp_path / "gone")]
-    assert "flight" not in [s.key for s in system.read_sources(lambda *a, **k: None, none, tmp_path / "bare",
-                                                               home=tmp_path, flight_lib=lib)]
-    assert [s.key for s in system.read_sources(lambda *a, **k: None, none, checkout, home=tmp_path,
-                                               flight_lib=lib)] == ["flight"]
+    assert not other.step.restart and "not the app's" in other.note
+    (lib / "recorder.py").write_text("# another suite's recorder\n")
+    assert [u.name for u in system.check_flight(app, lib).updates] == ["recorder.py", "sensors.py"]
+    # no card without an installed recorder, or without the app
+
+    def keys(home: Path, flight_lib: Path) -> list[str]:
+        return [s.key for s in system.read_sources(lambda *a, **k: None, lambda name: None, tmp_path / "bare", home=home,
+                                                   flight_lib=flight_lib)]
+    assert "flight" not in keys(tmp_path, tmp_path / "gone")
+    assert "flight" not in keys(tmp_path / "bare", lib)
+    assert keys(tmp_path, lib) == ["flight"]

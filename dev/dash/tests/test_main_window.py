@@ -20,10 +20,9 @@ def test_the_icons_are_nexus_at_512_and_128_px():
 def test_the_checkout_is_the_suite_with_its_development_apps():
     assert checkout.suite_name(CHECKOUT) == "PS5 Bazzite Suite"
     apps = checkout.dev_apps(CHECKOUT)
-    assert [app.key for app in apps] == ["nrt", "deps", "flight", "garbage", "improvements", "itests", "studio",
+    assert [app.key for app in apps] == ["nrt", "deps", "improvements", "itests", "studio",
                                           "sounds", "text", "textcheck", "website"]   # the release tool, then by name
     assert [app.name for app in apps] == ["Nexus Release Tool", "Nexus Dependencies for PS5",
-                                          "Nexus Flight Recorder", "Nexus Garbage Remover",
                                           "Nexus Improvements for PS5", "Nexus Installer Tests",
                                           "Nexus Remix Studio", "Nexus Sound Lab", "Nexus TTS",
                                           "Nexus Text Check for PS5", "Nexus Website for PS5"]
@@ -37,11 +36,11 @@ def test_the_window_lists_the_apps_then_the_suites_tools(qapp):
 
     assert window.windowTitle() == APP_NAME
     names = [tile.text() for tile in window.tiles]       # without Nexus and for PS5: the icon says Nexus
-    assert names == ["Release Tool", "Dependencies", "Flight Recorder", "Garbage Remover", "Improvements",
+    assert names == ["Release Tool", "Dependencies", "Improvements",
                      "Installer Tests", "Remix Studio", "Sound Lab", "TTS", "Text Check", "Website",
                      "Portal video tour", "Apps video tour", "Convert icons"]
     assert window.tiles[1].data.name == "Nexus Dependencies for PS5"         # the messages keep the full name
-    assert [tile.isEnabled() for tile in window.tiles] == [True] * 14
+    assert [tile.isEnabled() for tile in window.tiles] == [True] * 12
     window.close()
 
 

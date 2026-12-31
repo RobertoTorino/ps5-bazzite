@@ -38,6 +38,8 @@ body:
         - kytyps5
         - vram
         - loader
+        - flight
+        - garbage
     validations:
       required: true
   - type: textarea

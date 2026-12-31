@@ -49,8 +49,10 @@ Every app with its icon and its category.
 | ![](../assets/apps/overlay.webp){ .app-icon } [PS5 System Overlay](overlay.md) | Sustainable |
 | ![](../assets/apps/ssd.webp){ .app-icon } [PS5 SSD Check](ssd.md) | Sustainable |
 | ![](../assets/apps/vram.webp){ .app-icon } [PS5 Memory Manager](vram.md) | Sustainable |
+| ![](../assets/apps/flight.webp){ .app-icon } [PS5 Flight Recorder](flight.md) | Sustainable |
 | ![](../assets/apps/upscaler.webp){ .app-icon } [PS5 Upscaler Manager](upscaler.md) | Graphics |
 | ![](../assets/apps/quickfix.webp){ .app-icon } [PS5 Quickfix](quickfix.md) | System |
+| ![](../assets/apps/garbage.webp){ .app-icon } [PS5 Garbage Remover](garbage.md) | System |
 | ![](../assets/apps/bluetooth.webp){ .app-icon } [PS5 Bluetooth Manager](bluetooth.md) | Management |
 | ![](../assets/apps/controller.webp){ .app-icon } [PS5 Controller Manager](controller.md) | Management |
 | ![](../assets/apps/cec.webp){ .app-icon } [PS5 CEC Manager](cec.md) | Management |

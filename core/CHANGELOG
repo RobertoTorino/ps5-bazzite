@@ -1,3 +1,11 @@
+Changelog: 31-12-2026 03:32:59
+
+Fixed. In a small window, the name in a row to check stands beside its box and no longer against it.
+
+Changelog: 31-12-2026 02:03:25
+
+Added. The full-screen window has cards for values (full/cards.py), a row to check or uncheck (CheckRow), and the symbols power and clock. A list to choose from is as large as the rest of a dialog. The question before a game names PS5 Flight Recorder, the recorder's new name.
+
 Changelog: 31-12-2026 01:14:42
 
 Version 6.3.0.

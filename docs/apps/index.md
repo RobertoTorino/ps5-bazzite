@@ -39,6 +39,7 @@ of it.
 | ![](../assets/apps/overlay.webp){ .app-icon } [PS5 System Overlay](overlay.md) | A small always-on-top window with the PS5's live CPU, GPU, memory, fan and temperature values. |
 | ![](../assets/apps/ssd.webp){ .app-icon } [PS5 SSD Check](ssd.md) | Inspect storage health and drive information when supported. |
 | ![](../assets/apps/vram.webp){ .app-icon } [PS5 Memory Manager](vram.md) | The VRAM split in the loader's vram.txt, with the GTT, TTM limit and swap layout that go with it. **Changes the board.** |
+| ![](../assets/apps/flight.webp){ .app-icon } [PS5 Flight Recorder](flight.md) | What the board does, one line per second, kept for the minutes before a crash or a freeze. **Changes the board.** |
 
 **Graphics**: Graphics features and tools for games.
 
@@ -51,6 +52,7 @@ of it.
 | App | What it does |
 |---|---|
 | ![](../assets/apps/quickfix.webp){ .app-icon } [PS5 Quickfix](quickfix.md) | Small quickfixes for one job each: Board Test's optional tools, MangoHud's config, the memory map, the journal, Ethernet First, the boot command line and Bluetooth's ERTM. Always installed. |
+| ![](../assets/apps/garbage.webp){ .app-icon } [PS5 Garbage Remover](garbage.md) | Finds crash dumps, the Trash and caches that fill up, and deletes what you check. |
 
 **Management**: Manage devices, connections, files and passwords.
 

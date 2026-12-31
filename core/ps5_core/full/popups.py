@@ -148,6 +148,9 @@ def dress(dialog: QDialog) -> None:
         f"QPushButton:disabled {{ color:{muted(theme)}; }}"
         f"QLineEdit, QAbstractSpinBox {{ {edge} border-radius:{px(8)}px; padding:{px(8)}px {px(12)}px; }}"
         f"QLineEdit:focus, QAbstractSpinBox:focus {{ border-color:{ORANGE}; }}"
+        f"QComboBox {{ {edge} border-radius:{px(8)}px; padding:{px(8)}px {px(12)}px; min-height:{px(design.POPUP_ROW) - 20}px; }}"
+        f"QComboBox, QComboBox QAbstractItemView {{ font-size:{px(design.POPUP_FONT)}px; }}"
+        f"QComboBox:focus {{ border-color:{ORANGE}; }}"
         "QAbstractSpinBox::up-button, QAbstractSpinBox::down-button { width:0; border:none; }"
         "QScrollArea, QScrollArea > QWidget > QWidget { background:transparent; }"
         + _menu_style())

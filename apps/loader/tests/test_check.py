@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""What runs before a game, what is closed, and Nexus Flight Recorder until the game ends."""
+"""What runs before a game, what is closed, and PS5 Flight Recorder until the game ends."""
 
 from __future__ import annotations
 
@@ -144,4 +144,4 @@ def test_without_the_password_the_game_does_not_start(window, monkeypatch):
     window.play(window.games[0].key)
     QTest.qWait(30)
     assert window.started_with == [] and window.play_button.isEnabled()
-    assert window.said == "Nexus Flight Recorder still runs, so Cyberpunk 2077 did not start."
+    assert window.said == "PS5 Flight Recorder still runs, so Cyberpunk 2077 did not start."

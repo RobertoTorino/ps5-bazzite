@@ -71,8 +71,6 @@ of its own that keeps running when the dashboard closes.
 |---|---|
 | **Nexus Release Tool** | The release front end: a release's versions, CHANGELOG entries, pins and portal bump, and the board checks ([Releases](releases.md)). |
 | **Nexus Dependencies for PS5** | The suite's Python packages and tools on this machine, what is missing or outdated, and Fix for it ([below](#deps)). |
-| **Nexus Flight Recorder** | What the board does, one line per second, kept for after a fault ([below](#flight-recorder)). |
-| **Nexus Garbage Remover** | The garbage on this machine, with its size, and Delete for it ([below](#garbage-remover)). |
 | **Nexus Improvements for PS5** | The issues of every app, with the open ones, the done ones and what another suite still needs ([below](#improvements)). |
 | **Nexus Installer Tests** | The suite's installer tests, one at a time ([below](#installer-tests)). |
 | **Nexus Remix Studio** | Mixes a voice with a synthesized background and saves the result ([below](#remix-studio)). |
@@ -323,7 +321,7 @@ the format.
 machine, which apps and features use them, and what is missing or must be updated; **Fix** installs that. On top,
 it shows whether a Bazzite update waits for you and every update the machine has: Bazzite's image, the Flatpaks,
 Homebrew, Rust, the development venv, Prime95's mprime when it is in `~/mprime` and Xtreme Download Manager when it
-is in `~/.local/opt/xdm-app`. It also shows when Nexus Flight Recorder's installed service is not this checkout's. It runs from the checkout, like every development app; its catalog of the
+is in `~/.local/opt/xdm-app`. It also shows when PS5 Flight Recorder's service is from another version than the app. It runs from the checkout, like every development app; its catalog of the
 suite is `dev/deps/nexus_deps/catalogs/ps5-bazzite.toml`. The catalog lists the programs that the portal, the
 apps and core run. Every app carries core, so core's programs count while any app is installed. The catalog also
 lists what Nexus Release Tool needs, such as Nexus TTS's speech engine for the Portal Tour's voice. A development
@@ -368,15 +366,15 @@ card shows as soon as its own answer is in. A slow source, such as `brew update`
 | Rust | `rustup check` (the toolchains and rustup) | `rustup update` |
 | Python venv (.venv-linux) | `pip list --outdated` and a dry run of `requirements-dev.txt` | `pip install --upgrade` of the outdated packages within `requirements-dev.txt` |
 | Xtreme Download Manager, when it is in `~/.local/opt/xdm-app` | GitHub's latest release of `subhra74/xdm`, against the version in `lib/app/xdm-app.cfg` | `xdm_update.sh`: the release's Linux x64 archive, checked against GitHub's SHA-256, in place of the folder |
-| Nexus Flight Recorder, when its service is installed | the copies in `/usr/local/lib/nexus-flight-recorder`, against this checkout's `recorder.py` and core's `sensors.py` | `pkexec` with the recorder's `helper.py update`. A running recorder restarts. Start and At boot stay as they were. |
+| PS5 Flight Recorder, when its service and the app are installed | the copies in `/usr/local/lib/nexus-flight-recorder`, against the installed app's `recorder.py` and `sensors.py` | `pkexec` with the recorder's `helper.py update`. A running recorder restarts. Start and At boot stay as they were. |
 
 Xtreme Download Manager (XDM) is no package. Its Linux release is one folder. Unpack the whole folder into
 `~/.local/opt/xdm-app` and link `~/.local/bin/xdm-app` to its `bin/xdm-app`. The card shows up when that folder is
 there. Quit XDM before **Update**, from its tray icon too. Update stops while XDM runs. XDM keeps its settings in
 `~/.local/share/xdm-app`, which Update leaves alone.
 
-The Flight Recorder's service runs copies of its files. A new commit in the checkout leaves the copies behind. Both
-Bazzite suites install their recorder as the same service. So the other suite's checkout can install its recorder on
+The Flight Recorder's service runs copies of the app's files. An update of the app leaves the copies behind. Both
+Bazzite suites install their recorder as the same service. So the other suite's app can install its recorder on
 this console. The card then lists the files that differ. Its note also goes in the hourly notification.
 
 **Update** on a card asks with its command and runs it in a window with its output; **Fix** runs every card's with
@@ -539,93 +537,6 @@ Each card has one status, the most urgent that applies. The boxes at the top cou
 | **Check failed** | package | PyPI could not be reached (no network). |
 
 The check sends the names and versions of the Python packages to PyPI and OSV.dev, nothing else.
-
-## Flight Recorder
-
-**Nexus Flight Recorder** (`dev/flight/`) writes down what the board does, one line per second. After a crash or a
-freeze, the minutes before it are on the disk. A test afterward often cannot bring a fault back, and the recording
-shows what the board was doing when it happened.
-
-A system service does the recording, `nexus-flight-recorder.service`. It also runs before you log in. Its files are
-in `/var/log/nexus-flight-recorder`, one per day, and the newest 7 days are kept. A day is about 13 MB. A line
-reaches the disk within 2 seconds. Each line holds:
-
-- the time, the boot it belongs to and the threads online
-- the CPU load and temperature
-- the SoC temperature and the warmest board temperature
-- the GPU load, clock and temperature, and the GPU's temperature limit
-- the fan's duty
-- the memory, the GPU memory and the swap in use, and the memory pressure
-- the name of the program that used the most CPU in that second
-
-The window shows the service's state in its header. **Recording since** is the time it started. **Today's file** is
-its size, and **Days kept** counts the days on the disk. Three pills follow:
-
-- **Install**, **Start** or **Stop** does that with the recorder. It asks for your password.
-- **At boot** turns starting with the board on or off. It asks for your password.
-- **Open** opens the folder with the files.
-
-Type a time after **Show the minutes around**, such as `00:46`, and pick the day. The table then shows each value's
-last, lowest and highest between 5 minutes before and 5 minutes after that time. Without a time it shows the last
-10 minutes and follows the recording. The line under the table names the programs that were busiest in those
-minutes, and says when the board restarted in them.
-
-The recorder reads the console's own sensors and files in `/proc`. It writes nowhere but its folder. It uses about
-2 percent of one thread.
-
-The service runs copies of `recorder.py` and core's `sensors.py`. When the copies are not this checkout's, the
-window says so. Nexus Dependencies says so too, in its hourly notification. Its **Nexus Flight Recorder** card
-installs this checkout's copies. Both Bazzite suites use the same service and folder. Start the recorder from the
-suite of the device it runs on.
-
-`dev/flight/install.sh --uninstall` removes the menu entry and says how to remove the
-service.
-
-## Garbage Remover
-
-**Nexus Garbage Remover** (`dev/garbage/`) shows the garbage on this machine and deletes what you check. Garbage is
-files nobody needs again, which fill up a disk over time. `tools/clean_caches.py` removes our tools' old leftovers
-before every local CI run.
-
-The table lists each place that holds 1 MB of garbage or more, the largest first. The Trash shows whenever it holds
-a file, however small:
-
-| What | Where | Removed with |
-|---|---|---|
-| **Crash dumps** | `/var/lib/systemd/coredump` | `sudo find /var/lib/systemd/coredump -mindepth 1 -delete` |
-| **Steam's crash reports** | `config/htmlcache/BrowserMetrics` in Steam's folder | `find <that folder> -mindepth 1 -delete` |
-| **Trash** | `~/.local/share/Trash` | `find ~/.local/share/Trash -mindepth 1 -not -path ~/.local/share/Trash/files -not -path ~/.local/share/Trash/info -delete` |
-| **Picture previews** | `~/.cache/thumbnails` | `find ~/.cache/thumbnails -mindepth 1 -delete` |
-| **pip's download cache** | `~/.cache/pip` | `find ~/.cache/pip -mindepth 1 -delete` |
-| **Homebrew's downloads** | `~/.cache/Homebrew` | `brew cleanup --prune=all` |
-| **uv's download cache** | `~/.cache/uv` | `find ~/.cache/uv -mindepth 1 -delete` |
-| **dnf's cache** | `~/.cache/libdnf5` | `find ~/.cache/libdnf5 -mindepth 1 -delete` |
-| **VS Code's extension downloads** | `~/.config/Code/CachedExtensionVSIXs` | `find ~/.config/Code/CachedExtensionVSIXs -mindepth 1 -delete` |
-| **The local CI's cache** | each `~/.cache/*-ci-local` folder | `find <that folder> -mindepth 1 -delete` |
-| **Claude Code's conversations** | `~/.claude/projects` | `find ~/.claude/projects -mindepth 2 -not -path '~/.claude/projects/*/memory' -not -path '~/.claude/projects/*/memory/*' -delete` |
-
-The size of Homebrew's row leaves out the folders `api`, `bootsnap` and `tool-selection`. `brew cleanup` keeps
-them, because Homebrew needs them to run.
-
-The local CI's cache has a row for each suite, such as `ps5-bazzite-ci-local`. It holds the venvs and the downloads the
-local CI keeps between runs. `tools/clean_caches.py` only removes a venv that no run used for a week. This row
-removes all of it, and the next run builds it again. Leave the row unchecked while a run is going.
-
-Claude Code's conversations are the history of each conversation. Without it an old conversation cannot be
-continued. The `memory` folder of each project stays and is not counted. Leave the row unchecked while a
-conversation is open.
-
-Each row shows its size, and its tooltip says what the files are. Every row is checked at first. Uncheck a row to
-keep that place. **Can be removed** shows the total, and **Checked** shows what **Delete** would remove. **Delete**
-asks first and lists each place with its size. The crash dumps belong to the system, so for them the app asks for
-your password once. The folders themselves stay, only their content goes. The round symbol at the right of the
-title looks again.
-
-Every hour, or at the next login when the machine was off, the app measures the garbage without a window. From
-1 GB on, a desktop notification says how much there is, with the largest places. It says so once a day, or sooner
-when the garbage grew by another GB. **Open** opens the window. The notification deletes nothing. It is a systemd
-user timer, `nexus-garbage-remover-reminder.timer`, that `install.sh` adds and `--uninstall` removes.
-`systemctl --user disable --now nexus-garbage-remover-reminder.timer` switches it off.
 
 ## Website
 

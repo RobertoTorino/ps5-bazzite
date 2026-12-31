@@ -1,0 +1,33 @@
+Changelog: 31-12-2026 02:03:25
+
+Added. PS5 Flight Recorder is an app of the portal, in the full-screen design and for a controller too. It was Nexus Flight Recorder, a development app that ran from a checkout. The values are in the cards CPU, GPU and Board. The Time symbol asks for the day, the hour and the minute of a crash. For the last minutes the window reads only the end of today's file, and it rests while another window has the focus. Its uninstall removes the recorder's service and keeps the recordings. The service, its folder and the recordings keep their names, so a recorder that is installed goes on.
+
+Changelog: 13-12-2026 06:34:43
+
+Fixed. install.sh makes the checkout's dev venv when there is none (tools/dev-venv.sh), so the installed app
+starts (owner, 13-12-2026). It only printed a note, and the launcher then failed with No venv. When the venv
+cannot be made, the install stops and writes no launcher.
+
+Changelog: 11-12-2026 15:52:32
+
+Fixed. The suite's name is PS5 Bazzite Suite and its repository's is ps5-bazzite (owner, 11-12-2026). The app imports
+core as ps5_core, and its texts and tests carry the names.
+
+Changelog: 06-12-2026 08:49:48
+
+Fixed. The header has no icon anymore, so the title starts at the left edge. The owner asked for this on 06-12-2026,
+ported from bc250-bazzite.
+
+Changelog: 02-12-2026 22:59:48
+
+Added. The helper has an update action for Nexus Dependencies. It copies this checkout's files and restarts
+the recorder only when it runs. It leaves At boot as it was.
+
+Fixed. The window also compares the installed sensors.py with core's. A change in core alone went unnoticed.
+
+Changelog: 27-11-2026 17:54:15
+
+Added. Nexus Flight Recorder, a new development app. A system service writes one line per second
+with the console's sensors, the memory and the busiest program to /var/log/nexus-flight-recorder, one file per day, the
+newest 7 kept. The window installs, starts and stops the service, turns it on or off at boot, opens the folder, and
+shows each value's lowest and highest in the minutes around a time you type. It has its tile in Nexus Dashboard.

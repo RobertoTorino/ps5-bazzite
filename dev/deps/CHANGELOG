@@ -1,3 +1,7 @@
+Changelog: 31-12-2026 02:03:25
+
+Fixed. The card of PS5 Flight Recorder compares the service's files with the installed app's, not with the checkout's. The catalog has PS5 Flight Recorder and PS5 Garbage Remover, and the tools they run.
+
 Changelog: 31-12-2026 00:53:17
 
 Added. The catalog has PS5 Game Loader and umu-run, which starts its games.

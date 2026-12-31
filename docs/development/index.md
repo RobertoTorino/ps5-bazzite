@@ -28,7 +28,6 @@ dev/<name>/                   the development apps, run from the checkout and ne
                               Dashboard (the door to the others), dev/nrt/ Nexus Release Tool,
                               dev/itests/ Nexus Installer Tests, dev/sounds/ Nexus Sound Lab,
                               dev/deps/ Nexus Dependencies for PS5, dev/text/ Nexus TTS, dev/studio/ Nexus Remix Studio,
-                              dev/garbage/ Nexus Garbage Remover, dev/flight/ Nexus Flight Recorder,
                               dev/textcheck/ Nexus Text Check for PS5,
                               dev/improvements/ Nexus Improvements for PS5
 docs/ mkdocs.yml              this wiki (MkDocs Material)
@@ -251,7 +250,7 @@ Each one serves one tool or one kind of work. Without it, that tool does not run
 | ffmpeg | the video tours, `tools/record-tour.sh` and `tools/record-app-tour.sh` | comes with Bazzite |
 | Nexus TTS's speech engine | the voice of the Portal Tour, `tools/record-tour.sh` | **Set up the speech engine** in [Nexus TTS](dashboard.md#nexus-tts). It needs uv (`brew install uv`) or a Python from 3.10 to 3.13 |
 | Rust, maturin, nasm and the libva headers | Remote Play's native core, for `cargo test` or `maturin build` on the machine itself | rustup from [rustup.rs](https://rustup.rs), `brew install nasm`, and maturin with pip in the venv |
-| notify-send | the hourly notifications of Nexus Dependencies and Nexus Garbage Remover | comes with Bazzite |
+| notify-send | the hourly notifications of Nexus Dependencies and PS5 Garbage Remover | comes with Bazzite |
 | GnuPG (`gpg`) | `tools/move_pin.py ffmpeg`, which checks the signature of FFmpeg's release | comes with Bazzite |
 | setools (`sesearch`, `seinfo`) | reading the SELinux policy on the board, such as which label a file needs | in a distrobox, see below |
 
@@ -328,7 +327,7 @@ new version. Make it again after the next start.
 
 ### Keeping it clean
 
-[Nexus Garbage Remover](dashboard.md#garbage-remover) shows what can go from the machine. That is crash dumps, Steam's
+[PS5 Garbage Remover](../apps/garbage.md) shows what can go from the machine. That is crash dumps, Steam's
 crash reports, the Trash and caches that fill up. It deletes what you check, after it asks. Its hourly notification says
 when there is 1 GB or more. Our tools' own leftovers go by themselves: `tools/clean_caches.py` removes them before
 every local CI run.
@@ -696,7 +695,7 @@ Code shared by the suite's apps (`core/`). Nothing in it imports an app: each ap
 | `steam` | Steam's folders and users, `installed()`, `with_steam_closed()`, `shortcuts.vdf` and the shortcuts' artwork in `grid/`, `shortcut_number()` and `play_url()` (a shortcut's number in Steam's file, and the address that starts it), `signed_in()` (whether Steam runs and is signed in, from its connection log), and `steam_environment()` (Steam started without the SDL values of our controller readers) (standard library only) |
 | `steam_art` | `draw_icon_art()`: a shortcut's four pictures drawn from an app's icon, in the icon's color |
 | `upstream` | `publish()` / `read_all()`: the updates outside the suite an app can install now, for the portal's tiles (standard library only) |
-| `full` | The full-screen window in the portal's look. `full.window` has `FullWindow`, which an app fills with its own symbols and contents. `full.view` has the big symbols, the page buttons and the game boxes. `full.glyphs` draws the symbols, `full.design` has the sizes, `full.status` the line under the title and the batteries, `full.popups` the menu and the dialogs at a size to read from the couch, and `full.keys` the controller. PS5 Game Loader uses it |
+| `full` | The full-screen window in the portal's look. `full.window` has `FullWindow`, which an app fills with its own symbols and contents. `full.view` has the big symbols, the page buttons, the game boxes and the rows to check. `full.cards` has the cards for values. `full.glyphs` draws the symbols, `full.design` has the sizes, `full.status` the line under the title and the batteries, `full.popups` the menu and the dialogs at a size to read from the couch, and `full.keys` the controller. PS5 Game Loader, PS5 Flight Recorder and PS5 Garbage Remover use it |
 | `sensors` | `Sensors.read()`: the board's live values from `/proc` and `/sys` without root (CPU, GPU, the GPU governor's temperature limit, VRAM, RAM, temperatures, network, disk, the fan), `Reading`, `Fan` |
 | `nexus` | The development apps' design (the theme `NEXUS`, with its own `RED` and filled info and refresh symbols) and their header (`header()`: the checkout's last commit and its time in place of a version) |
 

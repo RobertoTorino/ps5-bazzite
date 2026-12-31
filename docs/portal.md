@@ -201,7 +201,6 @@ Development tab's tile opens it too.
 
 - **Nexus Release Tool** prepares and starts a release.
 - **Nexus Dependencies for PS5** shows the suite's packages and tools on this machine.
-- **Nexus Garbage Remover** finds crash dumps, the Trash and caches.
 - **Nexus Improvements for PS5** keeps the issues of every app.
 - **Nexus Website for PS5** writes an article that presents the portal and its apps.
 - **Nexus Installer Tests** runs the installer tests one at a time.
@@ -472,6 +471,8 @@ app before you uninstall it, and **your settings and results**, which `--purge` 
 | Memory Manager | The VRAM split in `vram.txt` and the GTT limit in `cmdline.txt` | Set them back in the app, or press **Undo**. Then restart |
 
 Fan Controller's uninstall removes its thermal guard, and Webcam Manager's removes its camera rule.
+
+Flight Recorder's uninstall removes its service. Its recordings stay in `/var/log/nexus-flight-recorder`.
 
 Settings live in `~/.config/<app>`, data and logs in `~/.local/share/<app>`. Each app's
 `install.sh --uninstall --purge` removes them.

@@ -71,6 +71,7 @@ nav:
           - PS5 Compute Units: apps/compute.md
           - PS5 Cores and Threads: apps/cores.md
           - PS5 Fan Controller: apps/fan.md
+          - PS5 Flight Recorder: apps/flight.md
           - PS5 GPU Manager: apps/gpu.md
           - PS5 Memory Manager: apps/vram.md
           - PS5 SSD Check: apps/ssd.md
@@ -78,6 +79,7 @@ nav:
       - Graphics:
           - PS5 Upscaler Manager: apps/upscaler.md
       - System:
+          - PS5 Garbage Remover: apps/garbage.md
           - PS5 Quickfix: apps/quickfix.md
       - Management:
           - PS5 Bluetooth Manager: apps/bluetooth.md

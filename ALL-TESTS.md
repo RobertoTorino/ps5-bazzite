@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-3891 test functions (4261 cases counting the parametrized ones) in 44 test folders, and 45 installer tests.
+3904 test functions (4274 cases counting the parametrized ones) in 44 test folders, and 45 installer tests.
 
 ## Summary
 
@@ -19,6 +19,8 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/cores](#appscores) | 8 | 46 |  |
 | [apps/datstation](#appsdatstation) | 5 | 25 | 2.1 s |
 | [apps/fan](#appsfan) | 2 | 37 | 0.4 s |
+| [apps/flight](#appsflight) | 3 | 27 |  |
+| [apps/garbage](#appsgarbage) | 2 | 17 |  |
 | [apps/gpu](#appsgpu) | 15 | 73 |  |
 | [apps/kytyps5](#appskytyps5) | 8 | 80 |  |
 | [apps/loader](#appsloader) | 5 | 40 |  |
@@ -39,11 +41,9 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/vram](#appsvram) | 14 | 129 |  |
 | [apps/webcam](#appswebcam) | 12 | 114 | 2.5 s |
 | [apps/xenia](#appsxenia) | 9 | 90 | 4.2 s |
-| [core](#core) | 39 | 298 | 3.5 s |
+| [core](#core) | 39 | 300 | 3.5 s |
 | [dev/dash](#devdash) | 6 | 51 | 2.3 s |
 | [dev/deps](#devdeps) | 7 | 139 | 2.1 s |
-| [dev/flight](#devflight) | 3 | 22 |  |
-| [dev/garbage](#devgarbage) | 1 | 11 |  |
 | [dev/improvements](#devimprovements) | 3 | 39 |  |
 | [dev/itests](#devitests) | 1 | 15 | 0.3 s |
 | [dev/nrt](#devnrt) | 5 | 153 | 23.1 s |
@@ -54,7 +54,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/website](#devwebsite) | 2 | 32 |  |
 | [portal](#portal) | 22 | 285 | 30.2 s |
 | [tools](#tools) | 49 | 280 | 10.2 s |
-| **All** | | **3891** | **153 s** |
+| **All** | | **3904** | **153 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a container, Python 3.12 and the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the shell checks (shellcheck), the native build (FFmpeg) and the wiki. A push runs the jobs of what it changed, not all of them.
 
@@ -75,8 +75,8 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `datstation.sh` | Exercise apps/datstation/install.sh. |
 | `deps.sh` | Exercise dev/deps/install.sh, Nexus Dependencies' installer. |
 | `fan.sh` | Exercise apps/fan/install.sh. |
-| `flight.sh` | Exercise dev/flight/install.sh, Nexus Flight Recorder's installer. |
-| `garbage.sh` | Exercise dev/garbage/install.sh, Nexus Garbage Remover's installer. |
+| `flight.sh` | Exercise apps/flight/install.sh. |
+| `garbage.sh` | Exercise apps/garbage/install.sh. |
 | `gpu.sh` | Exercise apps/gpu/install.sh. |
 | `improvements.sh` | Exercise dev/improvements/install.sh, Nexus Improvements for PS5's installer. |
 | `itests.sh` | Exercise dev/itests/install.sh, Nexus Installer Tests's installer. |
@@ -711,6 +711,64 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_turn_off` |  |  | Turn off. |
 | `test_main_window.py` | `test_helper_error_is_shown` |  |  | Helper error is shown. |
 | `test_main_window.py` | `test_no_question_no_change` |  |  | No question no change. |
+
+## apps/flight
+
+27 tests in 3 files.
+
+| File | Test | Cases | Time | What it checks |
+|---|---|---|---|---|
+| `test_main_window.py` | `test_a_running_recorder` |  |  | A running recorder. |
+| `test_main_window.py` | `test_every_recorded_value_has_one_place` |  |  | Every recorded value has one place. |
+| `test_main_window.py` | `test_the_minutes_around_a_chosen_time` |  |  | The minutes around a chosen time. |
+| `test_main_window.py` | `test_the_time_dialog_opens_dressed` |  |  | The time dialog opens dressed. |
+| `test_main_window.py` | `test_install_asks_first` |  |  | Install asks first. |
+| `test_main_window.py` | `test_stop_start_and_at_boot` |  |  | Stop start and at boot. |
+| `test_main_window.py` | `test_a_failed_action_says_why` |  |  | A failed action says why. |
+| `test_main_window.py` | `test_an_older_installed_recorder_is_replaced_at_start` |  |  | An older installed recorder is replaced at start. |
+| `test_main_window.py` | `test_the_service_state_and_its_commands` |  |  | The service state and its commands. |
+| `test_main_window.py` | `test_version_is_the_single_source` |  |  | Version is the single source. |
+| `test_main_window.py` | `test_icons_are_beside_the_package` |  |  | Icons are beside the package. |
+| `test_reader.py` | `test_the_days_newest_first` |  |  | The days newest first. |
+| `test_reader.py` | `test_times` |  |  | Times. |
+| `test_reader.py` | `test_the_minutes_around_a_time` |  |  | The minutes around a time. |
+| `test_reader.py` | `test_without_a_time_the_last_ten_minutes` |  |  | Without a time the last ten minutes. |
+| `test_reader.py` | `test_no_lines` |  |  | No lines. |
+| `test_reader.py` | `test_sizes` |  |  | Sizes. |
+| `test_reader.py` | `test_the_last_lines_are_read_from_the_files_end` |  |  | The last lines are read from the files end. |
+| `test_recorder.py` | `test_a_line_has_every_column` |  |  | A line has every column. |
+| `test_recorder.py` | `test_memory_readings_without_their_files` |  |  | Memory readings without their files. |
+| `test_recorder.py` | `test_the_busiest_program_is_the_one_that_used_most_cpu_since_the_last_look` |  |  | The busiest program is the one that used most cpu since the last look. |
+| `test_recorder.py` | `test_a_new_day_gets_its_heading_and_the_oldest_days_go` |  |  | A new day gets its heading and the oldest days go. |
+| `test_recorder.py` | `test_the_helper_installs_switches_and_removes` |  |  | The helper installs switches and removes. |
+| `test_recorder.py` | `test_the_helpers_update_keeps_start_and_boot` |  |  | The helpers update keeps start and boot. |
+| `test_recorder.py` | `test_the_helpers_simple_actions` |  |  | The helpers simple actions. |
+| `test_recorder.py` | `test_the_helper_says_why_it_failed` |  |  | The helper says why it failed. |
+| `test_recorder.py` | `test_the_recorder_and_the_helper_need_only_the_standard_library` |  |  | The recorder and the helper need only the standard library. |
+
+## apps/garbage
+
+17 tests in 2 files.
+
+| File | Test | Cases | Time | What it checks |
+|---|---|---|---|---|
+| `test_garbage.py` | `test_it_finds_the_full_places_largest_first` |  |  | It finds the full places largest first. |
+| `test_garbage.py` | `test_the_trash_shows_with_any_file_in_it` |  |  | The Trash shows whatever it holds, a file of a few KB too (owner, 24-11-2026); an empty one does not. |
+| `test_garbage.py` | `test_emptying_the_trash_leaves_nothing_to_show` |  |  | The desktop keeps directorysizes beside files and info, its list of the trashed folders' sizes. |
+| `test_garbage.py` | `test_the_crash_dumps_take_root` |  |  | The crash dumps take root. |
+| `test_garbage.py` | `test_homebrew_only_where_it_is_installed` |  |  | Homebrew only where it is installed. |
+| `test_garbage.py` | `test_homebrews_own_cache_is_not_garbage` |  |  | Homebrews own cache is not garbage. |
+| `test_garbage.py` | `test_the_development_caches_are_places` |  |  | uv's and dnf's caches, VS Code's extension installers and each local CI's cache (owner, 13-12-2026). |
+| `test_garbage.py` | `test_claudes_folder_is_never_a_place` |  |  | Claude Code's conversations are not garbage: no place is in ~/.claude or holds it (owner, 19-12-2026). |
+| `test_garbage.py` | `test_it_tells_from_a_gigabyte_once_a_day` |  |  | It tells from a gigabyte once a day. |
+| `test_garbage.py` | `test_the_users_places_go_alone_and_the_systems_with_one_password` |  |  | The users places go alone and the systems with one password. |
+| `test_main_window.py` | `test_version_is_the_single_source` |  |  | Version is the single source. |
+| `test_main_window.py` | `test_icons_are_beside_the_package` |  |  | Icons are beside the package. |
+| `test_main_window.py` | `test_a_clean_machine` |  |  | A clean machine. |
+| `test_main_window.py` | `test_every_row_is_checked_and_unchecking_keeps_a_place` |  |  | Every row is checked and unchecking keeps a place. |
+| `test_main_window.py` | `test_the_first_row_has_the_focus_once_the_places_are_found` |  |  | The first row has the focus once the places are found. |
+| `test_main_window.py` | `test_delete_asks_first_and_takes_only_what_is_checked` |  |  | Delete asks first and takes only what is checked. |
+| `test_main_window.py` | `test_the_notifications_open_button_starts_the_app` |  |  | The hourly check opens the installed app itself, once a day (it was run.sh in a checkout). |
 
 ## apps/gpu
 
@@ -2722,7 +2780,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## core
 
-298 tests in 39 files, 3.5 s in a local run.
+300 tests in 39 files, 3.5 s in a local run.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -2812,6 +2870,8 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_full.py` | `test_another_app_keeps_its_small_popups` |  |  | Another app keeps its small popups. |
 | `test_full.py` | `test_the_menu_shows_what_is_on_and_acts` |  |  | The menu shows what is on and acts. |
 | `test_full.py` | `test_a_dialog_darkens_its_window_only_while_it_is_open` |  |  | A dialog darkens its window only while it is open. |
+| `test_full.py` | `test_the_cards_show_their_values` |  |  | The cards show their values. |
+| `test_full.py` | `test_a_row_is_unchecked_by_a_key_and_moves_the_focus` |  |  | A row is unchecked by a key and moves the focus. |
 | `test_gamelog.py` | `test_the_game_by_its_path_or_by_its_title` |  |  | The game by its path or by its title. |
 | `test_gamelog.py` | `test_an_error_report_is_an_error_as_a_whole` |  |  | KytyPS5-Native's error report: its "--- Error ---" line, the error and the source line that ends it are ERROR; the build before it and the lines after it keep their own level. |
 | `test_gamelog.py` | `test_what_the_emulator_prints_gets_a_level` |  |  | What the emulator prints gets a level. |
@@ -3184,7 +3244,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_system.py` | `test_mprime_is_checked_against_mersenne_orgs_page_and_updated_by_board_tests_installer` |  |  | Prime95's mprime, when Quickfix installed it: the release in ~/mprime/.release against the one the download page lists; Update runs Board Test's installer, which installs that release (owner, 20-11-2026). |
 | `test_system.py` | `test_xdm_is_checked_against_githubs_latest_release_and_updated_from_its_archive` |  |  | Xtreme Download Manager, unpacked into ~/.local/opt/xdm-app: the version its launcher was built as against GitHub's latest release; Update takes the release's Linux x64 archive with the SHA-256 GitHub lists. |
 | `test_system.py` | `test_xdms_update_puts_the_checked_archive_in_the_folders_place` |  |  | xdm_update.sh, run as Update runs it: the archive is checked against its SHA-256 and replaces the folder; a wrong SHA-256 changes nothing. |
-| `test_system.py` | `test_the_flight_recorder_card_says_when_the_installed_copy_is_another` |  |  | The service's copies against this checkout's recorder.py and core's sensors.py; owner, 02-12-2026: another suite's checkout had installed its recorder on this board, and only the recorder's own window said so. |
+| `test_system.py` | `test_the_flight_recorder_card_says_when_the_installed_copy_is_another` |  |  | The service's copies against the installed app's recorder.py and its core's sensors.py; owner, 02-12-2026: another suite had installed its recorder on this board, and only the recorder's own window said so. |
 | `test_upstreams.py` | `test_the_catalog_is_in_sync_with_the_apps` |  |  | The apps' names and launchers are the portal's: dev/deps/run.sh --sync-upstreams fixes this. |
 | `test_upstreams.py` | `test_every_emulator_app_is_listed` |  |  | Every app with an emulator.py has its card, with its pins read from that file (owner, 28-11-2026). |
 | `test_upstreams.py` | `test_a_new_pin_makes_the_catalog_stale` |  |  | A new pin makes the catalog stale. |
@@ -3228,53 +3288,6 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_window.py` | `test_the_question_for_dnf_names_pkexec_and_the_kernels_restart` |  |  | The question for dnf names pkexec and the kernels restart. |
 | `test_window.py` | `test_a_dnf_card_updates_the_checked_packages_alone` |  |  | A dnf card updates the checked packages alone. |
 | `test_window.py` | `test_a_package_above_a_cap_offers_move_cap_and_fix_never_moves_it` |  |  | Move cap (owner, 04-12-2026): as an emulator card's Move pin, on the card of a package whose latest release an app's cap leaves out. |
-
-## dev/flight
-
-22 tests in 3 files.
-
-| File | Test | Cases | Time | What it checks |
-|---|---|---|---|---|
-| `test_main_window.py` | `test_a_running_recorder` |  |  | A running recorder. |
-| `test_main_window.py` | `test_the_minutes_around_a_typed_time` |  |  | The minutes around a typed time. |
-| `test_main_window.py` | `test_install_asks_first` |  |  | Install asks first. |
-| `test_main_window.py` | `test_stop_start_and_at_boot` |  |  | Stop start and at boot. |
-| `test_main_window.py` | `test_a_failed_action_says_why_and_a_canceled_password_is_no_error` |  |  | A failed action says why and a canceled password is no error. |
-| `test_main_window.py` | `test_an_older_installed_recorder_is_replaced_at_start` |  |  | An older installed recorder is replaced at start. |
-| `test_main_window.py` | `test_the_service_state_and_its_commands` |  |  | The service state and its commands. |
-| `test_reader.py` | `test_the_days_newest_first` |  |  | The days newest first. |
-| `test_reader.py` | `test_times` |  |  | Times. |
-| `test_reader.py` | `test_the_minutes_around_a_time` |  |  | The minutes around a time. |
-| `test_reader.py` | `test_without_a_time_the_last_ten_minutes` |  |  | Without a time the last ten minutes. |
-| `test_reader.py` | `test_no_lines` |  |  | No lines. |
-| `test_reader.py` | `test_sizes` |  |  | Sizes. |
-| `test_recorder.py` | `test_a_line_has_every_column` |  |  | A line has every column. |
-| `test_recorder.py` | `test_memory_readings_without_their_files` |  |  | Memory readings without their files. |
-| `test_recorder.py` | `test_the_busiest_program_is_the_one_that_used_most_cpu_since_the_last_look` |  |  | The busiest program is the one that used most cpu since the last look. |
-| `test_recorder.py` | `test_a_new_day_gets_its_heading_and_the_oldest_days_go` |  |  | A new day gets its heading and the oldest days go. |
-| `test_recorder.py` | `test_the_helper_installs_switches_and_removes` |  |  | The helper installs switches and removes. |
-| `test_recorder.py` | `test_the_helpers_update_keeps_start_and_boot` |  |  | The helpers update keeps start and boot. |
-| `test_recorder.py` | `test_the_helpers_simple_actions` |  |  | The helpers simple actions. |
-| `test_recorder.py` | `test_the_helper_says_why_it_failed` |  |  | The helper says why it failed. |
-| `test_recorder.py` | `test_the_recorder_and_the_helper_need_only_the_standard_library` |  |  | The recorder and the helper need only the standard library. |
-
-## dev/garbage
-
-11 tests in 1 files.
-
-| File | Test | Cases | Time | What it checks |
-|---|---|---|---|---|
-| `test_garbage.py` | `test_it_finds_the_full_places_largest_first` |  |  | It finds the full places largest first. |
-| `test_garbage.py` | `test_the_trash_shows_with_any_file_in_it` |  |  | The Trash shows whatever it holds, a file of a few KB too (owner, 24-11-2026); an empty one does not. |
-| `test_garbage.py` | `test_emptying_the_trash_leaves_nothing_to_show` |  |  | The desktop keeps directorysizes beside files and info, its list of the trashed folders' sizes. |
-| `test_garbage.py` | `test_the_crash_dumps_take_root` |  |  | The crash dumps take root. |
-| `test_garbage.py` | `test_homebrew_only_where_it_is_installed` |  |  | Homebrew only where it is installed. |
-| `test_garbage.py` | `test_homebrews_own_cache_is_not_garbage` |  |  | Homebrews own cache is not garbage. |
-| `test_garbage.py` | `test_the_development_caches_are_places` |  |  | uv's and dnf's caches, VS Code's extension installers and each local CI's cache (owner, 13-12-2026). |
-| `test_garbage.py` | `test_claudes_conversations_go_and_its_memory_stays` |  |  | A project's memory folder is not garbage: it is not measured, and Delete leaves it with its files. |
-| `test_garbage.py` | `test_it_tells_from_a_gigabyte_once_a_day` |  |  | It tells from a gigabyte once a day. |
-| `test_garbage.py` | `test_the_users_places_go_alone_and_the_systems_with_one_password` |  |  | The users places go alone and the systems with one password. |
-| `test_garbage.py` | `test_the_window_lists_the_places_checked` |  |  | The window lists the places checked. |
 
 ## dev/improvements
 

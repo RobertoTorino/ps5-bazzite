@@ -152,6 +152,18 @@ def folder(p: QPainter, color: QColor) -> None:
     _line(p, (11, 50), (11, 15), (27, 15), (33, 23), (53, 23), (53, 50), (11, 50))
 
 
+def power(p: QPainter, _color: QColor) -> None:
+    """Starts with the board."""
+    p.drawArc(QRectF(13, 15, 38, 38), 125 * 16, 290 * 16)
+    _line(p, (32, 9), (32, 30))
+
+
+def clock(p: QPainter, color: QColor) -> None:
+    _pen(p, color, 7)
+    p.drawEllipse(QRectF(11, 11, 42, 42))
+    _line(p, (32, 21), (32, 33), (41, 38))
+
+
 def full(p: QPainter, _color: QColor) -> None:
     for corner in (((14, 26), (14, 14), (26, 14)), ((38, 14), (50, 14), (50, 26)),
                    ((50, 38), (50, 50), (38, 50)), ((26, 50), (14, 50), (14, 38))):

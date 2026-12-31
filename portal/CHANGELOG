@@ -1,6 +1,16 @@
+Changelog: 31-12-2026 06:02:40
+
+Release 13.10.0. Pins ps5-flight-v0.1.0, ps5-garbage-v0.1.0.
+
+<<<<<<< Updated upstream
 Changelog: 31-12-2026 02:36:59
 
 Release 13.9.0. Pins ps5-shadps4-v5.6.0, ps5-ppsspp-v5.5.0, ps5-pcsx2-v5.8.0, ps5-vita3k-v5.7.0, ps5-xenia-v5.6.0, ps5-kytyps5-v2.5.0.
+=======
+Changelog: 31-12-2026 02:03:25
+
+Added. PS5 Flight Recorder has a tile on the Sustainable tab, and PS5 Garbage Remover one on the System tab.
+>>>>>>> Stashed changes
 
 Changelog: 31-12-2026 01:14:42
 

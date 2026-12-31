@@ -183,7 +183,7 @@ THEMES = [
       ("#a0a0a0", "The frame of a check box. Qt draws it a bit darker than this."),
       ("#c0c0c0", "Silver outline: the border under the mouse, with the focus and of the open page's pill.")],
      "The black design of BC-250 CU Unlock for an app that stays black whatever theme is chosen (owner, 16-12-2026). It is "
-     "no choice of the user's. PS5 Game Loader has it, with orange for the focus. It is `BLACK` in `core/ps5_core/theme.py`."),
+     "no choice of the user's. PS5 Game Loader, PS5 Flight Recorder and PS5 Garbage Remover have it, with orange for the focus. It is `BLACK` in `core/ps5_core/theme.py`."),
 ]
 
 STATE_TEXT = [

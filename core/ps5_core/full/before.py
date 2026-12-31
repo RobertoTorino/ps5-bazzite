@@ -16,7 +16,7 @@ from ..programs import Program, size
 from ..steam import shutdown_command
 
 RECORDER = "nexus-flight-recorder.service"
-RECORDER_NAME = "Nexus Flight Recorder"
+RECORDER_NAME = "PS5 Flight Recorder"
 KEY = "close/"                                          # in the settings, with the program's key: 1 or 0
 CANCEL, PLAY, CLOSE = 0, 1, 2
 

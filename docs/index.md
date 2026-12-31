@@ -31,6 +31,8 @@ hide:
 the boot command line,
 [PS5 System Overlay](apps/overlay.md) keeps CPU, GPU, memory, fan and temperatures on top, and
 [PS5 SSD Check](apps/ssd.md) shows the drives' health and information.
+[PS5 Flight Recorder](apps/flight.md) records what the board does, for the minutes before a crash.
+[PS5 Garbage Remover](apps/garbage.md) finds crash dumps, the Trash and full caches, and deletes what you check.
 </div>
 <div class="home-card" markdown>
 #### :material-fan: Cooling
@@ -128,6 +130,7 @@ open, update and remove every other app of the suite. You never download an app 
 Only the apps with an orange triangle on their tile change it:
 
 - Fan Controller's thermal guard
+- Flight Recorder's service
 - Webcam Manager's camera access
 - the SSH server that SFTP Manager starts
 - GPU Manager

@@ -5,7 +5,7 @@ name a changed file. A page names:
 
 - a path of the repository in code style (`apps/gpu/install.sh`): it must exist;
 - a constant or a function in code style (`KNOWN_VERSION`, `steam.signed_in()`): the code must have it;
-- an option after one of our scripts (`dev/garbage/run.sh --remind`): that script must take it;
+- an option after one of our scripts (`dev/deps/run.sh --remind`): that script must take it;
 - in an app's chapter, a window label in bold where the page uses it as a control ("click **Delete**", "the
   **Install** pill"): the app's code, core's or the portal's must have its text. A pill's two lines may be written
   together (**PCSX2 Install**): each part is then a string in the code.

@@ -14,6 +14,8 @@
 -r apps/cores/requirements-dev.txt
 -r apps/datstation/requirements-dev.txt
 -r apps/fan/requirements-dev.txt
+-r apps/flight/requirements-dev.txt
+-r apps/garbage/requirements-dev.txt
 -r apps/gpu/requirements-dev.txt
 -r apps/kytyps5/requirements-dev.txt
 -r apps/loader/requirements-dev.txt
@@ -36,8 +38,6 @@
 -r apps/xenia/requirements-dev.txt
 -r dev/dash/requirements-dev.txt
 -r dev/deps/requirements-dev.txt
--r dev/flight/requirements-dev.txt
--r dev/garbage/requirements-dev.txt
 -r dev/improvements/requirements-dev.txt
 -r dev/itests/requirements-dev.txt
 -r dev/website/requirements-dev.txt

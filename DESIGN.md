@@ -298,7 +298,7 @@ Background colors:
 
 ### Black (dark)
 
-The black design of BC-250 CU Unlock for an app that stays black whatever theme is chosen (owner, 16-12-2026). It is no choice of the user's. PS5 Game Loader has it, with orange for the focus. It is `BLACK` in `core/ps5_core/theme.py`.
+The black design of BC-250 CU Unlock for an app that stays black whatever theme is chosen (owner, 16-12-2026). It is no choice of the user's. PS5 Game Loader, PS5 Flight Recorder and PS5 Garbage Remover have it, with orange for the focus. It is `BLACK` in `core/ps5_core/theme.py`.
 
 Text colors:
 
@@ -939,8 +939,8 @@ Every app has the icon of its category. `icons/categories.toml` assigns them, an
 | <img src="icons/gaming/gaming-128.png" width="64" alt=""> | Gaming | PS5 DatStation (`datstation`)<br>PS5 Game Loader (`loader`)<br>PS5 KytyPS5 Manager (`kytyps5`)<br>PS5 PCSX2 Manager (`pcsx2`)<br>PS5 PPSSPP Manager (`ppsspp`)<br>PS5 PlayStation Quiz (`quiz`)<br>PS5 RPCS3 Manager (`rpcs3`)<br>PS5 Vita3K Manager (`vita3k`)<br>PS5 Xenia Manager (`xenia`)<br>PS5 shadPS4 Manager (`shadps4`)<br>Remote Play (`remoteplay`)<br>XBOX Remote Play (`clb`) |
 | <img src="icons/graphics/graphics-128.png" width="64" alt=""> | Graphics | PS5 Upscaler Manager (`upscaler`) |
 | <img src="icons/management/management-128.png" width="64" alt=""> | Management | PS5 Bluetooth Manager (`bluetooth`)<br>PS5 CEC Manager (`cec`)<br>PS5 Controller Manager (`controller`)<br>PS5 Password Manager (`password`)<br>PS5 SFTP Manager (`sftp`)<br>PS5 Screen Manager (`turing`)<br>PS5 Webcam Manager (`webcam`) |
-| <img src="icons/sustainable/sustainable-128.png" width="64" alt=""> | Sustainable | PS5 Board Test (`board`)<br>PS5 Compute Units (`compute`)<br>PS5 Cores and Threads (`cores`)<br>PS5 Fan Controller (`fan`)<br>PS5 GPU Manager (`gpu`)<br>PS5 Memory Manager (`vram`)<br>PS5 SSD Check (`ssd`)<br>PS5 System Overlay (`overlay`) |
-| <img src="icons/system/system-128.png" width="64" alt=""> | System | PS5 Quickfix (`quickfix`) |
+| <img src="icons/sustainable/sustainable-128.png" width="64" alt=""> | Sustainable | PS5 Board Test (`board`)<br>PS5 Compute Units (`compute`)<br>PS5 Cores and Threads (`cores`)<br>PS5 Fan Controller (`fan`)<br>PS5 Flight Recorder (`flight`)<br>PS5 GPU Manager (`gpu`)<br>PS5 Memory Manager (`vram`)<br>PS5 SSD Check (`ssd`)<br>PS5 System Overlay (`overlay`) |
+| <img src="icons/system/system-128.png" width="64" alt=""> | System | PS5 Garbage Remover (`garbage`)<br>PS5 Quickfix (`quickfix`) |
 
 ### The portal's symbols
 

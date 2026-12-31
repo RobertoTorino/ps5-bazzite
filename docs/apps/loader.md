@@ -57,7 +57,7 @@ The app looks for programs that the game can do without. It asks when one of the
 
 - a web browser
 - Steam, Heroic, Lutris or Bottles
-- Nexus Flight Recorder
+- PS5 Flight Recorder
 
 The list then also has every other open program that uses 200 MB or more. Such a program starts unchecked, because it may
 hold work you did not save.
@@ -70,7 +70,7 @@ hold work you did not save.
 
 The app waits up to 15 seconds for the programs to close. It never lists the terminal it was started from.
 
-Nexus Flight Recorder stops only for the game, and starts again when the game ends. The system asks for your password once.
+PS5 Flight Recorder stops only for the game, and starts again when the game ends. The system asks for your password once.
 There is no recording of a crash during that game. Without the password, the game does not start. Uncheck the recorder to
 play without a password.
 

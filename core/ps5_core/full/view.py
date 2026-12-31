@@ -256,6 +256,57 @@ class GameBox(_Focusable, QAbstractButton):
             painter.drawText(QRect(x, start + at, width, high), flags, text)
 
 
+class CheckRow(_Focusable, QAbstractButton):
+    """A row of a list that is checked or not: what it is, where, a remark and its size. A click, a key or a controller's A
+    turns the check around."""
+
+    moved = pyqtSignal(str)
+    PARTS = (0.045, 0.36), (0.36, 0.64), (0.645, 0.885), (0.885, 0.985)     # of the width, each text's left and right
+
+    def __init__(self, title: str, place: str, remark: str, size: str) -> None:
+        super().__init__()
+        self.texts = title, place, remark, size
+        self.setCheckable(True)
+        self.setChecked(True)
+        self.setAccessibleName(title)
+        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.set_scale(1.0)
+
+    def set_scale(self, scale: float) -> None:
+        self.scale = scale
+        self.setFixedHeight(round(design.CHECK_H * scale))
+        self.update()
+
+    def paintEvent(self, _event) -> None:  # noqa: N802 (Qt override)
+        theme, s, painter = current_theme(), self.scale, _painter(self)
+        painter.setPen(QPen(QColor(ORANGE if self.hasFocus() else ring(theme)), 4 if self.hasFocus() else 2))
+        painter.setBrush(QColor(theme.button if self.underMouse() else theme.alt))
+        radius = design.SYMBOL_RADIUS * s
+        painter.drawRoundedRect(QRectF(self.rect()).adjusted(3, 3, -3, -3), radius, radius)
+        side = design.CHECK_BOX * s
+        box = QRectF(24 * s, (self.height() - side) / 2, side, side)
+        painter.setPen(QPen(QColor(ORANGE if self.isChecked() else muted(theme)), 3))
+        painter.setBrush(_tint(50) if self.isChecked() else Qt.BrushStyle.NoBrush)
+        painter.drawRoundedRect(box, 8 * s, 8 * s)
+        if self.isChecked():
+            glyphs.icon(glyphs.check, ORANGE).paint(painter, box.toRect())
+        left, right = (side_ | Qt.AlignmentFlag.AlignVCenter for side_ in (Qt.AlignmentFlag.AlignLeft,
+                                                                          Qt.AlignmentFlag.AlignRight))
+        looks = ((design.CHECK_FONT, True, theme.text, left), (design.CHECK_SMALL, False, theme.text, left),
+                 (design.CHECK_SMALL, False, muted(theme), left), (design.CHECK_FONT, True, theme.text, right))
+        for text, (start, end), (size, bold, color, align) in zip(self.texts, self.PARTS, looks):
+            font = QFont(self.font())
+            font.setPixelSize(round(size * s))
+            font.setBold(bold)
+            painter.setFont(font)
+            painter.setPen(QColor(color))
+            at = max(round(start * self.width()), round(box.right() + 16 * s))     # beside the box in a small window too
+            place = QRect(at, 0, round(end * self.width()) - at, self.height())
+            painter.drawText(place, int(align),
+                             painter.fontMetrics().elidedText(text, Qt.TextElideMode.ElideRight, place.width()))
+
+
 class BatteryMark(QWidget):
     """A connected device's battery as the portal draws it: upright, filled to its level, a bolt while it charges."""
 

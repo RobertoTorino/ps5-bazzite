@@ -146,3 +146,13 @@ tile = "portal/images/apps/quiz.webp"
 category = "gaming"
 icons = ["apps/loader/images/ps5-loader"]
 tile = "portal/images/apps/loader.webp"
+
+[flight]
+category = "sustainable"
+icons = ["apps/flight/images/ps5-flight-recorder"]
+tile = "portal/images/apps/flight.webp"
+
+[garbage]
+category = "system"
+icons = ["apps/garbage/images/ps5-garbage-remover"]
+tile = "portal/images/apps/garbage.webp"

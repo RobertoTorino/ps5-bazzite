@@ -88,6 +88,8 @@ asks before it installs or opens them. Every change is software-only, and you ca
 | controller | Your DualSense and DualSense Edge, managed right on Bazzite. |
 | ssd | Know how your drives are doing. Their health and details, with an optional speed test. |
 | overlay | Your vitals, always in sight. CPU, GPU, memory, fan and temperatures in a window on top. |
+| flight | The minutes before a crash, on record. One line per second, kept for seven days. |
+| garbage | Free up space. It finds crash dumps, the Trash and full caches, and deletes what you check. |
 | fan | Stay cool under load. A thermal guard warns, cools and shuts down cleanly at a critical temperature. |
 | compute | See which compute units of your GPU run and which are locked. Nothing is changed. |
 | cores | See your CPU's cores and threads at a glance. It tests each core under load. |
