@@ -3,7 +3,7 @@
 
 APP_NAME = "PS5 Password Manager"
 APP_ID = "ps5-password"
-__version__ = "2.2.0"
+__version__ = "2.3.0"
 
 from pathlib import Path
 

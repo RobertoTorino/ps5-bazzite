@@ -3,7 +3,7 @@
 
 APP_NAME = "PS5 KytyPS5 Manager"
 APP_ID = "ps5-kytyps5"
-__version__ = "2.3.1"
+__version__ = "2.4.0"
 
 from pathlib import Path
 

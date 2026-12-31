@@ -1,3 +1,7 @@
+Changelog: 31-12-2026 01:14:42
+
+Release 0.1.0.
+
 Changelog: 31-12-2026 00:53:17
 
 Added. PS5 Game Loader, the first version, from BC-250 Game Loader 0.3.0. It lists the GOG games Heroic installed and the programs you add, and starts them with umu-run, without Steam or Heroic open. One click or A starts a game, pauses it or lets it go on. A right-click or Y stops it. Before a game it asks which open programs to close. Its window is core's full-screen window.

@@ -1,3 +1,7 @@
+Changelog: 31-12-2026 01:14:42
+
+Version 6.3.0.
+
 Changelog: 31-12-2026 00:53:17
 
 Added. The parts of bc250-bazzite that PS5 Game Loader needs: the full-screen window (full/), the start of a game with umu-run (umu.py and umu_run.sh) and the open programs that use memory (programs.py), each with its tests. theme.py has the black design BLACK and a color for the frame of a check box. widgets.py has set_popups() and the font sizes of a metric box. keep_dialog.py can scroll a long list. exit_keys.py lets LB and RB step through pages without tabs. The other apps look and work the same.
