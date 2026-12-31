@@ -30,13 +30,13 @@ from ps5_core.updates import Fetch, ReleaseInfo, github_fetch, latest_release
 
 from . import APP_ID, __version__
 
-VERSION = "2026-12-06-3c09c3f"          # KytyPS5-Native names a release after its date and commit
+VERSION = "2026-12-18-aab8ba4"          # KytyPS5-Native names a release after its date and commit
 TAG = f"KytyPS5-Native-{VERSION}"
 ASSET = f"{TAG}-Linux-x86_64.tar.gz"
-SHA256 = "b6f83635a82c147e3769e91210ad8f0dd946a2f8fcc1dc90392d47f3967c143f"
+SHA256 = "1598343d2c488b73edf63c42c8c6136530734954bb19a064d7b11c83ec2d77bc"
 SIZE_MB = 41                            # the archive, for the question before downloading
 NAME = TAG                              # the release's name on GitHub
-PUBLISHED = "2026-12-06"
+PUBLISHED = "2026-12-18"
 MEMBER = "kyty_emulator"                # the emulator in a build's folder
 LAUNCHER = "kyty_launcher"              # its own window, beside it
 HELPER_INSTALL = "install-helper.sh"    # installs the GPU helper kyty-lodhw as a system service (root)

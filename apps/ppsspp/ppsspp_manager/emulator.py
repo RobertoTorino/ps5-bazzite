@@ -26,11 +26,11 @@ from ps5_core.updates import Fetch, ReleaseInfo, github_fetch
 
 from . import APP_ID, __version__
 
-VERSION = "2.0"
+VERSION = "2.0.2"
 TAG = f"v{VERSION}"
 ASSET = f"PPSSPP-{TAG}-anylinux-x86_64.AppImage"
-SHA256 = "3246e24f7eac5f53f19022bda9e75f59acce7e8c2f71ef1bf3718a20e3668ef7"
-SIZE = 60940026                         # bytes of the AppImage
+SHA256 = "39c8fbfa9f36794d92f674213e02c5c5ba3a3accab1cb72c6c7c1eb4f2887298"
+SIZE = 61331557                         # bytes of the AppImage
 SIZE_MB = round(SIZE / (1 << 20))       # for the question before downloading
 MEMBER = "ppsspp.AppImage"              # the name it is installed under, the same for every version
 REPO = "hrydgard/ppsspp"
@@ -86,7 +86,7 @@ def sha256(path: Path) -> str:
 
 def tested() -> Build:
     """The build this version of the app was tried with."""
-    return Build(VERSION, TAG, "2026-12-09", builds.RELEASE, URL, ASSET, SHA256, SIZE, RELEASE_PAGE)
+    return Build(VERSION, TAG, "2026-12-22", builds.RELEASE, URL, ASSET, SHA256, SIZE, RELEASE_PAGE)
 
 
 def install(home: Path, fetch: Download = download, progress: Progress | None = None) -> str:

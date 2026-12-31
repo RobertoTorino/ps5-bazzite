@@ -30,13 +30,13 @@ from ps5_core.updates import Fetch, ReleaseInfo, github_fetch
 
 from . import APP_ID, __version__
 
-BUILD = 4629                            # Vita3K's build number, counted over its whole history
+BUILD = 4831                            # Vita3K's build number, counted over its whole history
 VERSION = str(BUILD)                    # how the app names it; also the folder it is installed in
 SEMVER = "0.2.1"                        # what it calls itself (Vita3K --version: v0.2.1 4464-586891c5)
-COMMIT = "882dc463649228e9268d169ebdadb4dc63f255b3"
+COMMIT = "c804ebf31ddb088818507312dcbf2ff7b6e1727a"
 ASSET = "Vita3K-x86_64.AppImage"        # the same name in every build's release
-SHA256 = "d5cb918be8dbf7b705364aeb9a798f337ef2fef94b0c2d6e89e31df08e014199"
-SIZE = 91043959                         # bytes: how the app tells that the AppImage was replaced by another build
+SHA256 = "e364d51e23963377ebe05e2ef9eef65da4348de3faa9d9711082e9e8e2712916"
+SIZE = 91261330                         # bytes: how the app tells that the AppImage was replaced by another build
 SIZE_MB = round(SIZE / (1 << 20))       # for the question before downloading
 MEMBER = "vita3k.AppImage"              # the name it is installed under, the same for every build
 REPO = "Vita3K/Vita3K"
@@ -99,7 +99,7 @@ def sha256(path: Path) -> str:
 
 def tested() -> Build:
     """The build this version of the app was tried with."""
-    return Build(VERSION, f"Build: {VERSION}", "2026-12-15", builds.RELEASE, URL, ASSET, SHA256, SIZE, RELEASE_PAGE)
+    return Build(VERSION, f"Build: {VERSION}", "2026-12-30", builds.RELEASE, URL, ASSET, SHA256, SIZE, RELEASE_PAGE)
 
 
 def install(home: Path, fetch: Download = download, progress: Progress | None = None) -> str:

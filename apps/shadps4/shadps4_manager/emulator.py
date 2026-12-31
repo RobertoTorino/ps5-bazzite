@@ -29,13 +29,13 @@ from ps5_core.updates import Fetch, ReleaseInfo, github_fetch
 
 from . import APP_ID, __version__
 
-VERSION = "2026-12-14-e2481d4"          # the nightly this version of the app was made with (its folder name)
-TAG = "Pre-release-shadPS4-2026-12-14-e2481d4d6d130297877919270f458fbc2b470e99"
-ASSET = "shadps4-linux-sdl-2026-12-14-e2481d4.zip"
-SHA256 = "11c5a15a5d854ac5c74b121dbc3ae57b98f8fda5eb54011d13a02dc56c2c3b81"
+VERSION = "2026-12-30-e8f519e"          # the nightly this version of the app was made with (its folder name)
+TAG = "Pre-release-shadPS4-2026-12-30-e8f519eebf630d31e5f76b05099d568cfce2ebc9"
+ASSET = "shadps4-linux-sdl-2026-12-30-e8f519e.zip"
+SHA256 = "66134cbb8f0ac07811d0f346a5131533079fba1b7cb592d3dd8dcbdc61f2816e"
 SIZE_MB = 34                            # the zip, for the question before downloading
-NAME = "Pre-release-shadPS4-2026-12-14-e2481d4"                 # the release's name on GitHub
-PUBLISHED = "2026-12-14"
+NAME = "Pre-release-shadPS4-2026-12-30-e8f519e"                 # the release's name on GitHub
+PUBLISHED = "2026-12-30"
 MEMBER = "Shadps4-sdl.AppImage"         # the only file in the zip
 REPO = "shadps4-emu/shadPS4"
 URL = f"https://github.com/{REPO}/releases/download/{TAG}/{ASSET}"
