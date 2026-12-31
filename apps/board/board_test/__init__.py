@@ -3,7 +3,7 @@
 
 APP_NAME = "PS5 Board Test"
 APP_ID = "ps5-board-test"
-__version__ = "2.3.0"
+__version__ = "2.4.0"
 
 from pathlib import Path
 

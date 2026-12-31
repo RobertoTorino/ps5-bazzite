@@ -3,7 +3,7 @@
 
 APP_NAME = "PS5 GPU Manager"
 APP_ID = "ps5-governor-manager"
-__version__ = "2.3.0"
+__version__ = "2.4.0"
 
 from pathlib import Path
 

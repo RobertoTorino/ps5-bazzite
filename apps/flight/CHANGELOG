@@ -1,3 +1,7 @@
+Changelog: 31-12-2026 06:12:00
+
+Release 0.1.0.
+
 Changelog: 31-12-2026 02:03:25
 
 Added. PS5 Flight Recorder is an app of the portal, in the full-screen design and for a controller too. It was Nexus Flight Recorder, a development app that ran from a checkout. The values are in the cards CPU, GPU and Board. The Time symbol asks for the day, the hour and the minute of a crash. For the last minutes the window reads only the end of today's file, and it rests while another window has the focus. Its uninstall removes the recorder's service and keeps the recordings. The service, its folder and the recordings keep their names, so a recorder that is installed goes on.

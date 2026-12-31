@@ -4,7 +4,7 @@ and, at a critical temperature, shuts the board down cleanly. Nothing changes un
 
 APP_NAME = "PS5 Fan Controller"
 APP_ID = "ps5-fan-controller"
-__version__ = "5.3.0"
+__version__ = "5.4.0"
 
 from pathlib import Path
 
