@@ -262,3 +262,20 @@ def test_move_ffmpeg_writes_both_files_and_the_changelog(tmp_path, capsys):
 
     assert move_pin.move_ffmpeg(ffmpeg_get, build=build, rs=rs, verify=verify) is False   # on it now
     assert "the pin is on it" in capsys.readouterr().out
+
+
+def test_gpg_starts_no_agent_and_never_waits_forever(monkeypatch):
+    """gpg can wait forever for the gpg-agent it starts."""
+    asked = []
+
+    def run(command, **how):
+        asked.append((command, how["stdin"]))
+        if "--verify" in command:
+            raise move_pin.subprocess.TimeoutExpired(command, how["timeout"])
+        return move_pin.subprocess.CompletedProcess(command, 0, "", "")
+    monkeypatch.setattr(move_pin.shutil, "which", lambda name: name)
+    monkeypatch.setattr(move_pin.subprocess, "run", run)
+    with pytest.raises(move_pin.CheckError, match="no answer in 60 seconds"):
+        move_pin.verify_signature(b"tarball", b"signature", b"key")
+    assert len(asked) == 2
+    assert all("--no-autostart" in command and stdin == move_pin.subprocess.DEVNULL for command, stdin in asked)

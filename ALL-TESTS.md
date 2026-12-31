@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-3904 test functions (4274 cases counting the parametrized ones) in 44 test folders, and 45 installer tests.
+3905 test functions (4275 cases counting the parametrized ones) in 44 test folders, and 45 installer tests.
 
 ## Summary
 
@@ -53,8 +53,8 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/textcheck](#devtextcheck) | 2 | 19 |  |
 | [dev/website](#devwebsite) | 2 | 32 |  |
 | [portal](#portal) | 22 | 285 | 30.2 s |
-| [tools](#tools) | 49 | 280 | 10.2 s |
-| **All** | | **3904** | **153 s** |
+| [tools](#tools) | 49 | 281 | 10.2 s |
+| **All** | | **3905** | **153 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a container, Python 3.12 and the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the shell checks (shellcheck), the native build (FFmpeg) and the wiki. A push runs the jobs of what it changed, not all of them.
 
@@ -4037,7 +4037,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## tools
 
-280 tests in 49 files, 10.2 s in a local run.
+281 tests in 49 files, 10.2 s in a local run.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -4198,6 +4198,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_move_pin.py` | `test_signed_by_reads_the_good_signatures_only` |  |  | Signed by reads the good signatures only. |
 | `test_move_pin.py` | `test_a_tarball_whose_signature_fails_is_not_pinned` |  |  | A tarball whose signature fails is not pinned. |
 | `test_move_pin.py` | `test_move_ffmpeg_writes_both_files_and_the_changelog` |  |  | Move ffmpeg writes both files and the changelog. |
+| `test_move_pin.py` | `test_gpg_starts_no_agent_and_never_waits_forever` |  |  | gpg can wait forever for the gpg-agent it starts. |
 | `test_move_requirement.py` | `test_the_new_cap_is_just_above_the_release` |  |  | The new cap is just above the release. |
 | `test_move_requirement.py` | `test_a_less_or_equal_cap_is_refused` |  |  | A less or equal cap is refused. |
 | `test_move_requirement.py` | `test_a_copy_is_the_requirement_written_out_whole` |  |  | A copy is the requirement written out whole. |

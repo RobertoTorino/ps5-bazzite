@@ -1,3 +1,7 @@
+Changelog: 31-12-2026 06:26:31
+
+Fixed. tools/move_pin.py cannot hang on gpg anymore when it checks FFmpeg's signature. It starts no gpg-agent, and stops after 60 seconds without an answer.
+
 Changelog: 31-12-2026 02:03:25
 
 Added. PS5 Flight Recorder (apps/flight) and PS5 Garbage Remover (apps/garbage) are apps of the portal. They were the development apps Nexus Flight Recorder and Nexus Garbage Remover in dev/. Each has its own chapter in the wiki. Made in bc250-bazzite.

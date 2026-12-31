@@ -63,6 +63,7 @@ KYTY_ASSET = "KytyPS5-Native-{version}-Linux-x86_64.tar.gz"
 SHAD_ASSET = re.compile(r"shadps4-linux-sdl-(.+)\.zip")
 API = "https://api.github.com/repos/{repo}"
 TIMEOUT = 30
+GPG_TIMEOUT = 60
 
 SHA = "sha256:"
 COMMIT = re.compile(r"[0-9a-f]{40}")
@@ -374,7 +375,8 @@ def signed_by(status: str) -> set[str]:
 
 def verify_signature(data: bytes, signature: bytes, key: bytes) -> None:
     """*signature* is a good signature of *data* by FFmpeg's release key (FFMPEG_FINGERPRINT). gpg checks it in a
-    keyring of its own that holds *key* alone, so the user's keyring stays as it is."""
+    keyring of its own that holds *key* alone, so the user's keyring stays as it is. A public key
+    needs no gpg-agent, and gpg can wait forever for the one it starts."""
     gpg = shutil.which("gpg")
     if not gpg:
         raise CheckError("gpg is needed to check FFmpeg's signature")
@@ -384,12 +386,15 @@ def verify_signature(data: bytes, signature: bytes, key: bytes) -> None:
         home.mkdir(mode=0o700)
         for name, content in (("key.asc", key), ("ffmpeg.tar.xz", data), ("ffmpeg.tar.xz.asc", signature)):
             (files / name).write_bytes(content)
-        base = [gpg, "--batch", "--no-tty", "--homedir", str(home)]
-        subprocess.run([*base, "--import", str(files / "key.asc")], capture_output=True, check=False)
-        done = subprocess.run([*base, "--status-fd", "1", "--verify", str(files / "ffmpeg.tar.xz.asc"),
-                               str(files / "ffmpeg.tar.xz")], capture_output=True, text=True, check=False)
-        subprocess.run(["gpgconf", "--homedir", str(home), "--kill", "all"], capture_output=True, check=False)
-    if FFMPEG_FINGERPRINT not in signed_by(done.stdout):
+        base = [gpg, "--batch", "--no-tty", "--no-autostart", "--homedir", str(home)]
+        try:
+            for step in (["--import", str(files / "key.asc")],
+                         ["--status-fd", "1", "--verify", str(files / "ffmpeg.tar.xz.asc"), str(files / "ffmpeg.tar.xz")]):
+                status = subprocess.run([*base, *step], stdin=subprocess.DEVNULL, capture_output=True, text=True,
+                                        check=False, timeout=GPG_TIMEOUT).stdout
+        except subprocess.TimeoutExpired as error:
+            raise CheckError(f"gpg gave no answer in {GPG_TIMEOUT} seconds") from error
+    if FFMPEG_FINGERPRINT not in signed_by(status):
         raise CheckError("the tarball has no good signature by FFmpeg's release key")
 
 
