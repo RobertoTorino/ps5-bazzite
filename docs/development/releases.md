@@ -81,7 +81,7 @@ The left edge of a pill says where its step stands:
 - A step that waits for you is not blue. Finished stays gray until it turns green.
 
 Hover over a pill to read its step's line. The line says what there is to do. While a command runs, the line says
-what runs. For example, **Push them** first runs CI's jobs of what you changed here, then pushes. The step is done
+what runs. For example, **Push them** says that `git push` runs. The step is done
 when its command ends. Its output is on the Commands tab. Only a lit pill does anything. So you never need a command
 or another tab. The round **i** at the right end of the header explains the release tab. Every other tab explains
 itself behind the round **i** in its first row. Click it to read the whole explanation.
@@ -98,11 +98,9 @@ The numbered list below follows the release's ten steps. The step **CI passes** 
    count: a Breaking entry makes it major), or the least the check accepts, whichever is higher, and writes it with
    its CHANGELOG entry on a yes, then commits. A no leaves the commit where it is.
 3. **Push them** (**Push**): what GitHub has that this checkout lacks, such as the last release's `Pin ...`
-   commit, comes in under your commits first (`git pull --rebase --autostash`); then CI's jobs run
-   here first (`tools/ci-local.sh`): while they run, the step's line and the ticker under the steps'
-   pills count the jobs done and name a job that failed (GitHub knows nothing of this push yet). When a job fails,
-   nothing is pushed and the step turns red, with the job's name and where its log is; fix it, commit and push, or
-   push again when it was no fault of the code.
+   commit, comes in under your commits first (`git pull --rebase --autostash`). Then `git push` runs.
+   CI's jobs run on GitHub only, in the next step. To run them on this computer first, run `tools/ci-local.sh`
+   yourself before Push.
    Sometimes GitHub's servers fail during the push. Git then shows a line such as
    `! [remote rejected] main -> main (fatal error in commit_refs_rules)`. The step then says the fault is GitHub's.
    [githubstatus.com](https://www.githubstatus.com) may report it only minutes later. Wait a few minutes, then push
@@ -254,7 +252,8 @@ to open the run that failed (or still runs) on GitHub. A run GitHub canceled bec
 workflow on the same commit took its place is no failure: hover says **replaced by a later run**. It looks every 15
 seconds while a build runs, every 10 seconds after a push until GitHub has started its runs (a few seconds after
 the push), and every 5 minutes otherwise, and **Refresh** looks at once: its pill reads *Refreshing…* while it reads
-the checkout and GitHub's runs (a second or two), then *Refreshed* with the time. When a run it saw running
+the checkout and GitHub's runs (a second or two), then *Refreshed* with the time. When the window opens, its pill reads *Reading…* until the checkout is read, and no step can be pressed
+before that. When a run it saw running
 finishes, a desktop notification says whether it passed. It needs no GitHub token: answers that did not change do
 not count against GitHub's limit of 60 requests an hour.
 

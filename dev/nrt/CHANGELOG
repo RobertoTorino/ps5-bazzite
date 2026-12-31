@@ -1,3 +1,12 @@
+Changelog: 31-12-2026 07:59:00
+
+Fixed. The window opens at once and reads the checkout while it already shows, as in bc250-windows. It opened only after it had read everything. Until the checkout is read, Refresh says Reading… and no step can be pressed.
+Fixed. The window asks git each question once per look at the checkout. About half of its questions asked what was already known. Every new look asks again, so Refresh shows what changed.
+
+Changelog: 31-12-2026 07:25:49
+
+Fixed. Push no longer runs CI's jobs on this computer before git push (owner, 31-12-2026: GitHub's CI ran the same jobs again). The push goes to GitHub right away, and the release still waits until GitHub's CI passed. tools/ci-local.sh stays, for a run by hand.
+
 Changelog: 30-12-2026 21:08:16
 
 Added. The whole pill of the step that runs now is blue, one at a time, here or on GitHub. While GitHub makes the release, Start release is blue and says The release is running. Finished stays gray and then green.

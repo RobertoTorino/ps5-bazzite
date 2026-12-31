@@ -79,7 +79,7 @@ def main() -> int:
     if not (data_home() / "applications" / f"{APP_ID}.desktop").is_file():
         app.setDesktopFileName("")
     from .main_window import ReleaseWindow
-    window = ReleaseWindow(settings=open_settings(INFO))
+    window = ReleaseWindow(settings=open_settings(INFO), later=True)
     window.show()
     server = instance.serve(INFO.app_id, window)  # noqa: F841 (kept alive while the app runs)
     return exec_app(app)

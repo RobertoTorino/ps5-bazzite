@@ -679,23 +679,7 @@ def test_the_step_being_done_says_a_command_runs(release_window, monkeypatch):
     monkeypatch.setattr(w.commands, "is_running", lambda: False)
     page.show_state()
     assert page.states[now] == "now"
-    assert "Pushing. CI's jobs run here first" in release_page.RUNNING["push"]
-
-
-CI_OUTPUT = ("Current branch main is up to date.\n46 jobs from ci.yml, 6 at a time, on Python 3.12.16\n"
-             "  ok   versions                                         0.3 s\n"
-             "  FAIL pytest/apps/pcsx2                                2.3 s\n"
-             "  ok   pytest/apps/ppsspp                               7.0 s\n")
-
-
-def test_ci_here_is_read_from_its_output():
-    """The Push step's tools/ci-local.sh (owner, 15-11-2026: the push seemed to hang, a failed job went unseen)."""
-    assert not flow.local_ci("Current branch main is up to date.\n").started
-    progress = flow.local_ci(CI_OUTPUT)
-    assert (progress.total, progress.done, progress.failed) == (46, 3, ("pytest/apps/pcsx2",))
-    assert progress.line() == "CI's jobs here, before the push: 3 of 46 done; failed: pytest/apps/pcsx2."
-    waiting = flow.local_ci("==> Another ci-local.sh run is going on this computer: waiting until it ends\n")
-    assert waiting.started and "The push waits until it ends" in waiting.line()
+    assert release_page.RUNNING["push"].startswith("Pushing. git push runs.")     # no CI's jobs here first
 
 
 def test_a_run_asked_to_run_again_is_not_asked_twice():
@@ -707,13 +691,11 @@ def test_a_run_asked_to_run_again_is_not_asked_twice():
 
 
 def test_why_a_push_ended_badly():
-    assert flow.push_failure(CI_OUTPUT, 0) == ""
-    assert flow.push_failure(CI_OUTPUT + "44 of 45 jobs passed\n", 1).startswith(
-        "CI failed here on pytest/apps/pcsx2, so nothing was pushed.")
+    assert flow.push_failure("To https://github.com/o/r.git\n", 0) == ""
     assert flow.push_failure("", None).startswith("The push was stopped")
     assert "exit code 1" in flow.push_failure("! [rejected] main -> main (fetch first)\n", 1)
     # 25-11-2026: GitHub's own fault, while githubstatus.com still said all was well
-    broken = ("7 of 7 jobs passed; logs in ~/.cache/ps5-bazzite-ci-local/logs\nremote: fatal error in commit_refs_rules\n"
+    broken = ("remote: fatal error in commit_refs_rules\n"
               "To https://github.com/o/r.git\n ! [remote rejected] main -> main (fatal error in commit_refs_rules\n)\n"
               "error: failed to push some refs to 'https://github.com/o/r.git'\n")
     assert flow.push_failure(broken, 1).startswith("GitHub's servers failed during the push, so nothing was pushed.")
@@ -729,29 +711,22 @@ def test_why_a_push_ended_badly():
     assert flow.step_states(flow.Facts(ahead=1))["push"] == "now"
 
 
-def test_the_push_shows_ci_here_and_a_failure_stays_on_its_step(release_window):
+def test_a_failed_push_stays_on_its_step(release_window):
     w = release_window
     page = w.release_page
     w.base_ref = "HEAD~1"                                           # one commit to push
     w.reload()
     commands = w.commands
-    commands.running = rp.push_command()                            # as while Push runs
-    commands.output_of_run = CI_OUTPUT
-    monkey_running = commands.is_running
-    commands.is_running = lambda: True
-    page.command_output("x")
-    assert w.ticker.isVisibleTo(w) and w.ticker.local.startswith("CI's jobs here, before the push: 3 of 46 done")
-    assert page.lines["push"].startswith("CI's jobs here, before the push: 3 of 46 done; failed: ")
-    commands.is_running = monkey_running
+    commands.output_of_run = " ! [remote rejected] main -> main (push declined due to repository rule violations)\n"
     commands.last_command, commands.running, commands.last_code = rp.push_command(), "", 1
     w.command_finished()
-    assert w.ticker.local == ""                                     # back to GitHub's runs
+    assert w.ticker.local == ""                                     # GitHub's runs
     assert flow.step_states(page.facts)["push"] == "failed" and page.states["push"] == "failed"
-    assert page.lines["push"].startswith("CI failed here on pytest/apps/pcsx2")
+    assert page.lines["push"].startswith("GitHub refused the push")
     assert page.push_button.isEnabled()                             # Push again, or a fix first
     commands.last_command, commands.last_code = "git status", 0     # another command: the failure stays
     w.command_finished()
-    assert page.lines["push"].startswith("CI failed here on pytest/apps/pcsx2")
+    assert page.lines["push"].startswith("GitHub refused the push")
     sh(w.root, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "fix")
     w.reload()                                                      # a new commit: its push is still to do
     assert flow.step_states(page.facts)["push"] == "now"
@@ -1374,3 +1349,33 @@ def test_the_step_that_runs_is_blue_all_over(release_window, monkeypatch):
     assert blue("finish", rp.pull_command(), run=_run(head)) == ["15. Pull"]
     assert blue("commit", "git status", dirty=True) == []                               # no step of the release
     assert blue("", run=_run(head)) == []
+
+
+def test_refresh_shows_a_file_changed_after_the_last_look(release_window):
+    """What git said is kept for one look only: a changed file shows at the next Refresh."""
+    w = release_window
+    new = w.root / "apps/test/new.py"
+    before = w.release_page.commit_button.caption.text()
+    new.write_text("x = 99\n", encoding="utf-8")
+    w.refresh()
+    assert w.release_page.commit_button.caption.text() == "1 file changed" and w.release_page.states["commit"] == "now"
+    new.unlink()
+    w.refresh()
+    assert w.release_page.commit_button.caption.text() == before == "Your changes"
+
+
+def test_a_checkout_that_cannot_be_read_in_the_thread_is_read_by_the_window(suite, monkeypatch):
+    pytest.importorskip("PyQt6.QtWidgets")
+    from PyQt6.QtWidgets import QApplication
+    app = QApplication.instance() or QApplication([])
+    from nexus_release_tool import main_window
+
+    def broken(root, base):
+        raise OSError("no thread for you")
+    monkeypatch.setattr(main_window.flow, "read_ahead", broken)
+    monkeypatch.setattr("sys.excepthook", lambda *_: None)
+    w = main_window.ReleaseWindow(suite, runs_source=None, status_source=None, claude_source=None, later=True)
+    w.reader._thread.wait()
+    app.processEvents()
+    assert [u.key for u in w.units] and w.tabs.isEnabled() and not w.reading
+    w.close()

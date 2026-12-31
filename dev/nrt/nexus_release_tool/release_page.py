@@ -52,8 +52,7 @@ RUNNING = {
     "commit": "Committing: the version and manifest checks run first, after the list of wiki sections to read "
               "again. Their output is on the Commands tab.",
     "ci": "Run CI again asks GitHub to start the failed jobs again. The output is on the Commands tab.",
-    "push": ("Pushing. CI's jobs run here first, which takes a couple of minutes on Linux. Then git push runs. The "
-             "output is on the Commands tab. The step is done when it ends."),
+    "push": "Pushing. git push runs. The output is on the Commands tab. The step is done when it ends.",
     "start": "The tool commits the release, pushes it and starts it on GitHub. The output is on the Commands tab.",
     "finish": "git pull runs. Its output is on the Commands tab.",
 }
@@ -438,7 +437,7 @@ class ReleasePage(QWidget):
                         f"Its CI before Start took {flow.duration_text(before.before)}. " if before.before else
                         "The time of its CI before Start is not known. ") +
                     f"From Start to the end of the release on GitHub took {flow.duration_text(before.release)}. "
-                    "Nothing of this computer is in it, such as the push with CI's jobs here or the waiting."))
+                    "Nothing of this computer is in it, such as the push or the waiting."))
         current, counting = None, False
         if start:
             current, counting = flow.clock_time(self.clock, time.time()), not end
@@ -534,20 +533,6 @@ class ReleasePage(QWidget):
             push_failed=self.push_failed[1] if ahead and self.push_failed[0] == head else "",
             building=flow.still_running(runs))
 
-    def pushing(self) -> bool:
-        """Whether the command that runs is the Push step's."""
-        return self.release_window.commands.running == rp.push_command()
-
-    def command_output(self, _data: str) -> None:
-        """A piece of the running command's output: while Push runs, its step and the header's ticker say how far
-        CI's jobs here are."""
-        if not self.pushing():
-            return
-        progress = flow.local_ci(self.release_window.commands.output_of_run)
-        if progress.started:
-            self.release_window.ticker.show_local(progress.line(), failed=bool(progress.failed))
-            self.show_state()
-
     def command_ended(self) -> None:
         """A command ended: when it was the recording of the portal video, whether the video is current now; when it
         was Push, how (push_failure), kept for this HEAD until it is pushed or changes; the ticker goes back to
@@ -578,8 +563,10 @@ class ReleasePage(QWidget):
 
     def show_state(self) -> None:
         """Each step's state and line, shown by its pills (their edge and their tooltip), and only the pills of the
-        step to do now lit (none while a command runs)."""
+        step to do now lit (none while a command runs). Not before the checkout is read."""
         window = self.release_window
+        if window.reading:
+            return
         idle = not window.commands.is_running() and bool(window.commands.bash)
         facts = self.facts = self.read_facts()
         self.choose_drafts(facts.drafts)              # before the lines, which name where the chosen one is tested
@@ -703,10 +690,6 @@ class ReleasePage(QWidget):
         """The step's line while it is the one to do or failed: what is there to do, in words; "" for its usual
         line."""
         if state == "running":
-            if key == "push":                   # CI's jobs here, as they end (owner, 15-11-2026: it seemed to hang)
-                progress = flow.local_ci(self.release_window.commands.output_of_run)
-                if progress.started:
-                    return progress.line() + " Then git push; the output is on the Commands tab."
             return RUNNING.get(key, RUNNING_ELSE)
         if key == "push" and state == "failed" and facts.push_failed:
             return facts.push_failed

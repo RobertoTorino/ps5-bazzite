@@ -1,3 +1,7 @@
+Changelog: 31-12-2026 08:21:25
+
+Fixed. The text is larger, so it can be read on a TV: the apps, the issues, the notes, the pills and the window for a new issue. The windows open larger too.
+
 Changelog: 16-12-2026 08:56:26
 
 Fixed. Closing an issue asks first, with Yes, No and Cancel (owner, 16-12-2026). It asks for the check box and for Mark as

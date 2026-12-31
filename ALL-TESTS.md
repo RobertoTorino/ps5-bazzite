@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-3905 test functions (4275 cases counting the parametrized ones) in 44 test folders, and 45 installer tests.
+3908 test functions (4278 cases counting the parametrized ones) in 44 test folders, and 45 installer tests.
 
 ## Summary
 
@@ -46,7 +46,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/deps](#devdeps) | 7 | 139 | 2.1 s |
 | [dev/improvements](#devimprovements) | 3 | 39 |  |
 | [dev/itests](#devitests) | 1 | 15 | 0.3 s |
-| [dev/nrt](#devnrt) | 5 | 153 | 23.1 s |
+| [dev/nrt](#devnrt) | 5 | 156 | 23.1 s |
 | [dev/sounds](#devsounds) | 2 | 22 | 0.6 s |
 | [dev/studio](#devstudio) | 6 | 74 |  |
 | [dev/text](#devtext) | 5 | 44 |  |
@@ -54,7 +54,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/website](#devwebsite) | 2 | 32 |  |
 | [portal](#portal) | 22 | 285 | 30.2 s |
 | [tools](#tools) | 49 | 281 | 10.2 s |
-| **All** | | **3905** | **153 s** |
+| **All** | | **3908** | **153 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a container, Python 3.12 and the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the shell checks (shellcheck), the native build (FFmpeg) and the wiki. A push runs the jobs of what it changed, not all of them.
 
@@ -3359,7 +3359,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## dev/nrt
 
-153 tests in 5 files, 23.1 s in a local run.
+156 tests in 5 files, 23.1 s in a local run.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3417,10 +3417,9 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_flow.py` | `test_commit_starts_a_new_log` |  |  | Commit starts a new log. |
 | `test_flow.py` | `test_a_commit_that_fails_says_so_and_nrt_keeps_running` |  |  | An error in Commit (30-11-2026: an apps.toml that did not read ended NRT on SIGABRT) commits nothing, and the Commands tab says the commit failed. |
 | `test_flow.py` | `test_the_step_being_done_says_a_command_runs` |  | 0.5 s | While its command runs (owner, 05-11-2026: Push stayed lit for its two minutes of CI's jobs, which read as "push again"), the step to do has a teal edge and says what runs, and its pill rests. |
-| `test_flow.py` | `test_ci_here_is_read_from_its_output` |  |  | The Push step's tools/ci-local.sh (owner, 15-11-2026: the push seemed to hang, a failed job went unseen). |
 | `test_flow.py` | `test_a_run_asked_to_run_again_is_not_asked_twice` |  |  | A run asked to run again is not asked twice. |
 | `test_flow.py` | `test_why_a_push_ended_badly` |  |  | Why a push ended badly. |
-| `test_flow.py` | `test_the_push_shows_ci_here_and_a_failure_stays_on_its_step` |  | 0.8 s | The push shows ci here and a failure stays on its step. |
+| `test_flow.py` | `test_a_failed_push_stays_on_its_step` |  |  | A failed push stays on its step. |
 | `test_flow.py` | `test_a_push_github_has_no_runs_of_yet_shows_no_old_failure` |  | 0.4 s | Right after a push, GitHub's newest runs are the commit's before: one that failed showed this push as failed until GitHub had started its runs (owner, 15-11-2026). |
 | `test_flow.py` | `test_the_portal_video_check` |  |  | tools/portal_tour.py --check: "" when the video is current or the suite has none, else why it waits. |
 | `test_flow.py` | `test_the_website_check` |  |  | Nexus Website's --check: "" when the website is up to date or the suite has no website app, else its lines. |
@@ -3445,6 +3444,8 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_flow.py` | `test_finished_is_green_only_while_nothing_runs_on_github` |  |  | Owner, 28-12-2026: the last pill, Open run, was lit during a release, which looked finished. |
 | `test_flow.py` | `test_the_last_step_waits_until_github_runs_nothing_more` |  |  | Owner, 20-11-2026: step 9 had its check while the wiki still ran on GitHub, git pull could be pressed while jobs still ran, and the tool said finished while git pull was still to press. |
 | `test_flow.py` | `test_the_step_that_runs_is_blue_all_over` |  |  | Owner, 30-12-2026: the whole pill of the step that runs now is blue, one at a time, until Finished, which stays gray and then green. |
+| `test_flow.py` | `test_refresh_shows_a_file_changed_after_the_last_look` |  |  | What git said is kept for one look only: a changed file shows at the next Refresh. |
+| `test_flow.py` | `test_a_checkout_that_cannot_be_read_in_the_thread_is_read_by_the_window` |  |  | A checkout that cannot be read in the thread is read by the window. |
 | `test_main.py` | `test_an_uncaught_error_is_shown_without_the_user_name` |  |  | An uncaught error is shown without the user name. |
 | `test_main.py` | `test_an_error_while_the_box_shows_opens_no_second_box` |  |  | An error while the box shows opens no second box. |
 | `test_main_window.py` | `test_every_widget_keeps_qts_window_method` |  | 0.4 s | An attribute named window on a widget hides QWidget.window(), which the suite's tooltip calls on the widget it is shown for: hovering the build indicator stopped the app that way. |
@@ -3468,6 +3469,8 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_an_old_portal_video_holds_the_release` |  | 0.6 s | An orange banner with Record while the wiki's Portal Tour is older than the portal, and Start new release off until it is recorded (owner, 15-11-2026). |
 | `test_main_window.py` | `test_the_website_banner_holds_no_release` |  |  | An orange banner beside the video's while the website is behind, its reason in the tooltip (owner, 15-12-2026). |
 | `test_main_window.py` | `test_a_long_transcript_is_read_a_line_at_a_time` |  |  | A session's transcript of over a gigabyte filled the machine's memory (30-12-2026). |
+| `test_main_window.py` | `test_a_look_at_the_checkout_asks_each_question_once` |  |  | The window took 4 seconds to appear on Windows, and half of its git calls were repeats (owner, 31-12-2026). |
+| `test_main_window.py` | `test_the_window_shows_before_the_checkout_is_read` |  |  | The window shows before the checkout is read. |
 | `test_plan.py` | `test_a_suites_tags_carry_its_prefix` |  | 0.1 s | The suite's TAG_PREFIX starts its tags: the apps' and the portal's, never core's; a tag without it is not the suite's. |
 | `test_plan.py` | `test_units` |  | 0.1 s | Units. |
 | `test_plan.py` | `test_versions` |  |  | Versions. |

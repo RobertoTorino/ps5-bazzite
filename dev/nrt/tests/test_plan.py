@@ -1001,6 +1001,6 @@ def test_git_takes_no_optional_locks(repo, monkeypatch):
 
 def test_push_brings_in_what_github_has_first():
     """The release's Pin ... commit is on main after every release (owner, 31-10-2026: the push failed): git pull
-    --rebase runs before the push, and before CI's jobs here."""
+    --rebase runs before the push. CI's jobs run on GitHub only (owner, 31-12-2026)."""
     assert rp.pull_command() == "git pull --rebase --autostash"
-    assert rp.push_command() == f"git pull --rebase --autostash && {rp.CI_LOCAL} && git push"
+    assert rp.push_command() == "git pull --rebase --autostash && git push"

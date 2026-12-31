@@ -62,6 +62,9 @@ def format_of(run: Run) -> QTextCharFormat:
     return look
 
 
+PILL = (28, 18)                         # px, a pill's two lines: read from the couch (owner, 31-12-2026)
+
+
 class IssueText(QTextEdit):
     """The issue's text, as high as its lines. Read-only until edit()."""
 
@@ -257,7 +260,7 @@ class NoteDialog(QDialog):
     def __init__(self, issue: Issue, parent: QWidget | None = None):
         super().__init__(parent)
         self.setWindowTitle("Note")
-        self.resize(900, 600)
+        self.resize(1300, 800)
         self.note = issue.note
         layout = QVBoxLayout(self)
         title = QLabel(plain(issue.text))
@@ -283,6 +286,7 @@ class NoteDialog(QDialog):
         pills = [self.edit_pill, self.save_pill, self.close_pill]
         same_width(pills)
         for pill in pills:
+            pill.set_fonts(*PILL)
             row.addWidget(pill)
         row.addStretch(1)
         layout.addLayout(row)
@@ -335,26 +339,26 @@ class NewIssueDialog(QDialog):
         """*add* saves the app's name, the text and the note. It returns what went wrong, or nothing."""
         super().__init__(parent)
         self.setWindowTitle("New issue")
-        self.resize(680, 440)
+        self.resize(1000, 640)
         self.add = add
         layout = QVBoxLayout(self)
         layout.setSpacing(10)
         self.app = QComboBox()
         self.app.addItems(names)
         self.app.setCurrentText(current)
-        self.app.setStyleSheet("font-size:16px;")
+        self.app.setStyleSheet("font-size:20px;")
         self.app.setToolTip("The app the issue is for")
         layout.addWidget(self.app)
         self.text = IssueField()
         self.text.setPlaceholderText("What has to be done")
-        self.text.setStyleSheet("font-size:18px;")
+        self.text.setStyleSheet("font-size:22px;")
         self.text.setTabChangesFocus(True)
         self.text.textChanged.connect(self._enable)
         self.text.entered.connect(self.save)
         layout.addWidget(self.text, 1)
         self.note = QPlainTextEdit()
         self.note.setPlaceholderText("A note, if you want one")
-        self.note.setStyleSheet("font-size:14px;")
+        self.note.setStyleSheet("font-size:20px;")
         self.note.setTabChangesFocus(True)
         layout.addWidget(self.note, 1)
         self.line = QLabel()
@@ -369,6 +373,8 @@ class NewIssueDialog(QDialog):
         self.close_pill = ActionPill("Close", "Without saving", "Close without saving")
         self.close_pill.clicked.connect(self.reject)
         same_width([self.save_pill, self.close_pill])
+        for pill in (self.save_pill, self.close_pill):
+            pill.set_fonts(*PILL)
         row.addWidget(self.save_pill)
         row.addWidget(self.close_pill)
         row.addStretch(1)
@@ -400,7 +406,7 @@ class Grip(QWidget):
 
     def __init__(self):
         super().__init__()
-        self.setFixedSize(16, 20)
+        self.setFixedSize(16, 26)
         self.setCursor(Qt.CursorShape.OpenHandCursor)
         self.setToolTip("Drag the issue to another place")
         self.setAccessibleName("Move")
@@ -413,7 +419,7 @@ class Grip(QWidget):
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(QColor(SILVER))
         for x in (4, 10):
-            for y in (4, 9, 14):
+            for y in (7, 12, 17):
                 painter.drawEllipse(x, y, 3, 3)
 
     def mousePressEvent(self, event: QMouseEvent) -> None:  # noqa: N802 (Qt override)
@@ -461,9 +467,9 @@ class IssueRow(QWidget):
         layout.setSpacing(10)
         self.grip = Grip()
         self.number = QLabel(str(place + 1))
-        self.number.setFixedWidth(26)
+        self.number.setFixedWidth(40)
         self.number.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignTop)
-        self.number.setStyleSheet(f"font-size:15px; font-weight:700; color:{TEAL};")
+        self.number.setStyleSheet(f"font-size:20px; font-weight:700; color:{TEAL};")
         self.number.setToolTip("The priority: 1 is the highest")
         for part in (self.grip, self.number):
             part.setVisible(bool(count))
@@ -473,7 +479,7 @@ class IssueRow(QWidget):
         self.box.setToolTip(f"Done on {issue.done}. Uncheck it to open it again." if issue.done else "Mark as done")
         self.box.setAccessibleName("Done")
         if not issue.done:              # the theme's empty box is hard to see on black
-            self.box.setStyleSheet("QCheckBox::indicator { width:16px; height:16px; border-radius:3px; border:1px solid "
+            self.box.setStyleSheet("QCheckBox::indicator { width:22px; height:22px; border-radius:3px; border:1px solid "
                                    f"{muted(NEXUS)}; }}")
         self.text = IssueText(issue, place, count)
         layout.addWidget(self.box, 0, Qt.AlignmentFlag.AlignTop)

@@ -142,12 +142,12 @@ have it. The copy is named as the checkout, as GitHub's is named after the repos
 made before any job starts. The other jobs write in theirs while they run, such as pytest's cache in an app's folder.
 An installer copies an app's folder with tar, which stops when the folder changes during the copy. On GitHub each
 job has its own checkout as well. One run goes at a time on a
-computer: a second one, from a terminal or Nexus Release Tool's Push, says that another run is going and waits until
+computer: a second one says that another run is going and waits until
 it ends, as the two would share the venvs and the logs. Jobs with the same requirements share a venv, and they
 install into it one after the other. Within a run the jobs go several at a time: half the cores, fewer when the free memory is short (one job per
 1.5 GB, at least two; `--workers N` sets the number yourself), except a job that compiles (`native`, with
-cargo): it runs after the others, alone, since its compilers need the computer's memory for themselves. The push commands Nexus Release Tool shows run it first
-(`tools/ci-local.sh && git push`): no push when a job fails.
+cargo): it runs after the others, alone, since its compilers need the computer's memory for themselves. Nexus Release Tool's Push does not run it.
+Run it yourself when you want to know before a push whether CI will pass.
 Each job's line shows when the job ends, with the seconds it ran.
 
 Before each run it removes what earlier runs and tests left on the computer (`tools/clean_caches.py`): a venv no run

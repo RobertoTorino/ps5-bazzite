@@ -27,7 +27,10 @@ def main() -> int:
         return 0
     if not (data_home() / "applications" / f"{APP_ID}.desktop").is_file():
         app.setDesktopFileName("")              # no menu entry: no desktop file name for Qt to look up
-    from .main_window import MainWindow
+    from .main_window import TEXT, MainWindow
+    font = app.font()
+    font.setPixelSize(TEXT)
+    app.setFont(font)
     window = MainWindow()
     window.show()
     server = instance.serve(INFO.app_id, window)  # noqa: F841 (kept alive while the app runs)

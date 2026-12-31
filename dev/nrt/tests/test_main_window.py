@@ -489,3 +489,54 @@ def test_a_long_transcript_is_read_a_line_at_a_time(tmp_path):
         tracemalloc.stop()
     assert [(model, usage) for _at, model, usage in answers] == [("claude", {"input_tokens": 5})]
     assert peak < 2_000_000
+
+
+def _asked(monkeypatch):
+    """The programs that plan.ask() starts, each with the thread that asked."""
+    import threading
+
+    from nexus_release_tool import plan
+    started, real = [], plan.subprocess.run
+
+    def run(command, **how):
+        started.append((threading.current_thread() is threading.main_thread(), tuple(command), how.get("input")))
+        return real(command, **how)
+    monkeypatch.setattr(plan.subprocess, "run", run)
+    return started
+
+
+def test_a_look_at_the_checkout_asks_each_question_once(monkeypatch):
+    """The window took 4 seconds to appear on Windows, and half of its git calls were repeats (owner, 31-12-2026)."""
+    app = QApplication.instance() or QApplication([])          # noqa: F841 (kept alive for the window)
+    from nexus_release_tool.main_window import ReleaseWindow
+    w = ReleaseWindow(runs_source=None, status_source=None, claude_source=None)
+    started = _asked(monkeypatch)
+    w.reload()
+    first = list(started)
+    assert first and len(first) == len(set(first))
+    w.reload()                                                  # nothing is kept: the next look asks again
+    assert sorted(map(str, started[len(first):])) == sorted(map(str, first))
+    w.close()
+
+
+def test_the_window_shows_before_the_checkout_is_read(monkeypatch):
+    app = QApplication.instance() or QApplication([])
+    from nexus_release_tool.main_window import ReleaseWindow
+    now = ReleaseWindow(runs_source=None, status_source=None, claude_source=None)
+    w = ReleaseWindow(runs_source=None, status_source=None, claude_source=None, later=True)
+    page = w.release_page
+    w.show()
+    page.show_state()                                           # GitHub's runs came in first
+    assert w.units == [] and w.refresh_pill.caption.text() == "Reading…"
+    assert not any(pill.isEnabled() for pill in [*page.pills, w.refresh_pill]) and not w.commands.isEnabled()
+    started = _asked(monkeypatch)
+    w.reader._thread.wait()
+    del started[:]
+    app.processEvents()                                         # what the thread read fills the window
+    assert not started                                          # and nothing is asked again
+    assert w.refresh_pill.caption.text() == "Click to refresh" and w.refresh_pill.isEnabled()
+    assert [u.key for u in w.units] == [u.key for u in now.units] and w.seen == now.seen
+    assert [pill.isEnabled() for pill in page.pills] == [pill.isEnabled() for pill in now.release_page.pills]
+    assert page.lines == now.release_page.lines and page.states == now.release_page.states
+    now.close()
+    w.close()

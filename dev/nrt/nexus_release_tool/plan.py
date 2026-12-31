@@ -31,6 +31,8 @@ import subprocess
 import sys
 import threading
 import time
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -38,7 +40,6 @@ CHECKOUT = Path(__file__).resolve().parents[3]        # dev/nrt/nexus_release_to
 TOOLS = CHECKOUT / "tools"              # the suite's tools (check_versions.py, stage_app.py, suites.py)
 TAG_SCRIPT = "tools/tag-release.sh"     # tags only a pushed HEAD that holds the version: never one before the bump
 ALL_TESTS = "tools/all_tests.py"        # ALL-TESTS.md from the tests, before a commit
-CI_LOCAL = "tools/ci-local.sh"          # CI's jobs here, in a container: the push only when they pass
 VERSIONS_CHECK = "tools/check_versions.py"
 CHECK_SCRIPT = "tools/check-release.sh"     # the board checks of a portal release (local|release|draft|remove)
 MANIFEST_CHECK = "tools/check_manifest.py"
@@ -100,6 +101,36 @@ def check_new_version(current: str, new: str, released: bool) -> str:
 
 # --- git (read-only) -------------------------------------------------------------------------------------------
 
+_reading = threading.local()            # .answers: what the reading under way in this thread was told so far
+
+
+@contextmanager
+def one_reading(answers: dict | None = None) -> Iterator[dict]:
+    """While it lasts, a program that was asked before is not started again: ask() gives its first answer. One look at
+    the checkout asked git half of its questions twice, and Windows takes 40 ms to start a program (owner, 31-12-2026:
+    the window took 4 seconds to appear). *answers*: those of a reading in another thread, to go on with. They are
+    gone when it ends, so the next look sees what changed. Only around code that reads, never around a command that
+    changes something."""
+    before = getattr(_reading, "answers", None)
+    _reading.answers = answers if answers is not None else before if before is not None else {}
+    try:
+        yield _reading.answers
+    finally:
+        _reading.answers = before
+
+
+def ask(command: list[str], cwd: Path, **how) -> subprocess.CompletedProcess:
+    """subprocess.run() for a program that only reads, once per one_reading()."""
+    answers = getattr(_reading, "answers", None)
+    asked = (tuple(command), str(cwd), how.get("input"))
+    if answers is not None and asked in answers:
+        return answers[asked]
+    result = subprocess.run(command, cwd=cwd, **how)
+    if answers is not None:
+        answers[asked] = result
+    return result
+
+
 def git_run(root: Path, *args: str) -> subprocess.CompletedProcess:
     """git *args in *root*, finished: its exit code, what it printed and what it said (stderr), for a caller that
     shows git's own words when it failed. git() is the same with only the output."""
@@ -107,13 +138,22 @@ def git_run(root: Path, *args: str) -> subprocess.CompletedProcess:
     # a tag, so its entries no longer matched and the release counted them all as new. No optional locks: the build pill's poll runs
     # git status here, which otherwise takes .git/index.lock to refresh the index, and a poll that came while the
     # Commands tab ran git add -A or git commit made that fail ("Unable to create .git/index.lock: File exists").
-    return subprocess.run(["git", *args], cwd=root, capture_output=True, text=True, encoding="utf-8",
-                          errors="replace", env={**os.environ, "GIT_OPTIONAL_LOCKS": "0"})
+    return ask(["git", *args], cwd=root, capture_output=True, text=True, encoding="utf-8",
+               errors="replace", env={**os.environ, "GIT_OPTIONAL_LOCKS": "0"})
 
 
 def git(root: Path, *args: str) -> str | None:
     result = git_run(root, *args)
     return result.stdout if result.returncode == 0 else None
+
+
+def fingerprint(root: Path, base: str) -> str:
+    """The checkout as the window reads it: HEAD, the last push, the working tree and the tags. A command that
+    left them as they were needs no reload (owner, 01-11-2026: the window was slow, and read the checkout again
+    after every command)."""
+    return "\n".join(git(root, *args) or "" for args in (
+        ("rev-parse", "HEAD"), ("rev-parse", "-q", "--verify", base), ("status", "--porcelain"),
+        ("for-each-ref", "--format=%(refname) %(objectname)", "refs/tags")))
 
 
 def all_tags(root: Path) -> list[str]:
@@ -215,10 +255,10 @@ class History:
         specs = sorted(f"{tag}:{f}" for tag, files in wanted.items() for f in files if f not in self.uncommitted)
         if not specs:
             return {tag: set(files) for tag, files in wanted.items()}
-        result = subprocess.run(["git", "cat-file", "--batch-check"], cwd=self.root, capture_output=True,
-                                text=True, encoding="utf-8", errors="replace",
-                                input="".join(f"{spec}\n" for spec in specs),
-                                env={**os.environ, "GIT_OPTIONAL_LOCKS": "0"})
+        result = ask(["git", "cat-file", "--batch-check"], cwd=self.root, capture_output=True,
+                     text=True, encoding="utf-8", errors="replace",
+                     input="".join(f"{spec}\n" for spec in specs),
+                     env={**os.environ, "GIT_OPTIONAL_LOCKS": "0"})
         at_tag: dict[str, str] = {}
         for spec, line in zip(specs, result.stdout.splitlines()):
             parts = line.split()
@@ -331,8 +371,8 @@ def read_blobs(root: Path, specs: list[str]) -> dict[str, str | None]:
     exist), instead of a git show per file."""
     if not specs:
         return {}
-    result = subprocess.run(["git", "cat-file", "--batch"], cwd=root, input="".join(f"{s}\n" for s in specs).encode(),
-                            capture_output=True)
+    result = ask(["git", "cat-file", "--batch"], cwd=root, input="".join(f"{s}\n" for s in specs).encode(),
+                 capture_output=True)
     out, at, found = result.stdout, 0, {}
     for spec in specs:
         end = out.find(b"\n", at)
@@ -1313,8 +1353,9 @@ def short_count(n: int) -> str:
 
 def push_command() -> str:
     """git push, after what GitHub has that this checkout lacks is brought in under its commits (owner, 31-10-2026:
-    the release's Pin ... commit made the push fail) and CI's jobs passed here (tools/ci-local.sh)."""
-    return f"{pull_command()} && {CI_LOCAL} && git push"
+    the release's Pin ... commit made the push fail). CI's jobs run on GitHub only, no longer here first
+    (tools/ci-local.sh; owner, 31-12-2026: GitHub's CI ran the same jobs again)."""
+    return f"{pull_command()} && git push"
 
 
 def pull_command() -> str:

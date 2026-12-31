@@ -21,6 +21,7 @@ import subprocess
 import sys
 import time
 from collections.abc import Callable, Iterable
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -153,8 +154,8 @@ def video_reason(root: Path, python: str = sys.executable) -> str:
     if not script.is_file():
         return ""
     try:
-        done = subprocess.run([python, str(script), "--check"], cwd=root, capture_output=True, text=True,
-                              timeout=60, check=False)
+        done = rp.ask([python, str(script), "--check"], cwd=root, capture_output=True, text=True,
+                      timeout=60, check=False)
     except (OSError, subprocess.TimeoutExpired) as exc:
         return f"The portal video check could not run ({exc}). The release waits until it does."
     return "" if done.returncode == 0 else VIDEO_STALE
@@ -168,15 +169,39 @@ def website_reason(root: Path, python: str = sys.executable) -> str:
     if not (app / "nexus_website" / "__main__.py").is_file():
         return ""
     try:
-        done = subprocess.run([python, "-m", "nexus_website", "--check"], cwd=app, capture_output=True, text=True,
-                              encoding="utf-8", errors="replace", timeout=60, check=False,
-                              env={**os.environ, "PYTHONPATH": str(root / "core"), "PYTHONIOENCODING": "utf-8"})
+        done = rp.ask([python, "-m", "nexus_website", "--check"], cwd=app, capture_output=True, text=True,
+                      encoding="utf-8", errors="replace", timeout=60, check=False,
+                      env={**os.environ, "PYTHONPATH": str(root / "core"), "PYTHONIOENCODING": "utf-8"})
     except (OSError, subprocess.TimeoutExpired) as exc:
         return f"The website check could not run ({exc})."
     if done.returncode == 0:
         return ""
     said = done.stderr.strip().splitlines()
     return done.stdout.strip() or f"The website check could not run ({said[-1] if said else done.returncode})."
+
+
+def read_ahead(root: Path, base: str) -> dict:
+    """The answers of everything the window asks about the checkout when it opens, for one_reading() in the window's
+    own thread. Runs in a worker thread, so it touches no widget. The two checks that start Python go beside git's."""
+    with rp.one_reading() as answers, ThreadPoolExecutor(2) as pool:
+        def beside(check: Callable[[Path], str]) -> None:
+            with rp.one_reading(answers):
+                check(root)
+        checks = [pool.submit(beside, check) for check in (video_reason, website_reason)]
+        units = rp.load_units(root)
+        if releases_on_github(root):
+            picks(root)
+        waiting_portals(root)
+        rp.withdrawable(root, units)
+        rp.bad_tags(root, units)
+        rp.fingerprint(root, base)
+        rp.git_state(root, base)
+        rp.behind(root, base)
+        unpushed_release(root, base)
+        ready(root, base)
+        for check in checks:
+            check.result()
+    return answers
 
 
 def ready(root: Path, base: str = "origin/main") -> list[str]:
@@ -256,7 +281,7 @@ def catch_up(root: Path, base: str = "origin/main") -> int | None:
 
 def unpushed_release(root: Path, base: str = "origin/main") -> str:
     """HEAD's subject when HEAD is a release commit Start made that is not pushed yet, right on top of *base* (the
-    push stopped: CI's jobs here found something, or the network); "" otherwise."""
+    push stopped: GitHub refused it, or the network); "" otherwise."""
     subject = (rp.git(root, "log", "-1", "--format=%s") or "").strip()
     parent = (rp.git(root, "rev-parse", "-q", "--verify", "HEAD^") or "").strip()
     pushed = (rp.git(root, "rev-parse", "-q", "--verify", base) or "").strip()
@@ -437,7 +462,7 @@ STEPS = (
     ("pull", "Get up to date", "Bring in what was pushed from the other machine."),
     ("commit", "Commit your changes", "Everything changed here, in one commit, after the version and manifest checks."),
     ("push", "Push them", "Sends your commits to GitHub. First, what GitHub has that this checkout lacks comes in "
-                          "under them (git pull --rebase). Then CI's jobs run here (tools/ci-local.sh)."),
+                          "under them (git pull --rebase)."),
     ("ci", "CI passes", "GitHub's CI on that commit. Nothing to press. Wait until it passes."),
     ("start", "Start new release", "Starts by itself when CI passes while this window is open. Otherwise, check "
                                    "the versions on the Contents tab, then start. It writes the release, commits it, "
@@ -473,45 +498,11 @@ class Facts:
     building: tuple[str, ...] = ()      # the runs GitHub has not finished yet, by label ("Wiki on main")
 
 
-_CI_TOTAL = re.compile(r"^(\d+) jobs? from ci\.yml", re.M)
-_CI_JOB = re.compile(r"^\s+(ok|FAIL|skip)\s+(\S+)", re.M)
-CI_WAITING = "waiting until it ends"    # tools/ci-local.sh: another run goes on; this one waits for it
-CI_LOGS = "~/.cache/ps5-bazzite-ci-local/logs"
 # git push: GitHub turned the push down ("! [remote rejected] main -> main (reason"), or its servers failed (owner,
 # 25-11-2026: "fatal error in commit_refs_rules" twice, while githubstatus.com still said all was well)
 _REMOTE_REJECTED = re.compile(r"^\s*! \[remote rejected\] \S+ -> \S+ \(([^)\n]*)", re.M)
 _GITHUB_FAULT = re.compile(r"^(?:remote: .*fatal error|error: RPC failed; HTTP 5\d\d"
                            r"|fatal: unable to access .*error: 5\d\d)", re.M | re.I)
-
-
-@dataclass(frozen=True)
-class LocalCI:
-    """Where tools/ci-local.sh stands, read from its output so far (the Push step runs it before git push; owner,
-    15-11-2026: the push seemed to hang and a failed job went unseen, while the header showed the last push as
-    passed)."""
-    total: int = 0                      # its jobs ("46 jobs from ci.yml"); 0 before it says
-    done: int = 0                       # the jobs that ended: ok, FAIL or skip
-    failed: tuple[str, ...] = ()        # the jobs that failed, by name
-    waiting: bool = False               # another run goes on, this one waits
-
-    @property
-    def started(self) -> bool:
-        return bool(self.total) or self.waiting
-
-    def line(self) -> str:
-        """In words, for the Push step and the header's ticker."""
-        if self.waiting and not self.total:
-            return "Another ci-local.sh run is going on this computer. The push waits until it ends."
-        text = f"CI's jobs here, before the push: {self.done} of {self.total} done"
-        return text + (f"; failed: {', '.join(self.failed)}" if self.failed else "") + "."
-
-
-def local_ci(output: str) -> LocalCI:
-    """tools/ci-local.sh's progress in *output* (the Push command's output so far)."""
-    total = _CI_TOTAL.search(output)
-    jobs = _CI_JOB.findall(output)
-    return LocalCI(total=int(total[1]) if total else 0, done=len(jobs),
-                   failed=tuple(name for state, name in jobs if state == "FAIL"), waiting=CI_WAITING in output)
 
 
 def push_failure(output: str, code: int | None) -> str:
@@ -521,11 +512,6 @@ def push_failure(output: str, code: int | None) -> str:
         return ""
     if code is None or code == 130:
         return "The push was stopped, so nothing was pushed. Push again."
-    failed = local_ci(output).failed
-    if failed:
-        return (f"CI failed here on {', '.join(failed)}, so nothing was pushed. Its output is on the Commands tab. "
-                f"Each job's log is in {CI_LOGS}. Fix it, then Commit and Push. When the code was not at fault, such "
-                "as a crash that does not come again, Push again.")
     rejected = _REMOTE_REJECTED.search(output)
     if _GITHUB_FAULT.search(output) or (rejected and "fatal error" in rejected[1]):
         return ("GitHub's servers failed during the push, so nothing was pushed. The fault is GitHub's, not your "

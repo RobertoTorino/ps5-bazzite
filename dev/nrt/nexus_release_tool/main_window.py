@@ -506,8 +506,7 @@ class WorkflowTicker(QFrame):
         self.final: set[str] = set()            # the runs whose jobs were read after they finished
         self.signed_in = False
         self.line = ""
-        self.local = ""                         # CI's jobs here while Push runs them, in place of GitHub's runs
-        self.local_failed = False
+        self.local = ""                         # a pushed HEAD GitHub has no run of yet, in place of GitHub's runs
         self.on_rerun = None                    # the window's: runs a command in the Commands tab
         self.rerun_asked: set[tuple[str, int]] = set()  # the window's: the runs Run again was pressed for
         self.setObjectName("ticker")
@@ -586,22 +585,20 @@ class WorkflowTicker(QFrame):
                 self.final.add(url)
         self.render()
 
-    def show_local(self, line: str, failed: bool = False) -> None:
-        """While Push runs CI's jobs here: where they stand, in place of GitHub's runs, which know nothing of this
-        push yet (owner, 15-11-2026: the line showed the last push as passed while a job here had failed). "" goes
-        back to GitHub's runs."""
-        self.local, self.local_failed = line, failed
+    def show_local(self, line: str) -> None:
+        """A line of this computer's own in place of GitHub's runs, which know nothing of the push yet (owner,
+        15-11-2026: the line showed the last push as passed). "" goes back to GitHub's runs."""
+        self.local = line
         self.render()
 
     def render(self) -> None:
         if self.local:
             self.setVisible(True)
             self.rerun_button.setVisible(False)
-            self.dot.setStyleSheet(f"color:{RED if self.local_failed else BLUE};")
+            self.dot.setStyleSheet(f"color:{BLUE};")
             self.line = self.local
             self.show_text(self.local)
-            self.setToolTip("tools/ci-local.sh runs CI's jobs here before git push. Nothing is on GitHub yet. The "
-                            "output is on the Commands tab.")
+            self.setToolTip("GitHub has not started its runs of this push yet.")
             return
         now = time.time()
         self.setVisible(bool(self.runs))
@@ -752,14 +749,16 @@ class ReleaseWindow(QMainWindow):
     def __init__(self, root: Path = CHECKOUT, launch=launch_in_terminal,
                  runs_source=rp.fetch_runs, notify=desktop_notify, settings=None,
                  status_source=rp.fetch_github_status, claude_source=rp.fetch_claude_usage,
-                 jobs_source=rp.fetch_jobs, times_source=None):
+                 jobs_source=rp.fetch_jobs, times_source=None, later: bool = False):
         """*runs_source* reads the GitHub Actions runs (None: no build indicator and no ticker); *jobs_source* the
         jobs of a run, for the ticker (None: the runs only); *notify* shows a desktop
         notification; *settings* keeps the command line's history (None: this session only); *status_source* reads
         githubstatus.com (None: no GitHub status); *claude_source* reads Claude Code's usage (None: no Claude pill);
         *times_source* reads how long the last two releases took (flow.release_times when the runs come from GitHub,
-        else none)."""
+        else none). *later*: the checkout is read in a thread once the window shows (read_in); until then no step can
+        be pressed."""
         super().__init__()
+        self.reading = later                    # the checkout is not read yet
         self.times_source = times_source or (flow.release_times if runs_source is rp.fetch_runs else None)
         self.root = root
         self.settings = settings
@@ -806,7 +805,6 @@ class ReleaseWindow(QMainWindow):
         self.tabs.addTab(self.remove_page, "Remove suite")
         self.commands = CommandLine(root, settings, finished=self.command_finished,   # a commit or push: read it again
                                     log_dir=COMMAND_LOG_DIR if settings is not None else None, terminal=self.launch)
-        self.commands.output_callback = self.release_page.command_output
         # One output tab (owner, 01-11-2026: Logs was mostly empty): Commands is the command line with its output,
         # where what a step wrote (the release, Retract) shows too, under a line
         # that names the step (step_wrote()).
@@ -829,10 +827,28 @@ class ReleaseWindow(QMainWindow):
         columns.addWidget(self.tabs, 1)
         lay.addLayout(columns, 1)
         self.setCentralWidget(central)
-        self.reload()
+        self.reader = UpdateChecker(self)
+        self.reader.finished.connect(self.read_in)
+        self.reader.failed.connect(lambda _error: self.read_in(None))      # read here then, where the error shows
+        if later:
+            self.refresh_pill.caption.setText("Reading…")
+            self.refresh_pill.setEnabled(False)
+            self.tabs.setEnabled(False)
+            self.reader.start(lambda: flow.read_ahead(root, self.base_ref))
+        else:
+            self.reload()
         self.build.check()
         self.github_status.check()
         self.claude.check()
+
+    def read_in(self, answers: dict | None) -> None:
+        """The checkout is read: the window fills, and the steps can be pressed."""
+        self.reading = False
+        with rp.one_reading(answers):
+            self.reload()
+        self.tabs.setEnabled(True)
+        self.refresh_pill.setEnabled(True)
+        self.refresh_pill.caption.setText("Click to refresh")
 
     def offer(self, commands: str) -> None:
         """A step showed the commands to run next: the Commands menu lists them."""
@@ -863,12 +879,7 @@ class ReleaseWindow(QMainWindow):
             self.run_git(rp.push_command())
 
     def fingerprint(self) -> str:
-        """The checkout as the window reads it: HEAD, the last push, the working tree and the tags. A command that
-        left them as they were needs no reload (owner, 01-11-2026: the window was slow, and read the checkout again
-        after every command)."""
-        return "\n".join(rp.git(self.root, *args) or "" for args in (
-            ("rev-parse", "HEAD"), ("rev-parse", "-q", "--verify", self.base()), ("status", "--porcelain"),
-            ("for-each-ref", "--format=%(refname) %(objectname)", "refs/tags")))
+        return rp.fingerprint(self.root, self.base())
 
     def command_finished(self) -> None:
         """A command ended: the checkout is read again when it changed anything, else only the steps' pills and
@@ -907,6 +918,10 @@ class ReleaseWindow(QMainWindow):
             self.refresh_pill.caption.setText(f"Refreshed {time.strftime('%H:%M')}")
 
     def reload(self) -> None:
+        with rp.one_reading():
+            self._reload()
+
+    def _reload(self) -> None:
         units = self.units = rp.load_units(self.root)
         self.release_page.fill()
         self.withdraw_page.fill(units)
@@ -919,6 +934,7 @@ class ReleaseWindow(QMainWindow):
         self.seen = self.fingerprint()
 
     def closeEvent(self, event) -> None:
+        self.reader.stop()
         self.build.stop()
         self.release_page.time_checker.stop(2000)       # a look at the releases' times still under way
         self.ticker.stop()

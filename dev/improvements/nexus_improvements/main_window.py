@@ -30,7 +30,7 @@ from ps5_core.widgets import ActionPill, InfoButton, Pill, RefreshButton, Status
 
 from . import APP_NAME, CHECKOUT, ISSUES
 from .formatting import Run, dump, plain
-from .rows import IssueList, IssueRow, NewIssueDialog, NoteDialog
+from .rows import PILL, IssueList, IssueRow, NewIssueDialog, NoteDialog
 from .store import COPY, DONE, OPEN, App, Gone, Issue, Store
 
 WIKI = "https://robertotorino.github.io/ps5-bazzite/development/dashboard/#improvements"
@@ -50,6 +50,9 @@ LISTS = {                                   # each list: its pill's caption and 
 NONE = {OPEN: "This app has no open issues.", DONE: "No issue is done yet.", COPY: "Nothing is left to copy."}
 
 
+TEXT = 20                               # px, the text of the whole app: read from the couch (owner, 31-12-2026)
+
+
 class MainWindow(QMainWindow):
     def __init__(self, path: Path = ISSUES):
         """*path*: issues.json, or a test's own file."""
@@ -61,7 +64,7 @@ class MainWindow(QMainWindow):
         self.note: NoteDialog | None = None
         self.new: NewIssueDialog | None = None
         self.setWindowTitle(APP_NAME)
-        self.resize(1280, 720)
+        self.resize(1600, 900)
 
         central = QWidget()
         layout = QVBoxLayout(central)
@@ -83,6 +86,8 @@ class MainWindow(QMainWindow):
         self.add_pill = ActionPill("Add issue", "", "Add an issue to the chosen app", TEAL)
         self.add_pill.clicked.connect(self.open_new)
         header.add_second(self.add_pill)
+        for pill in (*self.pills.values(), self.add_pill):
+            pill.set_fonts(*PILL)
         layout.addLayout(header)
         self.hint = hint_label("")
         layout.addWidget(self.hint)
@@ -93,7 +98,7 @@ class MainWindow(QMainWindow):
         form = QVBoxLayout(right)
         form.setContentsMargins(0, 0, 0, 0)
         self.title = QLabel()
-        self.title.setStyleSheet("font-size:18px; font-weight:700;")
+        self.title.setStyleSheet("font-size:26px; font-weight:700;")
         form.addWidget(self.title)
         self.area = QScrollArea()
         self.area.setWidgetResizable(True)
@@ -102,7 +107,7 @@ class MainWindow(QMainWindow):
         splitter.addWidget(self.apps)
         splitter.addWidget(right)
         splitter.setChildrenCollapsible(False)
-        splitter.setSizes([420, 860])
+        splitter.setSizes([460, 820])
         layout.addWidget(splitter, 1)
         self.line = QLabel()
         self.line.setWordWrap(True)
