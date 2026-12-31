@@ -3825,7 +3825,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_changelog.py` | `test_only_added_fixed_and_breaking_are_shown` |  |  | Owner, 29-11-2026: the release lines with the pins stay out. |
 | `test_changelog.py` | `test_the_release_stamp_is_the_versions_release_entry` |  |  | The release stamp is the versions release entry. |
 | `test_changelog.py` | `test_an_unreadable_changelog_is_empty` |  |  | An unreadable changelog is empty. |
-| `test_changelog.py` | `test_the_title_row_has_the_info_the_installed_count_and_the_notice` |  |  | After the title and the stage (owner, 02-12-2026): the "i" and the installed count, each in a white box as high as the stage's, then the updates' notice. |
+| `test_changelog.py` | `test_the_title_row_has_the_info_the_installed_count_and_the_notice` |  |  | After the title and the stage (owner, 02-12-2026): the "i", the installed count and the running kernel (owner, 31-12-2026), each in a white box as high as the stage's, then the updates' notice. |
 | `test_changelog.py` | `test_the_info_names_the_version_and_its_release_date` |  |  | The info names the version and its release date. |
 | `test_changelog.py` | `test_the_globe_opens_the_website` |  |  | The globe opens the website. |
 | `test_changelog.py` | `test_the_changelog_is_always_orange` |  |  | Orange whether opened or not (owner, 02-12-2026), the wiki and the website in the theme's text. |

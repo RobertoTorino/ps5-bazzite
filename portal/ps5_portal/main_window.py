@@ -12,7 +12,7 @@ owner, 25-11-2026), GitHub
 (in the desktop's browser; owner, 18-11-2026), and the
 desktop's Bluetooth, Network, Volume (sound) and Screen (display) settings, and Screenshot (the desktop's screenshot
 app; owner, 02-12-2026). On the right of the symbols
-how many apps are installed (installed / listed), and under it the status, a line each (owner, 12-11-2026): the
+how many apps are installed (installed / listed) and the running kernel (owner, 31-12-2026), and under it the status, a line each (owner, 12-11-2026): the
 CPU's and the GPU's load and temperature, the date and time (status.py: the loads every 2 s, the clock every
 second) and, with a place chosen, the weather (weather.py, from Open-Meteo every 30 minutes): its symbol, the
 place's name, the temperature and the sky; a click opens its forecast at yr.no in Brave Browser. ☰ opens the Settings page (owner, 04-11-2026, as the earlier implementation's portal;

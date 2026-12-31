@@ -1,3 +1,8 @@
+Changelog: 31-12-2026 23:58:32
+
+Added. The front page shows the running kernel in a white box beside the installed count, for example
+Kernel 7.3.8. Its tooltip adds when that kernel was built.
+
 Changelog: 31-12-2026 06:12:00
 
 Release 13.10.0. Pins ps5-board-v2.4.0, ps5-quickfix-v2.5.0, ps5-upscaler-v2.4.0, ps5-rpcs3-v4.4.0, ps5-remoteplay-v3.4.0, ps5-clb-v3.4.0, ps5-shadps4-v5.7.0, ps5-datstation-v4.4.0, ps5-quiz-v2.4.0, ps5-ppsspp-v5.6.0, ps5-pcsx2-v5.9.0, ps5-vita3k-v5.8.0, ps5-xenia-v5.7.0, ps5-sftp-v3.4.0, ps5-webcam-v3.4.0, ps5-controller-v3.4.0, ps5-ssd-v3.4.0, ps5-overlay-v3.4.0, ps5-fan-v5.4.0, ps5-compute-v4.4.0, ps5-cores-v4.4.0, ps5-gpu-v2.4.0, ps5-cec-v5.4.0, ps5-bluetooth-v2.4.0, ps5-password-v2.4.0, ps5-turing-v2.4.0, ps5-kytyps5-v2.6.0, ps5-vram-v2.5.0, ps5-loader-v0.2.0.
@@ -6,15 +11,13 @@ Changelog: 31-12-2026 06:02:40
 
 Release 13.10.0. Pins ps5-flight-v0.1.0, ps5-garbage-v0.1.0.
 
-<<<<<<< Updated upstream
 Changelog: 31-12-2026 02:36:59
 
 Release 13.9.0. Pins ps5-shadps4-v5.6.0, ps5-ppsspp-v5.5.0, ps5-pcsx2-v5.8.0, ps5-vita3k-v5.7.0, ps5-xenia-v5.6.0, ps5-kytyps5-v2.5.0.
-=======
+
 Changelog: 31-12-2026 02:03:25
 
 Added. PS5 Flight Recorder has a tile on the Sustainable tab, and PS5 Garbage Remover one on the System tab.
->>>>>>> Stashed changes
 
 Changelog: 31-12-2026 01:14:42
 

@@ -14,6 +14,8 @@ it."""
 
 from __future__ import annotations
 
+import platform
+
 from PyQt6.QtCore import QEasingCurve, QEvent, QPointF, QRect, QRectF, QSize, Qt, QTimer, QVariantAnimation, pyqtSignal
 from PyQt6.QtGui import (
     QColor, QFont, QFontMetrics, QLinearGradient, QPainter, QPen, QPixmap, QPolygonF, QRadialGradient,
@@ -639,7 +641,7 @@ class UpdateBanner(QToolButton):
 
 class BigPicture(Backdrop):
     """The view: the header (the suite's icon as high as its name and the line under it, the name with the stage and
-    the "i", the installed count and the updates' notice beside it, ☰ at the top right, under them the status' line
+    the "i", the installed count, the running kernel and the updates' notice beside it, ☰ at the top right, under them the status' line
     and the row of symbols), the category strip with the banner beside it, the tiles of the open category, and
     under them
     what the buttons do. It shows what the window knows of each app (sync); a tile opens its app by
@@ -687,6 +689,9 @@ class BigPicture(Backdrop):
         self.installed = QLabel()                   # how many apps are installed, in a white box as the "i" is
         self.installed.hide()
         title_row.addWidget(self.installed, 0, Qt.AlignmentFlag.AlignVCenter)
+        self.kernel = QLabel(f"Kernel {platform.release()}")    # the running kernel, in a box as the count's
+        self.kernel.setToolTip(f"The kernel this system runs: {platform.release()}, {platform.version()}")
+        title_row.addWidget(self.kernel, 0, Qt.AlignmentFlag.AlignVCenter)
         self.notice = NoticeButton(RED)             # the updates and reinstalls the portal found
         title_row.addWidget(self.notice, 0, Qt.AlignmentFlag.AlignVCenter)
         title_row.addStretch(1)
@@ -1041,7 +1046,8 @@ class BigPicture(Backdrop):
         for label in (self.title, self.stage, self.hint):
             label.ensurePolished()                  # the style sheet's font size
         self.info.set_side(self.stage.fontMetrics().height() + 2 * round(BOX_PAD[0] * s))  # as high as the stage's box
-        self.installed.setStyleSheet(f"background:{colors().box}; color:{colors().box_text}; font-weight:700;" + box)
+        for label in (self.installed, self.kernel):
+            label.setStyleSheet(f"background:{colors().box}; color:{colors().box_text}; font-weight:700;" + box)
         self.status.set_scale(s)
         self.keys.setStyleSheet(f"color:{muted(theme)}; font-size:{KEYS_FONT.at(s)}px; font-weight:700;")
         self.rule.setFixedHeight(1)

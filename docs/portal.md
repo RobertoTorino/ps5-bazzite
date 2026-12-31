@@ -256,6 +256,8 @@ Development tab's tile opens it too.
   the button waits for it to end.
 - **Installed apps**, in the white box beside the **i**: how many of the portal's apps are installed, for example
   **12/19 installed**. An app that is not available anymore is not counted.
+- **Kernel**, in the white box beside it: the version of the kernel the system runs, for example **Kernel 7.3.8**.
+  Its tooltip adds when that kernel was built.
 - **The status**, the line over the symbols, has three parts:
 
     - The first part shows the weather's symbol, the place, the temperature and the sky. It needs a place chosen

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
+import platform
 import pytest
 from PyQt6.QtWidgets import QApplication
 
@@ -76,17 +77,19 @@ def window(qapp, home, settings_dir, tmp_path):
 
 
 def test_the_title_row_has_the_info_the_installed_count_and_the_notice(window):
-    """After the title and the stage (owner, 02-12-2026): the "i" and the installed count, each in a white box as
-    high as the stage's, then the updates' notice. The wiki, the Portal Tour, the website and the changelog are in
+    """After the title and the stage (owner, 02-12-2026): the "i", the installed count and the running kernel
+    (owner, 31-12-2026), each in a white box as high as the stage's, then the updates' notice. The wiki, the Portal Tour, the website and the changelog are in
     the symbols' row."""
     big = window.big
     window.show()
     QApplication.processEvents()
     row = [big.title_row.itemAt(i).widget() for i in range(big.title_row.count())]
-    assert row[:5] == [big.title, big.stage, big.info, big.installed, big.notice]
+    assert row[:6] == [big.title, big.stage, big.info, big.installed, big.kernel, big.notice]
     assert big.info.height() == big.info.width() == big.stage.height() == big.installed.height()
     assert "background:white" in big.info.styleSheet() and "background:white" in big.installed.styleSheet()
     assert big.installed.width() >= big.installed.fontMetrics().horizontalAdvance(big.installed.text())
+    assert big.kernel.text() == f"Kernel {platform.release()}" and platform.version() in big.kernel.toolTip()
+    assert big.kernel.height() == big.installed.height() and "background:white" in big.kernel.styleSheet()
     assert big.changelog_button.toolTip() == "Changelog"
     assert all(button in big.controls for button in [*big.links, big.info, big.notice])    # the d-pad reaches them
     assert all(big.symbol_row.indexOf(button) >= 0 for button in big.links)
